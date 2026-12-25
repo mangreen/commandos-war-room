@@ -1218,7 +1218,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-25 23:08';
+const BUILD_VERSION = '2026-12-25 23:27';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1335,7 +1335,7 @@ const MISSIONS = [
   bushes:[{x:90,y:180,r:52},{x:200,y:540,r:58},{x:420,y:540,r:54},{x:700,y:540,r:60},{x:940,y:540,r:52},
           {x:340,y:250,r:40},{x:905,y:245,r:38},{x:150,y:440,r:44}],
   mines:[{x:688,y:300},{x:724,y:336},{x:806,y:332}],
-  barrels:[{x:742,y:238},{x:762,y:252},{x:418,y:330}],
+  barrels:[{x:786,y:238},{x:762,y:252},{x:418,y:330}],
   items:[],
   plantTargets:[{id:'antenna',x:751,y:262,label:'無線電天線'}], prisoner:null, searchlights:[],
   enemies:[
@@ -1366,7 +1366,7 @@ const MISSIONS = [
   bridges:[{x:612,y:588,w:58,h:112},{x:830,y:588,w:58,h:112}],
   obstacles:[
     O(428,104,96,96,'tank','油槽 A'), O(752,96,96,96,'tank','油槽 B'), O(592,90,80,80,'tank','油槽'),
-    O(552,222,156,82,'building','泵房'), O(872,226,128,92,'building','倉庫'),
+    O(552,222,156,82,'building','泵房'), O(872,226,96,92,'building','倉庫'),
     O(338,246,124,74,'building','辦公室'),
     /* 油庫圍牆：南門、西門、東側小門 */
     O(300,52,688,14,'wall'), O(300,52,14,150,'wall'), O(300,252,14,128,'wall'),
@@ -1419,7 +1419,7 @@ const MISSIONS = [
     O(76,56,362,14,'wall'), O(76,56,14,230,'wall'),
     O(424,56,14,128,'wall'), O(424,232,14,54,'wall'),
     O(76,272,164,14,'wall'), O(288,272,150,14,'wall'),
-    O(700,392,64,40,'crate'), O(700,460,64,40,'crate'), O(770,252,56,36,'crate'),
+    O(752,392,64,40,'crate'), O(752,460,64,40,'crate'), O(770,252,56,36,'crate'),
     O(180,360,60,36,'crate'), O(470,470,88,16,'low'), O(120,470,64,38,'crate')
   ],
   bushes:[{x:352,y:545,r:56},{x:640,y:560,r:52},{x:748,y:568,r:44},{x:370,y:180,r:38},
@@ -1589,7 +1589,7 @@ const MISSIONS = [
     E(838,348,[[838,300],[838,400]]),
     E(772,382,[],'mg',Math.PI/2),
     E(816,500,[[840,340],[720,300],[816,500]]),
-    E(520,545,[[420,545],[660,545]]),
+    E(545,545,[[420,545],[660,545]]),
     E(390,300,[[390,200],[390,430]]),
     E(850,500,[[800,500],[850,620]]),
     E(622,116,[],'sniper',2.7)
@@ -1661,7 +1661,7 @@ const MISSIONS = [
   ],
   bushes:[{x:250,y:170,r:46},{x:340,y:580,r:48},{x:580,y:180,r:42},
           {x:700,y:560,r:48},{x:170,y:560,r:44}],
-  mines:[{x:730,y:452},{x:842,y:452},{x:600,y:330}],
+  mines:[{x:760,y:486},{x:856,y:486},{x:592,y:356}],
   barrels:[{x:962,y:312},{x:982,y:332},{x:640,y:520},{x:662,y:536}],
   items:[],
   plantTargets:[{id:'ammo',x:950,y:182,label:'彈藥庫'}],
@@ -1758,7 +1758,7 @@ const MISSIONS = [
   bushes:[{x:250,y:540,r:44},{x:360,y:380,r:42},{x:560,y:120,r:42},
           {x:980,y:560,r:46},{x:170,y:260,r:44}],
   mines:[{x:602,y:248},{x:662,y:502}],
-  barrels:[{x:820,y:168},{x:844,y:184},{x:876,y:612},{x:898,y:628}],
+  barrels:[{x:820,y:168},{x:876,y:190},{x:876,y:612},{x:898,y:628}],
   items:[], plantTargets:[], prisoner:null, searchlights:[],
   enemies:[
     E(310,180,[[310,120],[310,260]]),
@@ -1767,7 +1767,7 @@ const MISSIONS = [
     E(640,420,[],'mg',2.2),
     E(700,560,[[622,602],[802,518]]),
     E(582,582,[],'sniper',-2.55),
-    E(900,118,[[852,116],[958,116]],'officer'),
+    E(900,118,[[890,116],[958,116]],'officer'),
     E(862,302,[[806,320],[962,320]])
   ],
   hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（Shift 按住／R 切換）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
@@ -1799,7 +1799,7 @@ const MISSIONS = [
       {x:740,y:386,w:262,h:114,z:28,kind:'mid'},
       {x:98,y:48,w:904,h:50,z:56,kind:'roof'},
       {x:452,y:98,w:196,h:26,z:56,kind:'tower'},
-      {x:226,y:256,w:92,h:92,z:56,kind:'roof'}],
+      {x:226,y:256,w:92,h:92,z:56,kind:'lookout'}],
     roofs:[{x:98,y:98,w:120,h:108,label:'A翼牢房頂'},
            {x:372,y:452,w:132,h:114,label:'A翼牢房頂'},
            {x:760,y:98,w:132,h:108,label:'B翼牢房頂'},
@@ -1813,12 +1813,14 @@ const MISSIONS = [
             {x:974,y:120,w:56,h:64,dir:'w',label:'東碼頭樓梯',f:[0,1]},
             {x:300,y:70,w:56,h:56,dir:'n',label:'A翼屋頂樓梯',f:[1,2]},
             {x:648,y:70,w:52,h:52,dir:'n',label:'B翼屋頂樓梯',f:[1,2]},
-            {x:318,y:286,w:52,h:56,dir:'w',label:'瞭望平台樓梯',f:[1,2]}],
+            {x:248,y:204,w:56,h:52,dir:'s',label:'瞭望平台樓梯',f:[1,2]}],
     /* 樓層邊界實體邊線（portal-only 跨層）：每段是兩層之間的平台
        側面/落差邊，碰撞/尋路/路徑平滑都視為牆，只在樓梯與其他
        portal 處留缺口。走近瞭望台塔基、屋頂邊、碼頭邊都不能直接
        跨層——必須走樓梯缺口。缺口清單：西/東/南/碼頭樓梯（B1↔1F）、
-       A/B 翼屋頂樓梯＋瞭望平台樓梯東側（1F↔2F）、淹水牢東門
+       A/B 翼屋頂樓梯＋瞭望平台樓梯北側（1F↔2F，樓梯寬 56 與
+       平台北牆開口 x248-304 一致，下端落在北側院子、上端落在
+       台頂，兩端通暢；舊東側樓梯下端直撞水牢西牆，已移除）、淹水牢東門
        （x740 y422-456）、爆破棧道/碎石橋（x518 y490-528）、
        水管橋跨天井（x518/x582 y<124，僅綠扁帽可攀）。 */
     edges:[[98,48,98,380],[98,444,98,566],
@@ -1832,8 +1834,8 @@ const MISSIONS = [
            [98,48,1002,48],
            [452,98,452,124],[648,98,648,124],
            [452,124,518,124],[582,124,648,124],
-           [226,256,318,256],[226,348,318,348],[226,256,226,348],
-           [318,256,318,286],[318,342,318,348]]},
+           [226,256,248,256],[304,256,318,256],
+           [226,348,318,348],[226,256,226,348],[318,256,318,348]]},
   patrolBoat:{speed:52,range:230},
   river:{x:518,y:48,w:64,h:588},
   pipeBridge:{x:452,y:84,w:196,h:40},
@@ -1907,8 +1909,10 @@ const MISSIONS = [
     Object.assign(O(490,492,14,34,'wall'),{gateId:'crack'}),
     O(490,526,14,40,'wall'),
     O(388,470,20,36,'desk','床鋪'),
-    /* A yard */
-    O(250,280,44,44,'tower','瞭望塔'),
+    /* A yard — the lookout is the tiers platform building itself
+       (226,256,92x92, deck z56 with the searchlight mount); the old
+       44x44 leg-frame tower stacked on its deck was a leftover from
+       the pre-tiers map and is removed, so one building, one scale */
     O(286,150,54,34,'crate'), O(150,404,54,34,'crate'),
     O(150,500,64,18,'low'), O(300,520,54,34,'crate'),
     /* B: Duke cell, door on the south wall */
@@ -1946,7 +1950,7 @@ const MISSIONS = [
     O(962,462,28,20,'cabinet','檔案櫃'),
     /* B yard + dock */
     O(700,120,54,34,'crate'), O(700,330,64,16,'low'),
-    O(640,560,54,34,'crate'), O(800,500,54,34,'crate'),
+    O(640,560,54,34,'crate'), O(812,500,54,34,'crate'),
     /* fortress corner bastions on the lower quay + central tower keep
        over the canal's north mouth: one building, shared stone/roofline */
     O(52,52,44,44,'bastion','西北角塔'), O(1004,52,44,44,'bastion','東北角塔'),
@@ -1960,7 +1964,7 @@ const MISSIONS = [
   items:[{id:'boatkey',type:'key',x:950,y:452,label:'艇鑰匙'}],
   plantTargets:[{id:'crack',x:497,y:509,label:'分隔裂牆',approach:{x:528,y:509}}],
   prisoner:null,
-  searchlights:[{x:272,y:302,base:Math.PI/2,sweep:0.9,speed:0.32,z:48},
+  searchlights:[{x:272,y:302,base:Math.PI/2,sweep:0.9,speed:0.32,z:16},
                 {x:550,y:66,base:Math.PI/2,sweep:0.85,speed:0.24,z:92}],
   enemies:[
     Object.assign(E(826,250,[[700,250],[826,250],[826,330],[700,330]]),{tag:'cellKey'}),
@@ -1968,7 +1972,7 @@ const MISSIONS = [
     E(360,150,[[300,150],[430,150]]),
     E(300,400,[[180,400],[330,400],[330,300]]),
     E(700,150,[],'sniper',Math.PI),
-    E(936,443,[[880,443],[968,470]],'officer'),
+    E(936,458,[[880,443],[940,470]],'officer'),
     E(700,560,[[640,560],[820,560]]),
     E(880,540,[],'mg',-Math.PI/2),
     E(760,72,[[660,72],[880,72]],'sniper')
@@ -6258,7 +6262,7 @@ function inkRing(g,x,y,r,color,rot,t){
   const dashes=9;
   for(let i=0;i<dashes;i++){
     const a0=i/dashes*Math.PI*2+0.06, a1=a0+(Math.PI*2/dashes)*0.58;
-    g.lineWidth=r*0.085*(0.8+hash2(x,i)*0.45);
+    g.lineWidth=Math.max(1.05,r*0.047)*(0.8+hash2(x,i)*0.45);
     g.beginPath();
     for(let s=0;s<=3;s++){ const a=a0+(a1-a0)*s/3, rr=r*(0.97+hash2(y,i*4+s)*0.06);
       const px=Math.cos(a)*rr, py=Math.sin(a)*rr*clamp(TILT,0.16,1);
@@ -7778,6 +7782,20 @@ function drawObstacle(g,o){
            g2.moveTo(px,y+2); g2.lineTo(px+(hash2(sd,i+9)-0.5)*16,y+h-2);
            g2.stroke(); } }},
       {topHex:'#646c66',shades:segShades(o)});
+  }else if(o.type==='climbgate'&&o.jackOnly){
+    /* pipe bridge (mission 8): two pipes at deck height are the
+       bridge (drawn in the ground layer, ends landing on the A/B
+       roof decks either side of the central tower); here only the
+       dashed judged extent on the deck and the tag — no second
+       rope bridge in the wall below */
+    const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    quadPath(g,baseQuadRect(o,56));
+    g.fillStyle='rgba(240,210,122,.10)'; g.fill();
+    g.strokeStyle='rgba(240,210,122,.65)'; g.lineWidth=1.2;
+    g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
+    const lp=proj(cx,cy,74);
+    paperTag(g,lp[0],lp[1],'水管橋 · 綠扁帽攀爬',
+      {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='climbgate'){
     /* roped climb point: rope ladder sloping up the cliff face
        (west low, east high), pitons and anchor posts, dashed ground
@@ -7786,8 +7804,8 @@ function drawObstacle(g,o){
     const quad=baseQuadRect(o,0);
     quadPath(g,quad);
     g.fillStyle='rgba(240,210,122,.14)'; g.fill();
-    g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=2;
-    g.setLineDash([7,6]); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=1.2;
+    g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
     const rope=(yOff)=>{
       const a=proj(o.x+3,cy+yOff,3), b=proj(o.x+o.w-3,cy+yOff,34);
       g.strokeStyle=INK; g.lineWidth=4.6; g.lineCap='round';
@@ -7819,8 +7837,8 @@ function drawObstacle(g,o){
     const quad=baseQuadRect(o,0);
     quadPath(g,quad);
     g.fillStyle='rgba(20,16,12,.34)'; g.fill();
-    g.strokeStyle='rgba(240,210,122,.8)'; g.lineWidth=2.2;
-    g.setLineDash([8,6]); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='rgba(240,210,122,.8)'; g.lineWidth=1.3;
+    g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
     g.strokeStyle='rgba(92,70,44,.55)'; g.lineWidth=4.4; g.lineCap='round';
     for(let x=o.x+22;x<o.x+o.w-8;x+=26){
       const a=proj(x,o.y+3,19), b=proj(x,o.y+o.h-3,19);
@@ -9710,7 +9728,7 @@ function patrolOccluderPolys(pb){
   /* viewed floor's fortress platforms */
   for(const r of m.tiers.platforms){
     const pf=r.z>=m.tiers.top?2:1;
-    if(pf===vf) addRect(r,0,r.z,true);
+    if(pf===vf||(r.kind==='lookout'&&vf===1)) addRect(r,0,r.z,true);
   }
   /* roof shells on 2F / ceiling slabs on 1F (drawFloorShell heights) */
   if(vf===2) for(const r of m.tiers.roofs) addRect(r,64,73,true);
@@ -10246,6 +10264,14 @@ function drawFortressTiers(g,t){
   for(const r of plats){
     const pf=r.z>=m.tiers.top?2:1;
     if(pf!==vf) continue;   /* other floors are hidden, not ghosted */
+    /* lookout base on 1F is drawn depth-sorted with the figures
+       (see the drawables push), not in this ground layer */
+    drawTierPlatform(g,r);
+  }
+}
+function drawTierPlatform(g,r){
+  const m=S.m, vf=viewFloor();
+  {
     g.globalAlpha=1;
     /* exterior edges: neighbour across the edge is a lower floor */
     const edges=[
@@ -10276,8 +10302,8 @@ function drawFortressTiers(g,t){
     g.transform((p10[0]-p00[0])/r.w,(p10[1]-p00[1])/r.w,
       (p01[0]-p00[0])/r.h,(p01[1]-p00[1])/r.h,p00[0],p00[1]);
     g.drawImage(terrain,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
-    if(r.kind==='roof'||r.kind==='tower'){
-      /* roof terrace / tower deck print over the yard sheet */
+    if(r.kind==='roof'||r.kind==='tower'||r.kind==='lookout'){
+      /* roof terrace / tower deck / lookout deck print */
       g.fillStyle=r.kind==='tower'?'#5d5648':'#4e5a58';
       g.fillRect(0,0,r.w,r.h);
       g.strokeStyle='rgba(14,22,36,.5)'; g.lineWidth=1.6; g.beginPath();
@@ -10289,6 +10315,28 @@ function drawFortressTiers(g,t){
       if(r.kind==='tower'){
         g.fillStyle='rgba(240,210,122,.8)';
         for(let px=14;px<r.w-8;px+=26) g.fillRect(px,r.h/2-2,13,4);
+      }
+      if(r.kind==='lookout'){
+        /* parapet rim with crenellations; the north side (top of
+           the print) leaves the stair opening x22-78 clear, exactly
+           the 56px stair width landing on the deck */
+        g.strokeStyle='#7a7060'; g.lineWidth=6;
+        g.strokeRect(3,3,r.w-6,r.h-6);
+        g.fillStyle='#8a7f6c';
+        for(let px=6;px<r.w-10;px+=18){
+          if(px<16||px>76) g.fillRect(px,0,11,7);
+          g.fillRect(px,r.h-7,11,7);
+        }
+        for(let py=12;py<r.h-16;py+=18){
+          g.fillRect(0,py,7,11); g.fillRect(r.w-7,py,7,11);
+        }
+        /* searchlight mount base at deck centre */
+        g.fillStyle='#3a4048';
+        g.beginPath(); g.arc(r.w/2,r.h/2,11,0,7); g.fill();
+        g.strokeStyle='rgba(198,222,246,.5)'; g.lineWidth=2;
+        g.beginPath(); g.arc(r.w/2,r.h/2,11,0,7); g.stroke();
+        if(vf<2){ g.fillStyle='rgba(18,26,32,.28)';
+          g.fillRect(0,0,r.w,r.h); }
       }
     }else{
       g.fillStyle='rgba(30,40,52,.14)'; g.fillRect(0,0,r.w,r.h);
@@ -10471,8 +10519,8 @@ function drawCone(g,x,y,angle,fov,range,fill,edge,holder,elevated){
     g.fillStyle='rgba(3,7,16,.82)';
     g.fill('evenodd');
     /* dashed edge only along the low-truncated boundary segments */
-    g.strokeStyle='rgba(160,190,225,.6)'; g.lineWidth=1.6;
-    g.setLineDash([6,5]); g.beginPath();
+    g.strokeStyle='rgba(160,190,225,.6)'; g.lineWidth=1.0;
+    g.setLineDash([4,4]); g.beginPath();
     for(let i=1;i<vis.cover.length;i++){
       if(vis.cover[i][2]<vis.tall[i][2]-0.5||vis.cover[i-1][2]<vis.tall[i-1][2]-0.5){
         g.moveTo(vis.cover[i-1][0],vis.cover[i-1][1]);
@@ -10482,11 +10530,11 @@ function drawCone(g,x,y,angle,fov,range,fill,edge,holder,elevated){
     g.stroke(); g.setLineDash([]);
   }
   g.beginPath(); traceCone(g,x,y,vis.tall,range);
-  g.strokeStyle=edge; g.lineWidth=1.7; g.stroke();
+  g.strokeStyle=edge; g.lineWidth=1.1; g.stroke();
   /* tissue fold lines fanning from the eye, stopping at the cover
      polygon so they never pierce a crate, bush or sandbag */
   const foldPts=elevated?vis.tall:vis.cover;
-  g.strokeStyle='rgba(255,240,200,.22)'; g.lineWidth=1.3;
+  g.strokeStyle='rgba(255,240,200,.22)'; g.lineWidth=0.9;
   for(let i=3;i<foldPts.length-2;i+=5){
     g.beginPath(); g.moveTo(x,y); g.lineTo(foldPts[i][0],foldPts[i][1]); g.stroke();
   }
@@ -10693,24 +10741,24 @@ function render(now){
   if(st){
     const fade=S.time<90?1:0.4;
     g.fillStyle='rgba(110,165,205,'+(0.16*fade)+')'; g.fillRect(st.x,st.y,st.w,st.h);
-    g.strokeStyle='rgba(150,200,232,'+(0.85*fade)+')'; g.lineWidth=2.4;
-    g.setLineDash([9,7]); g.lineDashOffset=t*14;
+    g.strokeStyle='rgba(150,200,232,'+(0.85*fade)+')'; g.lineWidth=1.3;
+    g.setLineDash([6,5]); g.lineDashOffset=t*14;
     g.strokeRect(st.x,st.y,st.w,st.h); g.setLineDash([]);
   }
   g.fillStyle='rgba(110,180,90,.34)'; g.fillRect(ex.x,ex.y,ex.w,ex.h);
-  g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=2.6; g.setLineDash([10,7]); g.lineDashOffset=-t*20;
+  g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=1.4; g.setLineDash([7,5]); g.lineDashOffset=-t*20;
   g.strokeRect(ex.x,ex.y,ex.w,ex.h); g.setLineDash([]);
   /* revealed patrol routes: ink dashes printed on the ground */
   if(S.time<S.revealUntil){
-    g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=2.2; g.setLineDash([6,6]); g.lineDashOffset=-t*24;
+    g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=1.2; g.setLineDash([5,5]); g.lineDashOffset=-t*24;
     for(const e of S.enemies) if(e.alive&&e.path.length>1&&unitVisible(e)){
       g.beginPath(); g.moveTo(e.path[0].x,e.path[0].y);
       for(const p of e.path) g.lineTo(p.x,p.y);
       g.closePath(); g.stroke();
       for(const p of e.path){ g.fillStyle=CREAM;
-        g.beginPath(); g.arc(p.x,p.y,3.6,0,7); g.fill();
-        g.strokeStyle='rgba(176,58,40,.9)'; g.lineWidth=1.4; g.stroke();
-        g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=2.2; }
+        g.beginPath(); g.arc(p.x,p.y,2.4,0,7); g.fill();
+        g.strokeStyle='rgba(176,58,40,.9)'; g.lineWidth=1.0; g.stroke();
+        g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=1.2; }
     }
     g.setLineDash([]);
   }
@@ -10757,8 +10805,8 @@ function render(now){
       g.fillStyle=heard?'rgba(120,170,225,.16)':'rgba(120,170,225,.06)';
       g.fill();
       g.strokeStyle=heard?'rgba(165,205,245,.95)':'rgba(140,185,230,.5)';
-      g.lineWidth=heard?2.4:1.6;
-      g.setLineDash([7,6]); g.lineDashOffset=t*10;
+      g.lineWidth=heard?1.3:1.0;
+      g.setLineDash([5,4]); g.lineDashOffset=t*10;
       g.stroke(); g.setLineDash([]);
       g.restore();
     }
@@ -10771,16 +10819,16 @@ function render(now){
       g.fillStyle=strong?'rgba(240,180,80,.15)':'rgba(240,180,80,.09)';
       g.fill();
       g.strokeStyle=strong?'rgba(248,196,96,.95)':'rgba(240,180,80,.75)';
-      g.lineWidth=2.2;
-      if(dashed){ g.setLineDash([8,6]); g.lineDashOffset=-t*16; }
+      g.lineWidth=1.2;
+      if(dashed){ g.setLineDash([5,4]); g.lineDashOffset=-t*16; }
       g.stroke(); g.setLineDash([]);
       /* sound-wave ticks on the ring so it reads as noise, not vision */
-      g.strokeStyle='rgba(248,210,130,.8)'; g.lineWidth=1.8; g.lineCap='round';
+      g.strokeStyle='rgba(248,210,130,.8)'; g.lineWidth=1.1; g.lineCap='round';
       for(let i=0;i<8;i++){
         const a=i/8*Math.PI*2+t*0.7;
         g.beginPath();
-        g.moveTo(x+Math.cos(a)*(r-5),y+Math.sin(a)*(r-5));
-        g.lineTo(x+Math.cos(a)*(r+1),y+Math.sin(a)*(r+1));
+        g.moveTo(x+Math.cos(a)*(r-3.5),y+Math.sin(a)*(r-3.5));
+        g.lineTo(x+Math.cos(a)*(r+0.5),y+Math.sin(a)*(r+0.5));
         g.stroke();
       }
       g.restore();
@@ -10822,10 +10870,10 @@ function render(now){
       g.beginPath(); g.arc(k.x,k.y,r,0,7);
       g.fillStyle='rgba(240,180,80,'+(0.16*(1-f)).toFixed(3)+')'; g.fill();
       g.strokeStyle='rgba(248,196,96,'+(0.95*(1-f*0.55)).toFixed(3)+')';
-      g.lineWidth=2.6; g.stroke();
+      g.lineWidth=1.4; g.stroke();
       g.beginPath(); g.arc(k.x,k.y,k.r,0,7);
-      g.strokeStyle='rgba(248,196,96,.4)'; g.lineWidth=1.6;
-      g.setLineDash([6,6]); g.stroke(); g.setLineDash([]);
+      g.strokeStyle='rgba(248,196,96,.4)'; g.lineWidth=1.0;
+      g.setLineDash([4,4]); g.stroke(); g.setLineDash([]);
       g.restore();
     }
   }
@@ -10838,34 +10886,34 @@ function render(now){
     groundShift(g,tierZAt(ax,ay));
     g.beginPath(); g.arc(ax,ay,sr,0,7);
     g.fillStyle='rgba(240,180,80,.17)'; g.fill();
-    g.strokeStyle='rgba(248,196,96,.98)'; g.lineWidth=2.8; g.stroke();
-    g.strokeStyle='rgba(248,210,130,.9)'; g.lineWidth=2; g.lineCap='round';
+    g.strokeStyle='rgba(248,196,96,.98)'; g.lineWidth=1.5; g.stroke();
+    g.strokeStyle='rgba(248,210,130,.9)'; g.lineWidth=1.1; g.lineCap='round';
     for(let i=0;i<10;i++){
       const a=i/10*Math.PI*2+t*0.9;
       g.beginPath();
-      g.moveTo(ax+Math.cos(a)*(sr-6),ay+Math.sin(a)*(sr-6));
-      g.lineTo(ax+Math.cos(a)*(sr+2),ay+Math.sin(a)*(sr+2));
+      g.moveTo(ax+Math.cos(a)*(sr-4),ay+Math.sin(a)*(sr-4));
+      g.lineTo(ax+Math.cos(a)*(sr+1),ay+Math.sin(a)*(sr+1));
       g.stroke();
     }
-    g.strokeStyle='rgba(255,246,224,.95)'; g.lineWidth=2.2;
+    g.strokeStyle='rgba(255,246,224,.95)'; g.lineWidth=1.2;
     g.beginPath();
-    g.moveTo(ax-7,ay); g.lineTo(ax+7,ay);
-    g.moveTo(ax,ay-7); g.lineTo(ax,ay+7);
+    g.moveTo(ax-5,ay); g.lineTo(ax+5,ay);
+    g.moveTo(ax,ay-5); g.lineTo(ax,ay+5);
     g.stroke();
     g.restore();
     const jc=S.commandos[S.pendingAbility.commando];
     if(jc){
       const jq=gzPt(jc.x,jc.y), aq=gzPt(ax,ay);
-      g.strokeStyle='rgba(248,210,130,.55)'; g.lineWidth=1.8;
-      g.setLineDash([5,7]); g.lineDashOffset=-t*22;
+      g.strokeStyle='rgba(248,210,130,.55)'; g.lineWidth=1.0;
+      g.setLineDash([4,5]); g.lineDashOffset=-t*22;
       g.beginPath(); g.moveTo(jq[0],jq[1]);
       g.quadraticCurveTo((jq[0]+aq[0])/2,(jq[1]+aq[1])/2-26,aq[0],aq[1]);
       g.stroke(); g.setLineDash([]);
     }
     for(const e of stoneLures(ax,ay)){
       const eq=gzPt(e.x,e.y);
-      g.beginPath(); g.arc(eq[0],eq[1],19+Math.sin(t*6)*2.6,0,7);
-      g.strokeStyle='rgba(248,196,96,.95)'; g.lineWidth=2.8; g.stroke();
+      g.beginPath(); g.arc(eq[0],eq[1],15+Math.sin(t*6)*2,0,7);
+      g.strokeStyle='rgba(248,196,96,.95)'; g.lineWidth=1.5; g.stroke();
     }
   }
   /* sea prison waterworks (mission 8): the river and drain channel
@@ -10877,19 +10925,19 @@ function render(now){
     const m=S.m;
     const flowArrow=(x,y,ang,sc)=>{
       g.save(); g.translate(x,y); g.rotate(ang); g.scale(sc||1,sc||1);
-      g.strokeStyle='rgba(190,230,250,.95)'; g.lineWidth=3;
+      g.strokeStyle='rgba(190,230,250,.95)'; g.lineWidth=1.7;
       g.lineCap='round'; g.lineJoin='round';
       g.beginPath();
-      g.moveTo(-9,0); g.lineTo(7,0);
-      g.moveTo(1,-6); g.lineTo(8,0); g.lineTo(1,6);
+      g.moveTo(-6.5,0); g.lineTo(5,0);
+      g.moveTo(0.5,-4.2); g.lineTo(5.5,0); g.lineTo(0.5,4.2);
       g.stroke(); g.restore();
     };
     if(m.river){
       const rv=m.river;
       g.fillStyle='rgba(42,134,184,.35)';
       g.fillRect(rv.x,rv.y,rv.w,rv.h);
-      g.strokeStyle='rgba(140,210,245,.9)'; g.lineWidth=2.6;
-      g.setLineDash([10,7]); g.lineDashOffset=-t*26;
+      g.strokeStyle='rgba(140,210,245,.9)'; g.lineWidth=1.4;
+      g.setLineDash([7,5]); g.lineDashOffset=-t*26;
       g.beginPath();
       g.moveTo(rv.x+3,rv.y); g.lineTo(rv.x+rv.w-3,rv.y);
       g.moveTo(rv.x+3,rv.y); g.lineTo(rv.x+3,rv.y+rv.h);
@@ -10904,7 +10952,7 @@ function render(now){
       const dr=m.drain, flowing=prisonGateOpen('rene');
       g.fillStyle=flowing?'rgba(64,168,220,.75)':'rgba(42,134,184,.55)';
       g.fillRect(dr.x,dr.y,dr.w,dr.h);
-      g.strokeStyle='rgba(170,225,250,.95)'; g.lineWidth=2.6;
+      g.strokeStyle='rgba(170,225,250,.95)'; g.lineWidth=1.4;
       g.strokeRect(dr.x+1.5,dr.y+1.5,dr.w-3,dr.h-3);
       for(let i=0;i<3;i++){
         const x=dr.x+14+((i*26+(flowing?t*70:t*18))%Math.max(30,dr.w-24));
@@ -10918,8 +10966,8 @@ function render(now){
       const ed=m.eastDrain, flowing=prisonGateOpen('rene');
       g.fillStyle=flowing?'rgba(64,168,220,.5)':'rgba(42,134,184,.32)';
       g.fillRect(ed.x,ed.y,ed.w,ed.h);
-      g.strokeStyle='rgba(170,225,250,.9)'; g.lineWidth=2.4;
-      g.setLineDash([9,7]); g.lineDashOffset=flowing?-t*40:-t*10;
+      g.strokeStyle='rgba(170,225,250,.9)'; g.lineWidth=1.3;
+      g.setLineDash([6,5]); g.lineDashOffset=flowing?-t*40:-t*10;
       g.strokeRect(ed.x+1.5,ed.y+1.5,ed.w-3,ed.h-3); g.setLineDash([]);
       for(let i=0;i<6;i++){
         const x=ed.x+24+((i*52+(flowing?t*80:t*16))%Math.max(60,ed.w-40));
@@ -10930,8 +10978,8 @@ function render(now){
        route, the patrol boat's beat and the submarine berth */
     {
       const ring=[[24,24],[1076,24],[1076,676],[24,676]];
-      g.strokeStyle='rgba(140,210,245,.55)'; g.lineWidth=3;
-      g.setLineDash([12,9]); g.lineDashOffset=-t*30;
+      g.strokeStyle='rgba(140,210,245,.55)'; g.lineWidth=1.6;
+      g.setLineDash([8,6]); g.lineDashOffset=-t*30;
       g.beginPath();
       ring.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.closePath(); g.stroke(); g.setLineDash([]);
@@ -10942,15 +10990,15 @@ function render(now){
            channel east/north -> east sluice, pulsing entry/exit rings */
         const route=[[512,297],[550,360],[550,640],[640,676],
                      [1000,676],[1076,620],[1076,439]];
-        g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=4;
+        g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=2.1;
         g.lineCap='round'; g.lineJoin='round';
-        g.setLineDash([14,10]); g.lineDashOffset=-t*46;
+        g.setLineDash([9,7]); g.lineDashOffset=-t*46;
         g.beginPath();
         route.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
         g.stroke(); g.setLineDash([]);
         for(const p of [[512,297],[550,640],[1076,439]]){
-          g.beginPath(); g.arc(p[0],p[1],17+Math.sin(t*5.5)*3,0,7);
-          g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=3; g.stroke();
+          g.beginPath(); g.arc(p[0],p[1],13+Math.sin(t*5.5)*2.2,0,7);
+          g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=1.6; g.stroke();
         }
         flowArrow(550,520,Math.PI/2,1.1);
         flowArrow(820,676,0,1.1);
@@ -10967,7 +11015,7 @@ function render(now){
         const hh=fc.h*lvl;
         g.fillStyle='rgba(42,134,184,'+(0.30+0.42*lvl)+')';
         g.fillRect(fc.x,fc.y+fc.h-hh,fc.w,hh);
-        g.strokeStyle='rgba(170,225,250,.95)'; g.lineWidth=2.6;
+        g.strokeStyle='rgba(170,225,250,.95)'; g.lineWidth=1.4;
         g.beginPath();
         for(let x=fc.x;x<=fc.x+fc.w;x+=16){
           const y=fc.y+fc.h-hh+Math.sin(t*3+x*0.14)*2.2;
@@ -10992,7 +11040,7 @@ function render(now){
         g.beginPath(); g.moveTo(pb.x,pb.y+off);
         g.lineTo(pb.x+pb.w,pb.y+off); g.stroke();
       }
-      g.strokeStyle='rgba(240,210,122,.9)'; g.lineWidth=3;
+      g.strokeStyle='rgba(240,210,122,.9)'; g.lineWidth=1.8;
       for(let x=pb.x+12;x<pb.x+pb.w;x+=18){
         g.beginPath(); g.moveTo(x,pb.y+8); g.lineTo(x,pb.y+pb.h-8);
         g.stroke();
@@ -11012,8 +11060,8 @@ function render(now){
         g.ellipse(x,y,3+hash2(i,7)*5,2+hash2(i,9)*3,hash2(i,11)*3,0,7);
         g.fill();
       }
-      g.strokeStyle='rgba(240,210,122,.85)'; g.lineWidth=2.4;
-      g.setLineDash([9,7]); g.lineDashOffset=-t*20;
+      g.strokeStyle='rgba(240,210,122,.85)'; g.lineWidth=1.3;
+      g.setLineDash([6,5]); g.lineDashOffset=-t*20;
       g.beginPath();
       g.moveTo(rb.x,rb.y+rb.h/2); g.lineTo(rb.x+rb.w,rb.y+rb.h/2);
       g.stroke(); g.setLineDash([]);
@@ -11068,8 +11116,8 @@ function render(now){
       g.fillStyle='rgba(240,210,122,.95)';
       for(const cx of [bs.x+30,bs.x+56]){
         g.beginPath();
-        g.moveTo(cx-8,bs.y+bs.h/2);
-        g.lineTo(cx+4,bs.y+5); g.lineTo(cx+4,bs.y+bs.h-5);
+        g.moveTo(cx-6,bs.y+bs.h/2);
+        g.lineTo(cx+3,bs.y+7); g.lineTo(cx+3,bs.y+bs.h-7);
         g.closePath(); g.fill();
       }
     }
@@ -11089,36 +11137,36 @@ function render(now){
       const acS=gzPt(ac.x,ac.y), aiS=gzPt(ai.x,ai.y);
       g.beginPath(); g.arc(acS[0],acS[1],ai.range,0,7);
       g.fillStyle=col+'0.07)'; g.fill();
-      g.strokeStyle=col+'0.85)'; g.lineWidth=2.6;
-      g.setLineDash([12,8]); g.lineDashOffset=-t*24;
+      g.strokeStyle=col+'0.85)'; g.lineWidth=1.4;
+      g.setLineDash([8,6]); g.lineDashOffset=-t*24;
       g.stroke(); g.setLineDash([]);
-      g.strokeStyle='rgba(10,16,28,.8)'; g.lineWidth=5.4;
-      g.lineCap='round'; g.setLineDash([9,7]); g.lineDashOffset=-t*30;
+      g.strokeStyle='rgba(10,16,28,.8)'; g.lineWidth=2.9;
+      g.lineCap='round'; g.setLineDash([6,5]); g.lineDashOffset=-t*30;
       g.beginPath(); g.moveTo(acS[0],acS[1]); g.lineTo(aiS[0],aiS[1]); g.stroke();
-      g.strokeStyle=col+'0.98)'; g.lineWidth=3;
+      g.strokeStyle=col+'0.98)'; g.lineWidth=1.7;
       g.beginPath(); g.moveTo(acS[0],acS[1]); g.lineTo(aiS[0],aiS[1]); g.stroke();
       g.setLineDash([]);
       /* crosshair at the target */
-      g.strokeStyle=col+'0.98)'; g.lineWidth=2.6;
-      g.beginPath(); g.arc(aiS[0],aiS[1],13+Math.sin(t*6)*1.6,0,7); g.stroke();
+      g.strokeStyle=col+'0.98)'; g.lineWidth=1.4;
+      g.beginPath(); g.arc(aiS[0],aiS[1],10+Math.sin(t*6)*1.2,0,7); g.stroke();
       g.beginPath();
-      g.moveTo(aiS[0]-19,aiS[1]); g.lineTo(aiS[0]-7,aiS[1]);
-      g.moveTo(aiS[0]+7,aiS[1]); g.lineTo(aiS[0]+19,aiS[1]);
-      g.moveTo(aiS[0],aiS[1]-19); g.lineTo(aiS[0],aiS[1]-7);
-      g.moveTo(aiS[0],aiS[1]+7); g.lineTo(aiS[0],aiS[1]+19);
+      g.moveTo(aiS[0]-14,aiS[1]); g.lineTo(aiS[0]-5.5,aiS[1]);
+      g.moveTo(aiS[0]+5.5,aiS[1]); g.lineTo(aiS[0]+14,aiS[1]);
+      g.moveTo(aiS[0],aiS[1]-14); g.lineTo(aiS[0],aiS[1]-5.5);
+      g.moveTo(aiS[0],aiS[1]+5.5); g.lineTo(aiS[0],aiS[1]+14);
       g.stroke();
       if(ai.state==='blocked'&&ai.blockPt){
         const bq=gzPt(ai.blockPt.x,ai.blockPt.y);
         const bp={x:bq[0],y:bq[1]};
-        g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=6.4;
+        g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=3.4;
         g.beginPath();
-        g.moveTo(bp.x-10,bp.y-10); g.lineTo(bp.x+10,bp.y+10);
-        g.moveTo(bp.x+10,bp.y-10); g.lineTo(bp.x-10,bp.y+10);
+        g.moveTo(bp.x-7.5,bp.y-7.5); g.lineTo(bp.x+7.5,bp.y+7.5);
+        g.moveTo(bp.x+7.5,bp.y-7.5); g.lineTo(bp.x-7.5,bp.y+7.5);
         g.stroke();
-        g.strokeStyle='rgba(245,165,60,.98)'; g.lineWidth=3.4;
+        g.strokeStyle='rgba(245,165,60,.98)'; g.lineWidth=1.9;
         g.beginPath();
-        g.moveTo(bp.x-10,bp.y-10); g.lineTo(bp.x+10,bp.y+10);
-        g.moveTo(bp.x+10,bp.y-10); g.lineTo(bp.x-10,bp.y+10);
+        g.moveTo(bp.x-7.5,bp.y-7.5); g.lineTo(bp.x+7.5,bp.y+7.5);
+        g.moveTo(bp.x+7.5,bp.y-7.5); g.lineTo(bp.x-7.5,bp.y+7.5);
         g.stroke();
       }
       if(ai.state==='far'){
@@ -11126,10 +11174,10 @@ function render(now){
         const a=Math.atan2(ai.y-ac.y,ai.x-ac.x);
         const eq=gzPt(ac.x+Math.cos(a)*ai.range,ac.y+Math.sin(a)*ai.range);
         const ex=eq[0], ey=eq[1];
-        g.strokeStyle='rgba(235,90,70,.98)'; g.lineWidth=3.4;
+        g.strokeStyle='rgba(235,90,70,.98)'; g.lineWidth=1.9;
         g.beginPath();
-        g.moveTo(ex-Math.sin(a)*9,ey+Math.cos(a)*9);
-        g.lineTo(ex+Math.sin(a)*9,ey-Math.cos(a)*9);
+        g.moveTo(ex-Math.sin(a)*6.5,ey+Math.cos(a)*6.5);
+        g.lineTo(ex+Math.sin(a)*6.5,ey-Math.cos(a)*6.5);
         g.stroke();
       }
     }
@@ -11182,21 +11230,21 @@ function render(now){
       const fade=age>mk.ttl-0.7?Math.max(0,(mk.ttl-age)/0.7):1;
       g.globalAlpha=0.92*fade;
       g.lineCap='round'; g.lineJoin='round';
-      g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=6.6;
-      g.setLineDash([10,7]); g.lineDashOffset=-t*30;
+      g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=3.5;
+      g.setLineDash([7,5]); g.lineDashOffset=-t*30;
       const spts=mk.pts.map(p=>gzPt(p.x,p.y));
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke();
-      g.strokeStyle=mk.color; g.lineWidth=3.8;
+      g.strokeStyle=mk.color; g.lineWidth=2.0;
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
       const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
-      g.strokeStyle=mk.adjusted?'#f0a35c':mk.color; g.lineWidth=2.6;
-      g.beginPath(); g.arc(end.x,end.y,13,0,7); g.stroke();
+      g.strokeStyle=mk.adjusted?'#f0a35c':mk.color; g.lineWidth=1.4;
+      g.beginPath(); g.arc(end.x,end.y,10,0,7); g.stroke();
       g.fillStyle=mk.adjusted?'#f0a35c':mk.color;
-      g.beginPath(); g.arc(end.x,end.y,3.4,0,7); g.fill();
+      g.beginPath(); g.arc(end.x,end.y,2.4,0,7); g.fill();
       g.globalAlpha=1;
     }
   }
@@ -11209,8 +11257,8 @@ function render(now){
       g.lineCap='round'; g.lineJoin='round';
       for(const o of unit.planQueue){
         const pts=o.preview||null;
-        g.strokeStyle='rgba(10,16,28,.7)'; g.lineWidth=5;
-        g.setLineDash([8,6]); g.lineDashOffset=-t*26;
+        g.strokeStyle='rgba(10,16,28,.7)'; g.lineWidth=2.7;
+        g.setLineDash([6,5]); g.lineDashOffset=-t*26;
         g.beginPath();
         const drawPts=()=>{
           if(pts) pts.forEach((p,i)=>{ const q=gzPt(p.x,p.y);
@@ -11221,15 +11269,15 @@ function render(now){
         };
         drawPts();
         g.stroke();
-        g.strokeStyle=color; g.lineWidth=2.8;
+        g.strokeStyle=color; g.lineWidth=1.5;
         g.beginPath();
         drawPts();
         g.stroke(); g.setLineDash([]);
         if(pts){
           const eq=gzPt(pts[pts.length-1].x,pts[pts.length-1].y);
           const end={x:eq[0],y:eq[1]};
-          g.strokeStyle=o.adjusted?'#f0a35c':color; g.lineWidth=2.4;
-          g.beginPath(); g.arc(end.x,end.y,12,0,7); g.stroke();
+          g.strokeStyle=o.adjusted?'#f0a35c':color; g.lineWidth=1.3;
+          g.beginPath(); g.arc(end.x,end.y,9.5,0,7); g.stroke();
         }
       }
     };
@@ -11242,21 +11290,21 @@ function render(now){
       const col=joyPlanPreview.segment==='run'?'#f0a35c'
         :joyPlanPreview.segment==='crouch'?'#9fd0e8':'#cfe8a8';
       g.lineCap='round'; g.lineJoin='round';
-      g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=6.4;
-      g.setLineDash([10,7]); g.lineDashOffset=-t*34;
+      g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=3.4;
+      g.setLineDash([7,5]); g.lineDashOffset=-t*34;
       const spts=pts.map(p=>gzPt(p.x,p.y));
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke();
-      g.strokeStyle=col; g.lineWidth=3.8;
+      g.strokeStyle=col; g.lineWidth=2.0;
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
       const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
-      g.strokeStyle=joyPlanPreview.adjusted?'#f0a35c':col; g.lineWidth=2.8;
-      g.beginPath(); g.arc(end.x,end.y,14+Math.sin(t*6)*1.8,0,7); g.stroke();
+      g.strokeStyle=joyPlanPreview.adjusted?'#f0a35c':col; g.lineWidth=1.5;
+      g.beginPath(); g.arc(end.x,end.y,11+Math.sin(t*6)*1.4,0,7); g.stroke();
       g.fillStyle=col;
-      g.beginPath(); g.arc(end.x,end.y,3.6,0,7); g.fill();
+      g.beginPath(); g.arc(end.x,end.y,2.5,0,7); g.fill();
     }
   }
   /* prison rescue-chain guide: animated dashed route for the current
@@ -11282,9 +11330,9 @@ function render(now){
           }
         }
         g.lineCap='round'; g.lineJoin='round';
-        for(const pass of [[7.2,'rgba(10,16,28,.78)'],[4.2,'#f0c040']]){
+        for(const pass of [[3.8,'rgba(10,16,28,.78)'],[2.2,'#f0c040']]){
           g.strokeStyle=pass[1]; g.lineWidth=pass[0];
-          g.setLineDash([13,9]); g.lineDashOffset=-t*44;
+          g.setLineDash([9,6]); g.lineDashOffset=-t*44;
           g.beginPath();
           for(const sg of subs){
             const mx=(sg[0].x+sg[1].x)/2, my=(sg[0].y+sg[1].y)/2;
@@ -11305,8 +11353,8 @@ function render(now){
           const ang=Math.atan2(sg[1].y-sg[0].y,sg[1].x-sg[0].x);
           const q=gzPt(mx,my);
           g.save(); g.translate(q[0],q[1]); g.rotate(ang);
-          g.fillStyle='#f0c040'; g.strokeStyle=INK; g.lineWidth=1.3;
-          g.beginPath(); g.moveTo(10,0); g.lineTo(-6,-6.5); g.lineTo(-6,6.5);
+          g.fillStyle='#f0c040'; g.strokeStyle=INK; g.lineWidth=1.0;
+          g.beginPath(); g.moveTo(7.5,0); g.lineTo(-4.5,-5); g.lineTo(-4.5,5);
           g.closePath(); g.fill(); g.stroke();
           g.restore();
         }
@@ -11324,11 +11372,11 @@ function render(now){
         const ap=info.approach;
         if(floorVisibleAt(ap.x,ap.y)){
           const q=gzPt(ap.x,ap.y);
-          g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=3;
+          g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=1.6;
           g.beginPath();
-          g.arc(q[0],q[1],17+Math.sin(t*5.5)*3,0,7); g.stroke();
+          g.arc(q[0],q[1],13+Math.sin(t*5.5)*2.2,0,7); g.stroke();
           g.fillStyle='#f0c040';
-          g.beginPath(); g.arc(q[0],q[1],3.6,0,7); g.fill();
+          g.beginPath(); g.arc(q[0],q[1],2.5,0,7); g.fill();
         }
       }
     }
@@ -11375,7 +11423,8 @@ function render(now){
        (bastions / central tower / lookout tower outline), and the
        floor shells on the floor they belong to. */
     if(S.m.tiers&&meta&&meta.kind==='object'&&!floorVisibleAt(x,y)){
-      const outline=meta.src==='bastion'||meta.src==='tower'||meta.floorShell;
+      const outline=meta.src==='bastion'||meta.src==='tower'||
+        meta.src==='lookout'||meta.floorShell;
       if(!outline) return;
     }
     drawables.push(Object.assign({key:key,fn:fn,x:x,y:y},meta||{}));
@@ -11397,6 +11446,13 @@ function render(now){
       {kind:'object',src:o.type,shapes:[obstacleOccluder(o)]});
   }
   if(S.m.tiers){
+    if(vf===1) for(const r of S.m.tiers.platforms)
+      if(r.kind==='lookout')
+        push(rectKey(r),r.x+r.w/2,r.y+r.h/2,Math.hypot(r.w,r.h)/2+130,
+          ()=>drawTierPlatform(g,r),
+          {kind:'object',src:'lookout',
+           shapes:[Object.assign(rectOcc(r.x,r.y,r.w,r.h,'tall','lookout'),
+             {topZ:r.z})]});
     if(vf===2) for(const r of S.m.tiers.roofs)
       push(rectKey(r),r.x+r.w/2,r.y+r.h/2,Math.hypot(r.w,r.h)/2+130,
         ()=>drawFloorShell(g,r,'roof'),
@@ -11572,10 +11628,15 @@ function render(now){
       alphaCap=1; g.restore();
     }else d.fn();
   }
-  /* searchlight lamp card above its tower */
+  /* searchlight lamp on its mount post (deck / tower top) */
   for(const s of S.searchlights){
     if(!vis(s.x,s.y,80)||!floorVisibleAt(s.x,s.y))continue;
-    const p=proj(s.x,s.y,tierZAt(s.x,s.y)+(s.z||48));
+    const zb=tierZAt(s.x,s.y), p=proj(s.x,s.y,zb+(s.z||48));
+    const pb=proj(s.x,s.y,zb);
+    g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
+    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(p[0],p[1]); g.stroke();
+    g.strokeStyle='#4a5058'; g.lineWidth=3;
+    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(p[0],p[1]); g.stroke();
     g.fillStyle='#f7efd2'; g.beginPath(); g.arc(p[0],p[1],8,0,7); g.fill(); cut(g,1.7);
     g.fillStyle='#f2c96e'; g.beginPath(); g.arc(p[0],p[1],4.6,0,7); g.fill();
     lipLine(g,p[0]-5,p[1]-5.6,p[0]+1,p[1]-7.4);
@@ -11628,8 +11689,8 @@ function render(now){
           :c.crouched&&!c.climbing?31*FIGH+34:44*FIGH+30;
         g.fillStyle='#c9862b';
         g.beginPath(); g.moveTo(p[0],p[1]-lift+bob);
-        g.lineTo(p[0]-6,p[1]-lift-10+bob); g.lineTo(p[0]+6,p[1]-lift-10+bob);
-        g.closePath(); g.fill(); cut(g,1.3);
+        g.lineTo(p[0]-4.6,p[1]-lift-7.6+bob); g.lineTo(p[0]+4.6,p[1]-lift-7.6+bob);
+        g.closePath(); g.fill(); cut(g,1.0);
       }
     }
   }
@@ -11656,9 +11717,9 @@ function render(now){
     if(wp&&o.type==='move'){
       const p=proj(wp.x,wp.y,0);
       inkRing(g,p[0],p[1],11+Math.sin(t*6)*1.6,'rgba(146,205,112,.95)',hash2(wp.x,wp.y)*3);
-      g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=2.2; g.lineCap='round';
-      g.beginPath(); g.moveTo(p[0]-4.6,p[1]); g.lineTo(p[0]+4.6,p[1]);
-      g.moveTo(p[0],p[1]-4.6); g.lineTo(p[0],p[1]+4.6); g.stroke();
+      g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=1.2; g.lineCap='round';
+      g.beginPath(); g.moveTo(p[0]-3.6,p[1]); g.lineTo(p[0]+3.6,p[1]);
+      g.moveTo(p[0],p[1]-3.6); g.lineTo(p[0],p[1]+3.6); g.stroke();
     }
   }
   /* objective items: standing document card on a glue tab */
@@ -11839,9 +11900,9 @@ function render(now){
       inkRing(g,p[0],p[1]+3,24+Math.sin(t*5.5+1.2)*3,'rgba(240,192,64,.55)',t*0.6);
       const bob=Math.sin(t*5.5)*3;
       g.fillStyle='#f0c040';
-      g.beginPath(); g.moveTo(p[0],p[1]-40+bob);
-      g.lineTo(p[0]-8,p[1]-55+bob); g.lineTo(p[0]+8,p[1]-55+bob);
-      g.closePath(); g.fill(); cut(g,1.4);
+      g.beginPath(); g.moveTo(p[0],p[1]-38+bob);
+      g.lineTo(p[0]-6,p[1]-50+bob); g.lineTo(p[0]+6,p[1]-50+bob);
+      g.closePath(); g.fill(); cut(g,1.0);
       paperTag(g,p[0],p[1]-72+bob,'◎ '+cur.label.split(' · ')[0],
         {size:12.5,weight:'900',stripe:'#c9862b',bg:'#f2d492',
          prio:100,wx:cur.x,wy:cur.y});
@@ -11852,7 +11913,7 @@ function render(now){
     const tierTags=[
       [180,620,0,'B1 · 碼頭',0],
       [250,430,28,'1F · 主牢房',1],
-      [550,140,56,'2F · 中央塔樓',2],
+      [272,334,56,'2F · 瞭望平台',2],
       [330,672,0,'外圍水道 · 巡邏艇',0],
       [1076,300,0,'東水道',0],
       [24,470,0,'西水道',0]];
@@ -11876,11 +11937,11 @@ function render(now){
       const bob=Math.sin(t*5.5)*3;
       g.save(); g.translate(cx2,cy2+bob); g.rotate(ang);
       g.fillStyle='rgba(14,22,36,.35)';
-      g.beginPath(); g.moveTo(21,3); g.lineTo(-9,-8); g.lineTo(-9,14);
+      g.beginPath(); g.moveTo(16,2.4); g.lineTo(-7,-6); g.lineTo(-7,11);
       g.closePath(); g.fill();
       g.fillStyle='#f0c040';
-      g.beginPath(); g.moveTo(20,0); g.lineTo(-10,-11); g.lineTo(-10,11);
-      g.closePath(); g.fill(); cut(g,1.6);
+      g.beginPath(); g.moveTo(15.5,0); g.lineTo(-7.5,-8.5); g.lineTo(-7.5,8.5);
+      g.closePath(); g.fill(); cut(g,1.1);
       g.restore();
       paperTag(g,cx2,cy2+30+bob,
         '◎ '+cur2.label.split(' · ')[0]+' · '+(cf>vf2?'↑ ':'↓ ')+
@@ -12043,8 +12104,8 @@ function render(now){
     if(c.hp<c.maxHp&&!tagHidden)
       hpStrip(g,hd[0],hd[1]-2,30,c.hp/c.maxHp,c.hp<35?'#d95434':'#6d9a44');
     if(c.channel>0){
-      g.strokeStyle='#c9862b'; g.lineWidth=3.6; g.lineCap='round';
-      g.beginPath(); g.arc(p[0],p[1]-16*FIGH,21,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(c.channel/2.6,0,1)); g.stroke();
+      g.strokeStyle='#c9862b'; g.lineWidth=2.0; g.lineCap='round';
+      g.beginPath(); g.arc(p[0],p[1]-16*FIGH,17,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(c.channel/2.6,0,1)); g.stroke();
     }
     { const o=c.queue[0];
       if(o&&(o.type==='attack'||o.type==='snipeTarget')){
@@ -12053,8 +12114,8 @@ function render(now){
           const e=o.type==='attack'?S.enemies[o.enemyId]:null;
           const tg=e||(o.type==='snipeTarget'?S.m.chainTarget:null);
           if(tg){ const q=proj(tg.x,tg.y,0);
-            g.strokeStyle='rgba(176,58,40,.85)'; g.lineWidth=1.7;
-            g.setLineDash([5,5]); g.lineDashOffset=-t*26;
+            g.strokeStyle='rgba(176,58,40,.85)'; g.lineWidth=1.0;
+            g.setLineDash([4,4]); g.lineDashOffset=-t*26;
             g.beginPath(); g.moveTo(p[0],p[1]-20*FIGH);
             g.lineTo(q[0],q[1]-18*FIGH); g.stroke(); g.setLineDash([]);
             inkRing(g,q[0],q[1]-16*FIGH,15,'rgba(176,58,40,.9)',t*2.4); }
@@ -12107,19 +12168,19 @@ function render(now){
       const p=proj(mk.x,mk.y,tierZAt(mk.x,mk.y));
       g.globalAlpha=fade;
       g.lineCap='round';
-      g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=7;
+      g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=3.8;
       g.beginPath();
-      g.moveTo(p[0]-12,p[1]-12); g.lineTo(p[0]+12,p[1]+12);
-      g.moveTo(p[0]+12,p[1]-12); g.lineTo(p[0]-12,p[1]+12);
+      g.moveTo(p[0]-9,p[1]-9); g.lineTo(p[0]+9,p[1]+9);
+      g.moveTo(p[0]+9,p[1]-9); g.lineTo(p[0]-9,p[1]+9);
       g.stroke();
-      g.strokeStyle='#e05a3a'; g.lineWidth=3.6;
+      g.strokeStyle='#e05a3a'; g.lineWidth=2.0;
       g.beginPath();
-      g.moveTo(p[0]-12,p[1]-12); g.lineTo(p[0]+12,p[1]+12);
-      g.moveTo(p[0]+12,p[1]-12); g.lineTo(p[0]-12,p[1]+12);
+      g.moveTo(p[0]-9,p[1]-9); g.lineTo(p[0]+9,p[1]+9);
+      g.moveTo(p[0]+9,p[1]-9); g.lineTo(p[0]-9,p[1]+9);
       g.stroke();
-      g.strokeStyle='rgba(224,90,58,.9)'; g.lineWidth=2.4;
-      g.beginPath(); g.ellipse(p[0],p[1],19+Math.sin(t*6)*2.4,
-        (19+Math.sin(t*6)*2.4)*TILT,0,0,7); g.stroke();
+      g.strokeStyle='rgba(224,90,58,.9)'; g.lineWidth=1.3;
+      g.beginPath(); g.ellipse(p[0],p[1],15+Math.sin(t*6)*1.8,
+        (15+Math.sin(t*6)*1.8)*TILT,0,0,7); g.stroke();
       g.globalAlpha=1;
     }
   }
@@ -12161,7 +12222,7 @@ function render(now){
     const bx=Math.min(boxSel.x0,boxSel.x1), by=Math.min(boxSel.y0,boxSel.y1);
     const bw=Math.abs(boxSel.x1-boxSel.x0), bh=Math.abs(boxSel.y1-boxSel.y0);
     g.fillStyle='rgba(146,205,112,.16)'; g.fillRect(bx,by,bw,bh);
-    g.strokeStyle='rgba(201,230,170,.95)'; g.lineWidth=1.8; g.setLineDash([7,5]);
+    g.strokeStyle='rgba(201,230,170,.95)'; g.lineWidth=1.1; g.setLineDash([5,4]);
     g.strokeRect(bx,by,bw,bh); g.setLineDash([]);
   }
   flushPaperTags();
@@ -12206,15 +12267,15 @@ function drawOffscreenArrows(g){
     const a=Math.atan2(s.y-view.h/2,s.x-view.w/2);
     g.save(); g.translate(cx,cy); g.rotate(a);
     g.fillStyle='rgba(14,22,36,.35)';
-    g.beginPath(); g.moveTo(15,2.6); g.lineTo(-6,-6); g.lineTo(-6,11); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(12,2); g.lineTo(-4.6,-4.6); g.lineTo(-4.6,8.6); g.closePath(); g.fill();
     g.fillStyle=tg.color;
-    g.beginPath(); g.moveTo(14,0); g.lineTo(-7,-8.6); g.lineTo(-7,8.6); g.closePath(); g.fill(); cut(g,1.5);
-    lipLine(g,-6,-7.6,12,-0.8);
+    g.beginPath(); g.moveTo(11,0); g.lineTo(-5.5,-6.8); g.lineTo(-5.5,6.8); g.closePath(); g.fill(); cut(g,1.1);
+    lipLine(g,-4.6,-6,9.4,-0.6);
     g.restore();
     const tgFloor=S.m.tiers?floorOf(tg.x,tg.y):null;
     const tgSuffix=(tgFloor!==null&&tgFloor!==viewFloor())
       ?' · '+(tgFloor>viewFloor()?'↑ ':'↓ ')+FLOOR_SHORT[tgFloor]:'';
-    paperTag(g,cx,cy+22,tg.label.split(' · ')[0]+tgSuffix,
+    paperTag(g,cx,cy+18,tg.label.split(' · ')[0]+tgSuffix,
       {size:11,stripe:tg.color,prio:96});
   }
 }

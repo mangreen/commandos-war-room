@@ -461,7 +461,11 @@
      INFORMATION = dark muted border kept for structure, flat (no
      shadow, no highlight), stock blended into the background,
      no rotation — a printed label, never a button. */
-  :root{ --click-edge:#d8c690; --info-edge:#1e282d; --info-bg:#182024; }
+  /* three-tier edge hierarchy: clickable brightest, structural
+     title rules / dividers mid-bright and clearly visible, info
+     card borders darkest (near background, flat) */
+  :root{ --click-edge:#d8c690; --rule-edge:#5c6f74; --line:#4c5c60;
+    --info-edge:#1e282d; --info-bg:#182024; }
   button,select,summary{cursor:pointer}
   button:focus-visible,select:focus-visible,summary:focus-visible{
     outline:3px solid var(--amber);outline-offset:2px}
@@ -558,15 +562,17 @@
     color:#9ed06e;font-weight:900}
   aside h3,.overlay h3{color:var(--muted)}
   /* every remaining information border sinks to near-background:
-     dossier sheet frame, header/aside seams, section rules, mission
-     tag chips, avatars, hp bars, squad number chips, banners, keycaps
-     in the help table — flat, no shadow, no highlight */
+     dossier sheet frame, mission tag chips, avatars, hp bars, squad
+     number chips, banners, keycaps in the help table — flat, no
+     shadow, no highlight. Title rules/dividers are exempt (below). */
   .sheet{border-color:var(--info-edge);outline-color:var(--info-edge)}
-  header{border-bottom-color:var(--info-edge)}
-  aside{border-color:var(--info-edge)}
-  aside h3,.overlay h3{border-bottom-color:var(--info-edge)}
-  .keysGrid h4{border-bottom-color:var(--info-edge)}
-  #hintHead{border-bottom-color:var(--info-edge)}
+  /* title bar lines + section dividers: structural, mid-bright —
+     not info-card borders, so they stay clearly readable */
+  header{border-bottom-color:var(--rule-edge)}
+  aside{border-color:var(--rule-edge)}
+  aside h3,.overlay h3{border-bottom-color:var(--rule-edge)}
+  .keysGrid h4{border-bottom-color:var(--rule-edge)}
+  #hintHead{border-bottom-color:var(--rule-edge)}
   .mcard .tag{border-color:var(--info-edge);box-shadow:none;
     background:transparent;color:var(--muted)}
   .avatar{border-color:var(--info-edge);box-shadow:none}

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
   /* ===== Papercraft spec, night edition =====
      Stock: dark slate-teal cardstock sheets under moonlight, pale ink,
      cut edges deep navy, moonlit lip on lit edges. The battlefield is a
@@ -239,8 +239,7 @@
   .abtn.active{background:var(--red);color:#fff6e0}
   .abtn:disabled{opacity:.4;cursor:not-allowed}
   .abtn small{display:block;font-size:.66rem;font-weight:500;opacity:.75}
-  .rowbtns{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.55rem}
-  .rowbtns .abtn{flex:1}
+  .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.55rem}
   #planBtn{width:100%;background:#4a6636;color:#f6efce;font-size:.95rem;padding:.6rem}
   #planBtn:hover{background:#5a7a42}
   #planBtn.planning{background:var(--red)}
@@ -370,7 +369,9 @@
     aside.open{height:min(58dvh,calc(100dvh - 9rem));overflow-y:auto;overscroll-behavior:contain;
       -webkit-overflow-scrolling:touch}
     #panelToggle{display:flex;align-items:center;gap:.5rem;width:100%;min-height:3rem;flex:none;order:0;
-      background:transparent;border:none;border-bottom:1.5px dashed var(--line);color:var(--ink);
+      background-color:var(--paper3);background-image:linear-gradient(180deg,rgba(255,246,224,.10),rgba(255,246,224,0) 45%),var(--fibre);
+      border:2px solid var(--click-edge);border-radius:3px;margin:.35rem 0;
+      box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);color:var(--ink);
       font:inherit;font-weight:900;letter-spacing:.12em;cursor:pointer;padding:.35rem .2rem;text-align:left}
     #panelToggle .chev{margin-left:auto;font-size:1.05rem;transition:transform .25s}
     aside.open #panelToggle{position:sticky;top:0;background-color:var(--paper);background-image:var(--fibre);z-index:2}
@@ -450,6 +451,114 @@
     aside{transition:none}
     #panelToggle .chev{transition:none}
   }
+
+  /* ===== affordance language: clickable vs information =====
+     Touch has no hover, so the difference must read at rest:
+     CLICKABLE = bright cream/khaki border, raised offset shadow +
+     top highlight, brighter stock, cursor:pointer, an indicator
+     (chevron / arrow CTA / toggle dot) where it opens or switches,
+     and an immediate :active press (sink + brighten).
+     INFORMATION = dark muted border kept for structure, flat (no
+     shadow, no highlight), stock blended into the background,
+     no rotation — a printed label, never a button. */
+  :root{ --click-edge:#d8c690; --info-edge:#39464b; --info-bg:#1d272b; }
+  button,select,summary{cursor:pointer}
+  button:focus-visible,select:focus-visible,summary:focus-visible{
+    outline:3px solid var(--amber);outline-offset:2px}
+  .hbtn,.abtn,.card,.mcard,.hintCtl,#hintOpenBtn,#zoomCtl button,
+  #rotCtl button,#pitchCtl button,.briefRow select,.ghostBtn,
+  #keysCloseBtn{
+    border-color:var(--click-edge);
+    background-image:linear-gradient(180deg,rgba(255,246,224,.10),rgba(255,246,224,0) 45%),var(--fibre);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);
+  }
+  .hbtn:active,.abtn:active,.card:active,.mcard:active,.hintCtl:active,
+  #hintOpenBtn:active,#zoomCtl button:active,#rotCtl button:active,
+  #pitchCtl button:active,.ghostBtn:active,#keysCloseBtn:active,
+  details.keysDetails summary:active{
+    transform:translate(2px,2px) scale(.985);
+    box-shadow:1px 1px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);
+    filter:brightness(1.22);
+  }
+  /* toggle buttons carry a state dot: filled = on, hollow = off */
+  .hbtn[aria-pressed="true"]::after{content:" ●";color:#b7e39a;font-size:.62rem;vertical-align:.12em}
+  .hbtn[aria-pressed="false"]::after{content:" ○";color:var(--muted);font-size:.62rem;vertical-align:.12em}
+  .hbtn[aria-pressed="false"]{background-color:var(--paper);color:var(--muted)}
+  /* mission cards: explicit CTA strip + unmistakable selected state */
+  .mcard{padding-bottom:2.6rem}
+  .mcard:nth-child(4){border-top-color:#7a9a4e;transform:rotate(.5deg)}
+  .mcard:nth-child(5){border-top-color:#c9a43e;transform:rotate(-.5deg)}
+  .mcard:nth-child(6){border-top-color:#8ab4cc;transform:rotate(.4deg)}
+  .mcard:nth-child(7){border-top-color:#a88a68;transform:rotate(-.4deg)}
+  .mcardCta{position:absolute;left:.9rem;right:.9rem;bottom:.7rem;
+    display:flex;align-items:center;justify-content:space-between;
+    font-weight:900;font-size:.8rem;letter-spacing:.12em;color:var(--khaki);
+    border-top:1.5px dashed var(--line);padding-top:.5rem}
+  .mcardCta .arr{font-size:1rem;color:var(--amber)}
+  .mcard.sel{border-color:var(--amber);border-top-color:var(--red);
+    box-shadow:4px 4px 0 rgba(224,168,62,.55),inset 0 0 0 2px rgba(224,168,62,.65)}
+  .mcard.sel .mcardCta{color:#f6d98a}
+  /* collapsible keys table: chevron rotates with state */
+  details.keysDetails{border-color:var(--click-edge);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);
+    background-color:var(--paper3);padding:.2rem .8rem}
+  details.keysDetails summary{list-style:none;min-height:2.75rem;
+    justify-content:space-between;gap:.6rem}
+  details.keysDetails summary::-webkit-details-marker{display:none}
+  details.keysDetails summary::after{content:"▸";font-size:1.15rem;
+    color:var(--amber);transition:transform .2s;flex:none}
+  details.keysDetails[open] summary::after{transform:rotate(90deg)}
+  details.keysDetails[open]{padding-bottom:.7rem}
+  /* squad cards: selected gets a check badge, dead reads disabled */
+  .card.sel{border-color:var(--amber);
+    box-shadow:3px 3px 0 rgba(224,168,62,.55),inset 0 0 0 2px rgba(224,168,62,.6)}
+  .card.sel::after{content:"✓";position:absolute;bottom:.3rem;right:.4rem;
+    width:1.15rem;height:1.15rem;display:grid;place-items:center;
+    background:var(--amber);color:#241c10;font-weight:900;font-size:.78rem;
+    border:1.5px solid var(--ink);border-radius:50%}
+  .card.dead{cursor:not-allowed;
+    background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.22) 0 7px,transparent 7px 14px),var(--fibre);
+    box-shadow:none;border-color:var(--info-edge)}
+  /* disabled actions: grey, hatched, flat — clearly not tappable */
+  .abtn:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.8);
+    box-shadow:none;border-color:var(--info-edge);
+    background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.25) 0 7px,transparent 7px 14px)}
+  .abtn.active{border-color:#ffd98a;
+    box-shadow:3px 3px 0 rgba(217,79,51,.55),inset 0 0 0 2px rgba(255,217,138,.7)}
+  /* difficulty select: chevron affordance */
+  .briefRow select{appearance:none;-webkit-appearance:none;
+    padding-right:2.2rem;
+    background-image:linear-gradient(45deg,transparent 48%,var(--amber) 48%,var(--amber) 62%,transparent 62%),
+      linear-gradient(-45deg,transparent 48%,var(--amber) 48%,var(--amber) 62%,transparent 62%),var(--fibre);
+    background-position:calc(100% - 1.25rem) 55%,calc(100% - .8rem) 55%,0 0;
+    background-size:.55rem .55rem,.55rem .55rem,auto;
+    background-repeat:no-repeat}
+  #keysCloseBtn{font:inherit;font-weight:900;background:var(--paper2);
+    color:var(--ink);border:2px solid var(--click-edge);border-radius:3px;
+    padding:.7rem 1.4rem}
+  /* ---- information surfaces: dark flat border, no lift ---- */
+  .badge{border-color:var(--info-edge);box-shadow:none;transform:none}
+  .rcard{background-color:var(--info-bg);background-image:none;
+    border-color:var(--info-edge);box-shadow:none;transform:none!important}
+  #selPanel{background-color:var(--info-bg);background-image:none;
+    border-color:var(--info-edge);box-shadow:none}
+  #selStats span{border-color:var(--info-edge);background:transparent;
+    box-shadow:none;color:var(--muted)}
+  #endStats div{background-color:var(--info-bg);
+    border-color:var(--info-edge);box-shadow:none}
+  #hintBar{border-color:var(--info-edge);box-shadow:none;transform:none}
+  #planBanner,#aimBanner{pointer-events:none}
+  /* objectives are a checklist readout, not buttons: diamond markers
+     instead of tappable-looking checkboxes */
+  #objectives li{padding-left:1.45rem}
+  #objectives li::before{content:"◇";left:.2rem;top:.28rem;width:auto;height:auto;
+    border:none;background:none;box-shadow:none;color:var(--khaki);
+    font-size:.95rem;line-height:1}
+  #objectives li.done::before{content:"✓";background:none;box-shadow:none;
+    color:#9ed06e;font-weight:900}
+  aside h3,.overlay h3{color:var(--muted)}
+  @media (prefers-reduced-motion:reduce){
+    details.keysDetails summary::after{transition:none} }
 </style>
 </head>
 <body>
@@ -527,9 +636,9 @@
 
           <h3>地圖情報與操作說明</h3>
           <ul class="howto">
-            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4–6 關的室內／洞內／堡壘內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
+            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4–7 關的室內／洞內／堡壘內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
             <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右下角「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
-            <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
+            <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏、R 是奔跑切換（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
             <li><b>視野錐：</b>黃色扇形是敵人視線，變紅代表正在察覺你。建築、牆、樹木、大型木箱與密集灌木叢都會完全擋下視線——扇形被截斷處後方的陰影楔形完全安全，站著蹲著都看不見，灌木叢是不可進入的實體，躲在它後方的陰影楔形內同樣安全。只有明顯矮的沙包、單個油桶與岩石是低掩體：後方深色影區蹲伏完全隱蔽，站著只會被很慢地察覺。物件底部深色接觸影的輪廓就是它實際的遮擋範圍，陰影楔形的邊緣與底面輪廓切齊——躲在輪廓後方、楔形之內就安全。</li>
             <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（情報與戰俘都在門口外取得，第一關的無線電天線也在戶外），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
             <li><b>室內滲透（第 4 關）：</b>指揮部建築可以進入，室內外是同一張地圖、無載入切換。外牆與內牆的門洞都是真開口（門扇開啟平靠牆面），視線可穿門洞、牆段照常擋；任一隊員跨過門檻，屋頂與上層牆體自動淡出露出室內（保留淡淡輪廓）、鏡頭平滑拉近，全員離開建築後屋頂恢復、鏡頭拉遠回原本縮放，手動縮放/平移隨時可覆寫。室內高櫃完全擋視線，桌椅是低掩體（後方蹲伏隱蔽、站著只會被很慢察覺）；敵人會巡邏進出室內，你的技能（匕首、易容、搬屍）在室內照常可用。敵人在室內而你全在室外時屋頂不會淡出，不能透視——但他的視野錐從門洞漏出、警戒提示照常。</li>
@@ -537,7 +646,9 @@
             <li><b>雪地山洞（第 6 關）：</b>雪夜紙雕雪原＋飄雪，淺藍色結冰河面是實心冰、全員可直接走過（有標籤標示，不是水）。東北不規則山體內的洞窟可進入：南側洞口與西側岩縫都是真開口，洞內是大小不一的洞室與彎曲隧道，斜切岩壁、岩柱與岩隔完全擋視線、雪堆是低掩體（蹲伏隱蔽、綠扁帽可攀爬）。任一隊員進洞，岩頂與上層岩壁自動淡出露出洞內、鏡頭拉近，全員離開後恢復；敵人在洞內而你全在洞外時岩頂不淡出，不能透視。工兵在彈藥洞安裝炸藥後有 40 秒引爆倒數。隊員換上白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小，但腳印約 50 秒才消失（見下方「腳印追蹤」）。</li>
             <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪與沙地都較小、室內地板中等、冰面較大、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。</li>
             <li><b>腳印追蹤（雪地／沙地）：</b>雪地與沙地腳步聲都小，但移動會留下左右交替的腳印，隨時間淡出消失——<b>雪地約 50 秒、沙地約 18 秒</b>，越新越深、蹲伏較淺。巡邏或站崗敵人看見<b>新鮮</b>腳印會循跡追蹤：頭上出現腳印圖示、被追的腳印串琥珀高亮，他沿腳印逐段追到盡頭環顧調查，無發現就返回崗位（不會直接全警戒，追蹤中看見你照常警戒）。難度越高能追越舊的腳印（簡單只追很新的、困難可追較舊的）。<b>冰面、室內、洞內、堡壘內、水中與沙漠公路不留腳印</b>——踩上這些地表就能斷跡；易容間諜的腳印被當作友軍巡邏、不會被追。</li>
-            <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令，再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
+            <li><b>山地（第 7 關）：</b>峭壁只有兩處繩索「攀爬點」能上高原——點高原地面，隊員自動走到攀爬點攀爬（全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小、被看見照常警戒，敵人不會攀爬追擊）。山洞西側入口是低矮岩縫：站姿進不去，必須按 C 蹲伏鑽過低矮隧道，進洞廳才能起身。直升機停在洞廳：點直升機全員上機、司機（5）駕駛，全員上機後自動起飛從東側洞口逃走。</li>
+            <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按 <b>R</b> 或「奔跑」按鈕切換奔跑：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
+            <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令（移動可按 R 指定奔跑段），再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
             <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。腳步聲同理——見上方「腳步聲與聽覺圈」，蹲伏移動是壓低噪音的主要手段；雪地與沙地則要留意腳印——見「腳印追蹤」。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入、水中蹲伏潛入水下）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
             <li><b>部署區：</b>藍色虛線框是起始部署區，六名隊員與載具的位置都在所有敵人視野之外——不操作也不會被發現或射擊。先在區內觀測巡邏與視野錐，再離開部署區行動；警戒升高後敵人仍可能搜索進來，部署區不是無敵區。</li>
@@ -545,7 +656,7 @@
             <li><b>撤離：</b>完成主要目標後，全員（乘車亦可）抵達綠色撤離區即任務成功。</li>
           </ul>
           <details class="keysDetails">
-            <summary>操作與快捷鍵表（點開／收合）</summary>
+            <summary>操作與快捷鍵表</summary>
             <div class="keysGrid" id="briefKeys"></div>
           </details>
 
@@ -600,6 +711,7 @@
         <div class="rowbtns">
           <button class="abtn" id="selectAllBtn">全隊選取<small>Ctrl+A</small></button>
           <button class="abtn" id="crouchBtn"><kbd class="keycap">C</kbd>蹲伏／起身</button>
+          <button class="abtn" id="runBtn" aria-pressed="false"><kbd class="keycap">R</kbd>奔跑<small>快 1.7 倍 · 噪音約 2.5 倍</small></button>
           <button class="abtn" id="stopBtn"><kbd class="keycap">S</kbd>停止行動</button>
         </div>
       </section>
@@ -929,7 +1041,7 @@ const MISSIONS = [
   hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。庭院西牆與南牆柵門是真開口；指揮部正門（南牆）與西側門可進入——任一隊員跨過門檻，屋頂與上層牆體自動淡出、鏡頭拉近，全員離開建築後恢復。室內高櫃完全擋視線，桌子是低掩體（蹲伏隱蔽），門洞視線可穿、牆段照常擋。機密文件在東北檔案室、指揮官在東南軍官室；間諜（6）易容混入室內最穩妥。'
 },
 { id:4, name:'沙漠堡壘', en:'OPERATION DESERT FORT', tag:'沙漠滲透 · 竊取佈防圖 · 救援戰俘',
-  brief:'黃昏後的沙漠堡壘是一座八角形要塞：穿過沙丘與仙人掌，從南牆正門或西牆側門潛入，在東北指揮室竊取佈防圖、救出東南牢房的戰俘，護送他離開堡壘撤往西側公路。進堡壘屋頂自動淡出、鏡頭拉近；東南綠洲是水鬼的通道，東南角樓探照燈掃著正門前的路。沙地腳步聲較小，但會留下腳印——好在沙地腳印約 18 秒就消失，比雪地短得多；困難難度下敵人聽覺敏銳、也能追較舊的腳印。',
+  brief:'黃昏後的沙漠堡壘是一座八角形要塞：穿過沙丘與仙人掌，從南牆正門或西牆側門潛入，在東北指揮室竊取佈防圖、救出東南牢房的戰俘，護送他離開堡壘撤往西側公路。進堡壘屋頂自動淡出、鏡頭拉近；東南綠洲是水鬼的通道，東南角樓探照燈掃著正門前的路。沙地腳步聲較小、移動也較慢（約 0.75 倍速），還會留下腳印——好在沙地腳印約 18 秒就消失，比雪地短得多；困難難度下敵人聽覺敏銳、也能追較舊的腳印。',
   theme:{ground:'#8a6f47',ground2:'#7a6140',patch:'#9c7f52',dirt:'#6e5638',road:'#93764e',water:'#17333a',water2:'#25606e',floor:'#7d6440',shadow:'rgba(24,16,30,.5)',roof:'#7a5a34',tank:'#6a5c48',bush:'#5c5a34',bushLeaf:'#77713e',rock:'#7a6248',bank:'#a8845a',extFace:'#9a7a4e',shellFace:'#a8845a',intFace:'#8f7350'},
   biome:'desert', decorCount:16,
   spawn:[[60,450],[60,505],[60,560],[110,475],[110,535],[150,505]],
@@ -1004,10 +1116,10 @@ const MISSIONS = [
     E(850,500,[[800,500],[850,620]]),
     E(622,116,[],'sniper',2.7)
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。沙丘是低緩的沙面隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體（蹲伏隱蔽）。八角形堡壘正門在南牆（東南角樓探照燈掃著門前路）、西牆另有側門，角樓立在轉角；任一隊員進堡壘，屋頂自動淡出露出內院與房間、鏡頭拉近，全員離開後恢復。佈防圖在東北指揮室、戰俘在東南牢房——救出後他會跟隨救援者，護送他出堡壘到西側公路。東南綠洲只有水鬼（3）能下水潛泳繞路。隊員已換沙黃色服裝加風鏡與頭巾，敵人是較深的橄欖沙色。沙地腳步聲較小（噪音圈較小），但會留下腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮），好在沙地腳印約 18 秒就消失、比雪地短得多；公路、堡壘內與水中不留印，可用來斷跡。仍留意兩圈重疊被聽見，蹲伏更安靜、腳印也較淺。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。沙丘是低緩的沙面隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體（蹲伏隱蔽）。八角形堡壘正門在南牆（東南角樓探照燈掃著門前路）、西牆另有側門，角樓立在轉角；任一隊員進堡壘，屋頂自動淡出露出內院與房間、鏡頭拉近，全員離開後恢復。佈防圖在東北指揮室、戰俘在東南牢房——救出後他會跟隨救援者，護送他出堡壘到西側公路。東南綠洲只有水鬼（3）能下水潛泳繞路。隊員已換沙黃色服裝加風鏡與頭巾，敵人是較深的橄欖沙色。沙地移動約 0.75 倍速、腳步聲較小（噪音圈較小），但會留下腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮），好在沙地腳印約 18 秒就消失、比雪地短得多；公路、堡壘內與水中不留印，可用來斷跡。仍留意兩圈重疊被聽見，蹲伏更安靜、腳印也較淺。'
 },
 { id:5, name:'雪地山洞', en:'OPERATION SNOW CAVE', tag:'雪地潛入 · 洞內爆破 · 刺殺軍官',
-  brief:'雪夜穿越結冰河面，潛入東北不規則山體內的洞窟：工兵在東北彈藥洞安裝炸藥、刺殺西北深處洞室的軍官，引爆前全員撤回西北雪原公路。洞口在南側岩壁、西側還有一道岩縫，洞內是大小不一的洞室與彎曲隧道；進洞岩頂自動淡出、鏡頭拉近，斜切岩壁與岩柱照常擋視線。踩雪聲小，但雪地會留下久久不散的腳印（約 50 秒），敵人看見新鮮腳印會循跡追蹤；結冰河面不留腳印、踩踏聲卻較大，是斷跡的取捨。',
+  brief:'雪夜穿越結冰河面，潛入東北不規則山體內的洞窟：工兵在東北彈藥洞安裝炸藥、刺殺西北深處洞室的軍官，引爆前全員撤回西北雪原公路。洞口在南側岩壁、西側還有一道岩縫，洞內是大小不一的洞室與彎曲隧道；進洞岩頂自動淡出、鏡頭拉近，斜切岩壁與岩柱照常擋視線。踩雪聲小，但雪地會留下久久不散的腳印（約 50 秒），敵人看見新鮮腳印會循跡追蹤；結冰河面不留腳印、踩踏聲卻較大且容易滑行，是斷跡的取捨；蓬鬆的粉雪區移動變慢（約 0.6 倍速）但更安靜、腳印更深。',
   theme:{ground:'#7e93ab',ground2:'#6f86a0',patch:'#a9bfd4',dirt:'#5d6f83',road:'#66788c',water:'#9fc0d4',water2:'#c4dcea',floor:'#5d6b7a',shadow:'rgba(16,28,52,.5)',roof:'#4a5a6a',tank:'#5e6258',bush:'#2c4638',bushLeaf:'#40634c',rock:'#5d6a76',bank:'#b9cbdd',snow:true},
   biome:'snow', snowfall:true, decorCount:19, boomSecs:40,
   spawn:[[60,330],[60,385],[60,440],[110,355],[110,415],[150,385]],
@@ -1018,6 +1130,9 @@ const MISSIONS = [
   roads:[{x:8,y:0,w:104,h:700},{x:0,y:596,w:1100,h:64}],
   water:[], bridges:[],
   ice:[{x:452,y:0,w:60,h:700,label:'結冰河面 · 可通行'}],
+  /* deep powder drifts: slow (0.6x), quiet (absorbs sound), deep prints */
+  powder:[{x:176,y:74,w:206,h:128},{x:536,y:472,w:196,h:156},
+          {x:150,y:556,w:180,h:104}],
   fires:[{x:786,y:505,r:100}],
   fixedDecor:[{x:580,y:470,kind:'pine',s:1.1},{x:1052,y:478,kind:'pine',s:1.0},
               {x:248,y:120,kind:'pine',s:1.05}],
@@ -1086,9 +1201,101 @@ const MISSIONS = [
     E(300,140,[[300,140],[515,140]]),
     E(576,307,[[576,252],[576,368]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；冰面很滑：轉向遲緩、停下會滑行一段，奔跑（R）更滑，滑行時腳下有冰屑與滑痕。白色蓬鬆的粉雪區移動約 0.6 倍速、噪音更小、腳印更深。蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
+},
+{ id:6, name:'山地', en:'OPERATION MOUNTAIN', tag:'攀爬峭壁 · 蹲伏鑽洞 · 偷直升機逃走', boomSecs:0,
+  brief:'山谷與高原之間橫著一道峭壁，只有兩處標示繩索的攀爬點能上高原——全員都能爬，綠扁帽爬得最快，攀爬中不能攻擊、噪音小，但被看見照常警戒。高原東北的山洞入口是一道低矮岩縫：站姿進不去，必須蹲伏（C）鑽過低矮隧道，進了洞廳才能站起。直升機停在洞廳停機坪：司機（5）駕駛、全員上機後自動起飛，從東側洞口飛出逃走。碎石坡移動較慢且腳步聲較大；奔跑（R）快但噪音圈約放大 2.5 倍。',
+  theme:{ground:'#2f3d36',ground2:'#27342e',patch:'#3d5044',dirt:'#4c4436',road:'#5a5342',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#5c3a30',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e',rock:'#6a6258',bank:'#7a7264',plateau:'#46503f',scree:'#77694f'},
+  biome:'mountain', decorCount:15,
+  spawn:[[60,470],[60,525],[60,580],[110,495],[110,555],[150,525]],
+  vehicle:{x:927,y:220,angle:0.1,label:'直升機',kind:'heli'},
+  staging:{x:24,y:432,w:190,h:196}, camStart:[300,520],
+  extract:{x:852,y:150,w:152,h:142,label:'直升機 · 全員上機'},
+  reinforce:{x:700,y:640},
+  roads:[{x:8,y:0,w:96,h:700},{x:0,y:620,w:1100,h:64}],
+  water:[], bridges:[],
+  /* loose scree slopes: slow (0.8x) and loud underfoot */
+  scree:[{x:486,y:238,w:124,h:92},{x:486,y:518,w:142,h:92},
+         {x:248,y:298,w:132,h:92}],
+  plateau:{x:476,y:0,w:624,h:700},
+  fixedDecor:[{x:238,y:420,kind:'pine',s:1.05},{x:356,y:92,kind:'pine',s:1.0},
+              {x:548,y:648,kind:'pine',s:1.0},{x:1024,y:524,kind:'pine',s:1.1},
+              {x:706,y:646,kind:'pine',s:0.95},{x:330,y:612,kind:'pine',s:1.0}],
+  /* enterable mountain cave: irregular rock ring, low crawl entrance
+     on the west face (lowgate: standing blocked, crouch to enter),
+     wide hangar mouth on the east face sealed from outside by cliff
+     flanks — the helicopter flies out that way. Shell fades on entry. */
+  interior:{x:648,y:48,w:414,h:356,label:'山洞機庫',kind:'cave',
+    poly:[[700,70],[860,48],[1000,80],[1062,176],[1058,264],[1050,320],
+          [960,392],[800,404],[688,360],[648,300],[660,180]],
+    rooms:[
+      {name:'低矮隧道',x:648,y:262,w:128,h:76,floor:'#38342c',label:[712,352],
+       pts:[[652,272],[772,266],[776,334],[656,340]]},
+      {name:'物資洞室',x:800,y:64,w:240,h:86,floor:'#423c30',label:[920,96],
+       pts:[[806,84],[1000,86],[1016,146],[812,150]]},
+      {name:'直升機洞廳',x:776,y:150,w:280,h:250,floor:'#3c4038',label:[902,376],
+       pts:[[780,156],[1044,160],[1046,330],[956,390],[788,398]]}],
+    doors:[Object.assign(DR(652,300,Math.PI/2,48,'rockwall',1,36),{low:true}),
+           DR(1058,220,Math.PI/2,88,'rockwall',1,38),
+           DR(772,310,Math.PI/2,40,'rockpart',1,16),
+           DR(904,145,0,40,'rockpart',1,16)],
+    lamps:[{x:712,y:300,r:70},{x:920,y:118,r:85},{x:830,y:300,r:95},
+           {x:990,y:300,r:90}]},
+  obstacles:[
+    /* the cliff band: solid rock everywhere except the two roped
+       climb points (climbgate gaps — commandos only, slow, exposed) */
+    SEG(458,-12,446,190,48,'cliff'), SEG(446,238,458,470,48,'cliff'),
+    SEG(458,518,446,712,48,'cliff'),
+    O(424,190,56,48,'climbgate','攀爬點'),
+    O(424,470,56,48,'climbgate','攀爬點'),
+    /* cave rock ring with real gaps: low west entrance, east mouth */
+    SEG(700,70,860,48,38,'rockwall'), SEG(860,48,1000,80,40,'rockwall'),
+    SEG(1000,80,1062,176,38,'rockwall'),
+    SEG(1058,264,1050,320,38,'rockwall'), SEG(1050,320,960,392,40,'rockwall'),
+    SEG(960,392,800,404,38,'rockwall'), SEG(800,404,688,360,38,'rockwall'),
+    SEG(688,360,650,324,36,'rockwall'),
+    SEG(650,276,660,180,36,'rockwall'), SEG(660,180,700,70,36,'rockwall'),
+    /* east flank cliffs sealing the hangar mouth from outside */
+    O(1050,92,50,84,'cliff'), O(1050,264,50,150,'cliff'),
+    /* partitions: tunnel | hall (passage y290-330), alcove | hall */
+    SEG(776,118,772,290,16,'rockpart'), SEG(772,330,780,398,16,'rockpart'),
+    SEG(800,152,884,146,16,'rockpart'), SEG(924,144,1016,150,16,'rockpart'),
+    /* low crawl tunnel: standing commandos are blocked at the mouth,
+       crouched they can pass; enemies cannot use it at all */
+    O(636,266,140,68,'lowgate','低矮岩縫 · 需蹲伏'),
+    /* rock pockets north/south of the tunnel */
+    SEG(688,206,742,238,42,'pillar'), SEG(700,372,748,348,40,'pillar'),
+    O(664,150,50,30,'crate'),
+    /* cave hall furniture / cover */
+    SEG(828,252,854,278,28,'pillar'),
+    O(800,332,54,32,'crate'), O(968,332,54,32,'crate'),
+    O(798,182,64,26,'desk','工作桌'), O(986,96,52,24,'cabinet','檔案櫃'),
+    O(848,356,72,16,'low'), O(820,96,54,30,'crate'),
+    /* plateau camp + approach cover */
+    O(560,560,44,44,'tower','瞭望塔'), O(760,540,92,64,'building','營房'),
+    O(540,430,54,34,'crate'), O(700,470,54,34,'crate'),
+    O(556,332,72,16,'low'), O(880,470,80,18,'bank'),
+    O(300,470,54,34,'crate'), O(210,150,80,18,'bank')
+  ],
+  bushes:[{x:250,y:540,r:44},{x:360,y:380,r:42},{x:560,y:120,r:42},
+          {x:980,y:560,r:46},{x:170,y:260,r:44}],
+  mines:[{x:602,y:248},{x:662,y:502}],
+  barrels:[{x:820,y:168},{x:844,y:184},{x:876,y:612},{x:898,y:628}],
+  items:[], plantTargets:[], prisoner:null, searchlights:[],
+  enemies:[
+    E(310,180,[[310,120],[310,260]]),
+    E(540,150,[[520,108],[562,212]]),
+    E(596,300,[[558,260],[614,350]]),
+    E(640,420,[],'mg',2.2),
+    E(700,560,[[622,602],[802,518]]),
+    E(582,582,[],'sniper',-2.55),
+    E(900,118,[[852,116],[958,116]],'officer'),
+    E(862,302,[[806,320],[962,320]])
+  ],
+  hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（R）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
 }
 ];
+
 
 /* ---------- 全域狀態 ---------- */
 const DIFF = [
@@ -1144,6 +1351,7 @@ function newState(mi, diff){
   const commandos = CHARS.map((c,i)=>({
     ...c, idx:i, x:m.spawn[i][0], y:m.spawn[i][1], angle:-Math.PI/2,
     hp:c.hp, maxHp:c.hp, alive:true, crouched:false, disguised:false,
+    running:false, climbing:false, vx:0, vy:0,
     ammo:(c.ammo!==undefined?c.ammo:null), grenades:(c.id==='hancock'?3:0),
     minesLeft:(c.id==='hancock'?2:0), queue:[], planQueue:[], cool:0, channel:0,
     carrying:null, aboard:false, inWater:false, swim:0, flash:0, aimT:0, walkPh:rnd()*6
@@ -1154,7 +1362,7 @@ function newState(mi, diff){
       wp:0, type, alive:true, stunned:0, hp:(type==='officer'?60:40), maxHp:(type==='officer'?60:40),
       angle:e.facing, baseAngle:e.facing, state:'patrol', detect:0, target:null, lastSeen:null, stim:null,
       wait:rnd()*1.5, cool:rnd(), scanPh:rnd()*6, flash:0, movePath:null, movePi:0, repath:0,
-      vision:(type==='sniper'?235:type==='mg'?175:158), fov:(type==='sniper'?0.85:1.32),
+      vision:(type==='sniper'?235:type==='mg'?175:158), fov:(type==='sniper'?0.85:1.32), vx:0, vy:0,
       speed:(type==='officer'?46:44), bodyFound:false, suppressed:0 };
   });
   const decor = makeDecor(mi,m);
@@ -1168,10 +1376,12 @@ function newState(mi, diff){
     mines:m.mines.map((mn,i)=>({id:i,x:mn.x,y:mn.y,active:true,friendly:false})),
     barrels:m.barrels.map(b=>({...b, alive:true})),
     prisoner:m.prisoner?{x:m.prisoner.x,y:m.prisoner.y,freed:false,follow:null,hp:60,alive:true,aboard:false,angle:0,walkPh:0}:null,
-    vehicle:m.vehicle?{...m.vehicle,hp:220,maxHp:220,driver:null,queue:[],planQueue:[],moving:false}:null,
+    vehicle:m.vehicle?{...m.vehicle,hp:220,maxHp:220,driver:null,queue:[],planQueue:[],moving:false,z:0}:null,
     searchlights:m.searchlights.map(s=>({...s,angle:s.base,detect:0})),
     selected:new Set([0]), primary:0, pendingAbility:null,
-    tracers:[], particles:[], floaters:[], footprints:[], shake:0,
+    tracers:[], particles:[], floaters:[], footprints:[], skids:[],
+    soundRings:[], shake:0,
+    heli:(m.vehicle&&m.vehicle.kind==='heli')?{phase:'parked',t:0,rotor:0}:null,
     routeMarks:[], blockMarks:[],
     alarm:0, alarmEvents:0, reinforced:false, kills:0, stuns:0, shots:0,
     revealUntil:0, boomTimer:-1, hintStage:0, logN:0,
@@ -1207,6 +1417,11 @@ function objectivesFor(mi){
     {id:'doc', text:'進入檔案室竊取機密文件'},
     {id:'officer', text:'刺殺軍官室內的指揮官'},
     {id:'extract', text:'全員撤回西側公路撤離點'}];
+  if(mi===6) return [
+    {id:'climb', text:'攀上峭壁，抵達高原'},
+    {id:'cave', text:'蹲伏鑽過低矮岩縫，進入山洞'},
+    {id:'board', text:'全員登上直升機（司機駕駛）'},
+    {id:'takeoff', text:'起飛逃離山地'}];
   if(mi===4) return [
     {id:'doc', text:'進入指揮室竊取堡壘佈防圖'},
     {id:'rescue', text:'救出牢房內的戰俘'},
@@ -1300,7 +1515,8 @@ const OCC_TIER={building:'tall',cell:'tall',wall:'tall',climbwall:'tall',tank:'t
      are tall; mission 6 fort reuses extwall/intwall. Snowbank / sand
      mound ('bank') is low cover, like sandbags. */
   extwall:'tall',intwall:'tall',cabinet:'tall',desk:'low',chair:'low',
-  rockwall:'tall',rockpart:'tall',pillar:'tall',bank:'low',antenna:'tall'};
+  rockwall:'tall',rockpart:'tall',pillar:'tall',bank:'low',antenna:'tall',
+  cliff:'tall',lowgate:'tall'};
 function rectOcc(x,y,w,h,tier,src){
   return {shape:'rect',x:x,y:y,w:w,h:h,tier:tier,src:src,
     cx:x+w/2,cy:y+h/2,boundR:Math.hypot(w,h)/2};
@@ -1338,11 +1554,12 @@ function decorRadius(d){
 /* single footprint source: occlusion, collision and the extruded 3D
    drawing all read these same definitions — no independent sprite size */
 const BARREL_R=11, VEH_HW=30, VEH_HH=16;
+function vehHalf(v){ return v&&v.kind==='heli'?[44,20]:[VEH_HW,VEH_HH]; }
 function bushCircles(b){
   return [-0.62,-0.31,0,0.31,0.62].map(f=>({x:b.x+f*b.r,y:b.y,r:b.r*0.44}));
 }
 function buildOccluders(m,decor){
-  const list=m.obstacles.map(obstacleOccluder);
+  const list=m.obstacles.filter(o=>o.type!=='climbgate').map(obstacleOccluder);
   for(const d of decor)
     list.push(circleOcc(d.x,d.y,decorRadius(d),(d.kind==='rock'||d.kind==='deadwood')?'low':'tall',d.kind));
   /* dense bush/hedge: tall, footprint is a union of five circles spanning
@@ -1465,10 +1682,10 @@ function dynamicOccluders(){
   const list=[];
   for(const b of S.barrels) if(b.alive) list.push(circleOcc(b.x,b.y,BARREL_R,'low','barrel'));
   if(S.vehicle){
-    const v=S.vehicle;
-    list.push({shape:'obb',x:v.x,y:v.y,hw:VEH_HW,hh:VEH_HH,
+    const v=S.vehicle, hh=vehHalf(v);
+    list.push({shape:'obb',x:v.x,y:v.y,hw:hh[0],hh:hh[1],
       cos:Math.cos(v.angle),sin:Math.sin(v.angle),
-      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:34});
+      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:hh[0]+6});
   }
   return list;
 }
@@ -1718,6 +1935,7 @@ function makeDecor(mi,m){
        (tall), deadwood (low, see-through branches) and rocks */
     let kind;
     if(m.biome==='snow') kind=rnd()<0.72?'pine':'rock';
+    else if(m.biome==='mountain') kind=rnd()<0.62?'pine':'rock';
     else if(m.biome==='desert') kind=rnd()<0.5?'cactus':rnd()<0.78?'deadwood':'rock';
     else kind=rnd()<0.42?'pine':rnd()<0.78?'round':'rock';
     decor.push({x:x,y:y,kind:kind,s:0.8+rnd()*0.45});
@@ -1895,8 +2113,13 @@ function solidShapes(mode,state){
     (v&&mode!=='vehicle'?Math.round(v.x*2)+','+Math.round(v.y*2)+','+Math.round(v.angle*50):'');
   if(state._solidKey===key&&state._solidList) return state._solidList;
   const list=[];
+  const commandoMode=mode!=='enemy'&&mode!=='prisoner'&&mode!=='vehicle';
   for(const o of state.m.obstacles){
     if(mode==='jack'&&(o.type==='low'||o.type==='crate'||o.type==='climbwall'||o.type==='bank')) continue;
+    /* cliff climb points and the low crawl tunnel: commandos may pass
+       (climbing / crouched — enforced in moveAlong), enemies, the
+       prisoner and vehicles may not, so patrols never climb or crawl */
+    if(commandoMode&&(o.type==='climbgate'||o.type==='lowgate')) continue;
     list.push(obstacleOccluder(o));
   }
   for(const d of state.decor)
@@ -1914,10 +2137,12 @@ function solidShapes(mode,state){
     if(state.lamps) for(const lp of state.lamps) if(lp.post)
       list.push(circleOcc(lp.x,lp.y,LAMP_R,'low','lamp'));
   }
-  if(mode!=='vehicle'&&v)
-    list.push({shape:'obb',x:v.x,y:v.y,hw:VEH_HW,hh:VEH_HH,
+  if(mode!=='vehicle'&&v){
+    const hh=vehHalf(v);
+    list.push({shape:'obb',x:v.x,y:v.y,hw:hh[0],hh:hh[1],
       cos:Math.cos(v.angle),sin:Math.sin(v.angle),
-      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:34});
+      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:hh[0]+6});
+  }
   state._solidKey=key; state._solidList=list;
   return list;
 }
@@ -2244,7 +2469,8 @@ function blockedGrid(mode){
    along the passage direction through the midpoint. */
 function buildPortals(state){
   const m=state.m, groups=[];
-  for(const o of m.obstacles) groups.push([obstacleOccluder(o)]);
+  for(const o of m.obstacles) if(o.type!=='climbgate'&&o.type!=='lowgate')
+    groups.push([obstacleOccluder(o)]);
   for(const b of m.bushes)
     groups.push(bushCircles(b).map(c=>circleOcc(c.x,c.y,c.r,'tall','bush')));
   for(const d of state.decor)
@@ -2705,38 +2931,160 @@ function queueEnd(unit,planning){
     if(q[i].type==='move'||q[i].type==='drive') return {x:q[i].x,y:q[i].y};
   return {x:unit.x,y:unit.y};
 }
+/* climb points (mission 7 cliff gaps) and the low crawl tunnel:
+   zones are the obstacle rects themselves, so what is drawn (rope
+   ladder / low arch) is exactly what is judged */
+function climbZoneAt(x,y){
+  for(const o of S.m.obstacles)
+    if(o.type==='climbgate'&&inRect(x,y,o,0)) return o;
+  return null;
+}
+function lowZoneAt(x,y){
+  for(const o of S.m.obstacles)
+    if(o.type==='lowgate'&&inRect(x,y,o,0)) return o;
+  return null;
+}
+function isCommandoMode(mode){
+  return mode!=='enemy'&&mode!=='prisoner'&&mode!=='vehicle';
+}
+/* one positional substep with collision; standing commandos are
+   refused entry to the low tunnel (returns 'low'), crouched pass */
+function stepUnit(u,dx,dy,mode){
+  const prevX=u.x, prevY=u.y;
+  u.x+=dx; u.y+=dy;
+  if(isCommandoMode(mode)&&!u.crouched&&lowZoneAt(u.x,u.y)&&
+     !lowZoneAt(prevX,prevY)){
+    u.x=prevX; u.y=prevY; return 'low';
+  }
+  let clear=pushOut(u,mode);
+  if(!clear){
+    u.x=prevX+dx; u.y=prevY; clear=pushOut(u,mode);
+    if(!clear){ u.x=prevX; u.y=prevY+dy; clear=pushOut(u,mode); }
+    if(!clear){ u.x=prevX; u.y=prevY; return 'blocked'; }
+  }
+  if(isCommandoMode(mode)&&!u.crouched&&lowZoneAt(u.x,u.y)&&
+     !lowZoneAt(prevX,prevY)){ u.x=prevX; u.y=prevY; return 'low'; }
+  return 'ok';
+}
+/* ice slide after orders end / while turning: velocity decays slowly
+   on ice (long skid, ice chips + skid marks, noise stays ice-loud via
+   the actual-speed noise check), fast on any other surface. Collision
+   is the same pushOut, so a skid can never tunnel through a wall. */
+function applySlide(u,mode,dt){
+  if(mode==='vehicle') return;
+  let vx=u.vx||0, vy=u.vy||0;
+  const sp=Math.hypot(vx,vy);
+  if(sp<7){ u.vx=0; u.vy=0; return; }
+  const onIce=surfaceAt(u.x,u.y)==='ice';
+  if(!onIce&&sp<26){ u.vx=0; u.vy=0; return; }
+  const decay=Math.exp(-(onIce?1.35:7)*dt);
+  vx*=decay; vy*=decay; u.vx=vx; u.vy=vy;
+  let remaining=Math.hypot(vx,vy)*dt, guard=0;
+  const ang=Math.atan2(vy,vx);
+  while(remaining>0.01&&guard++<12){
+    const step=Math.min(remaining,4);
+    const r=stepUnit(u,Math.cos(ang)*step,Math.sin(ang)*step,mode);
+    if(r!=='ok'){ u.vx*=0.15; u.vy*=0.15; break; }
+    remaining-=step;
+  }
+  u.walkPh=(u.walkPh||0)+dt*Math.hypot(vx,vy)*0.05;
+  if(onIce&&sp>42){
+    u._skidAcc=(u._skidAcc||0)+sp*dt;
+    if(u._skidAcc>13){
+      u._skidAcc=0;
+      S.skids.push({x:u.x,y:u.y,ang:ang,t0:S.time});
+      if(S.skids.length>240) S.skids.splice(0,S.skids.length-240);
+      burst(u.x,u.y,'#dff2fc',3);
+    }
+  }
+}
 function moveAlong(u,path,pi,speed,dt,mode){
   if(!path||pi>=path.length) return {done:true,pi};
-  let remaining=speed*dt, guard=0, blocked=false;
-  while(remaining>0.001&&pi<path.length&&guard++<10){
-    const t=path[pi], d=Math.hypot(t.x-u.x,t.y-u.y);
-    if(d<5){ pi++; continue; }
-    const step=Math.min(d,remaining,4);   /* substep: never tunnel */
-    const ang=Math.atan2(t.y-u.y,t.x-u.x);
-    const prevX=u.x, prevY=u.y, prevAng=u.angle;
-    u.angle=lerpAng(u.angle,ang,dt*(mode==='vehicle'?3.2:10));
-    const dx=Math.cos(ang)*step, dy=Math.sin(ang)*step;
-    u.x+=dx; u.y+=dy;
-    let clear=pushOut(u,mode);
-    if(!clear){
-      /* slide along the obstacle: try each axis component alone */
-      u.x=prevX+dx; u.y=prevY; clear=pushOut(u,mode);
-      if(!clear){ u.x=prevX; u.y=prevY+dy; clear=pushOut(u,mode); }
-      if(!clear){ u.x=prevX; u.y=prevY; u.angle=prevAng; blocked=true; }
+  u._movedTick=true;
+  const commando=isCommandoMode(mode);
+  /* climbing the cliff rope: slow (Jack fastest), exposed, quiet */
+  const cz=commando?climbZoneAt(u.x,u.y):null;
+  if(commando) u.climbing=!!cz;
+  let effSpeed=speed;
+  if(cz) effSpeed=speed*(mode==='jack'?0.62:0.38);
+  /* skip reached waypoints */
+  while(pi<path.length&&Math.hypot(path[pi].x-u.x,path[pi].y-u.y)<5) pi++;
+  if(pi>=path.length) return {done:true,pi};
+  const t=path[pi];
+  const dxT=t.x-u.x, dyT=t.y-u.y, dT=Math.hypot(dxT,dyT)||1;
+  const dirX=dxT/dT, dirY=dyT/dT;
+  const onIce=mode!=='vehicle'&&surfaceAt(u.x,u.y)==='ice';
+  const velMag=Math.hypot(u.vx||0,u.vy||0);
+  let blocked=false, lowGate=false;
+  if(onIce||(mode!=='vehicle'&&velMag>effSpeed*1.25&&surfaceAt(u.x,u.y)==='ice')){
+    /* ---- ice inertia: velocity chases the desired velocity with
+       limited acceleration, so turns are wide and stopping skids.
+       Running on ice accelerates even less (more slide). ---- */
+    const accel=(commando&&isRunning(u))?125:195;
+    /* ease off near the final waypoint so the skid is a slide of a
+       body-length or two past the stop point, not a rink-length glide */
+    const want=pi===path.length-1
+      ? effSpeed*clamp(dT/46,0.35,1) : effSpeed;
+    let dvx=dirX*want-(u.vx||0), dvy=dirY*want-(u.vy||0);
+    const dv=Math.hypot(dvx,dvy), maxD=accel*dt;
+    if(dv>maxD){ dvx*=maxD/dv; dvy*=maxD/dv; }
+    u.vx=(u.vx||0)+dvx; u.vy=(u.vy||0)+dvy;
+    const sp=Math.hypot(u.vx,u.vy);
+    if(sp>1) u.angle=lerpAng(u.angle,Math.atan2(u.vy,u.vx),dt*3.2);
+    let remaining=sp*dt, guard=0;
+    const ang=Math.atan2(u.vy,u.vx);
+    while(remaining>0.01&&guard++<14){
+      const step=Math.min(remaining,4);
+      const r=stepUnit(u,Math.cos(ang)*step,Math.sin(ang)*step,mode);
+      if(r==='low'){ lowGate=true; u.vx*=0.2; u.vy*=0.2; break; }
+      if(r!=='ok'){ blocked=true; u.vx*=0.25; u.vy*=0.25; break; }
+      remaining-=step;
     }
-    const moved=Math.hypot(u.x-prevX,u.y-prevY);
-    u.walkPh=(u.walkPh||0)+dt*speed*0.09*(moved/Math.max(step,0.001));
-    remaining-=step;
-    if(moved<step*0.25){ blocked=true; break; }
+    u.walkPh=(u.walkPh||0)+dt*sp*0.09;
+    if(sp>42){
+      u._skidAcc=(u._skidAcc||0)+sp*dt;
+      if(u._skidAcc>13){
+        u._skidAcc=0;
+        S.skids.push({x:u.x,y:u.y,ang:ang,t0:S.time});
+        if(S.skids.length>240) S.skids.splice(0,S.skids.length-240);
+        burst(u.x,u.y,'#dff2fc',3);
+      }
+    }
+    /* waypoint reached, or slid past the final one */
+    const dNow=Math.hypot(t.x-u.x,t.y-u.y);
+    if(dNow<7) pi++;
+    else if(pi===path.length-1&&dNow<30&&
+            (t.x-u.x)*u.vx+(t.y-u.y)*u.vy<0) pi++;
+  }else{
+    /* ---- normal ground: positional movement as before ---- */
+    u.vx=dirX*effSpeed; u.vy=dirY*effSpeed;
+    let remaining=effSpeed*dt, guard=0;
+    while(remaining>0.001&&pi<path.length&&guard++<10){
+      const tt=path[pi], d=Math.hypot(tt.x-u.x,tt.y-u.y);
+      if(d<5){ pi++; continue; }
+      const step=Math.min(d,remaining,4);   /* substep: never tunnel */
+      const ang=Math.atan2(tt.y-u.y,tt.x-u.x);
+      const prevAng=u.angle;
+      u.angle=lerpAng(u.angle,ang,dt*(mode==='vehicle'?3.2:10));
+      const prevX=u.x, prevY=u.y;
+      const r=stepUnit(u,Math.cos(ang)*step,Math.sin(ang)*step,mode);
+      if(r==='low'){ lowGate=true; u.angle=prevAng; break; }
+      if(r!=='ok'){ blocked=true; u.angle=prevAng; }
+      const moved=Math.hypot(u.x-prevX,u.y-prevY);
+      u.walkPh=(u.walkPh||0)+dt*effSpeed*0.09*(moved/Math.max(step,0.001));
+      remaining-=step;
+      if(moved<step*0.25){ blocked=true; break; }
+    }
   }
+  if(lowGate) return {done:false,pi,blocked:true,lowGate:true};
   if(blocked){
     u._stuckT=(u._stuckT||0)+dt;
     if(u._stuckT>0.9){
       /* stuck against a footprint: detour via a legal side point,
          or give up on this waypoint instead of jittering in place */
       u._stuckT=0;
-      const t=path[Math.min(pi,path.length-1)];
-      const base=Math.atan2(t.y-u.y,t.x-u.x);
+      const tt=path[Math.min(pi,path.length-1)];
+      const base=Math.atan2(tt.y-u.y,tt.x-u.x);
       let detour=null;
       const dDist=mode==='vehicle'?72:38;
       for(const off of [1.1,-1.1,1.7,-1.7,2.4,-2.4,Math.PI]){
@@ -2744,7 +3092,6 @@ function moveAlong(u,path,pi,speed,dt,mode){
         if(cellBlocked(cand.x,cand.y,mode)||
            !segmentClear(u.x,u.y,cand.x,cand.y,mode)) continue;
         if(mode==='vehicle'){
-          /* the whole 60x32 body must fit along the detour, facing travel */
           const hd=Math.atan2(cand.y-u.y,cand.x-u.x); let fits=true;
           for(let f=0.25;f<=1.001;f+=0.25)
             if(vehicleBlockedAt(u.x+(cand.x-u.x)*f,u.y+(cand.y-u.y)*f,hd)){ fits=false; break; }
@@ -2778,15 +3125,62 @@ function ensurePath(c,o,tx,ty){
    （距離 <= 噪音半徑＋聽覺半徑）就聽見——敵人轉頭前往聲源調查（?），
    不直接全警戒。槍聲/爆炸走 emitNoise 的大半徑，維持原行為。 */
 function hearRadius(){ return 52*DIFF[S.diff].hear; }
+/* ---------- 地表系統：速度 / 噪音 / 腳印同一份判定 ----------
+   每個地面位置只有一種地表，移動速度、腳步噪音、投石落點聲響與
+   腳印深淺都讀它（敵人移動同樣受影響，公平一致）：
+   - 結冰區 ice：速度正常但極滑（慣性/轉向遲緩/停下滑行，見
+     moveAlong），踩踏聲較大（噪音 x1.15），不留腳印。
+   - 粉雪區 powder（雪地蓬鬆深雪）：約 0.6 倍速，粉雪吸音
+     （噪音 x0.45，比一般雪地更小），腳印更深。
+   - 一般雪地 snow：正常速度，噪音 x0.75，腳印約 50 秒。
+   - 沙地 sand：約 0.75 倍速，噪音 x0.7，腳印約 18 秒。
+   - 碎石坡 scree（山地）：約 0.8 倍速，碎石聲大（噪音 x1.2）。
+   - 公路 road x1.05、室內 interior x1.0（洞內 x1.05）、水中 x0.45、
+     一般地面 x1.0，速度皆正常。 */
+function surfaceAt(x,y,m){
+  m=m||S.m;
+  if(pointInInterior(x,y,m)) return 'interior';
+  if(inWaterAt(x,y,m)) return 'water';
+  if((m.ice||[]).some(r=>inRect(x,y,r,0))) return 'ice';
+  if((m.powder||[]).some(r=>inRect(x,y,r,0))) return 'powder';
+  if((m.scree||[]).some(r=>inRect(x,y,r,0))) return 'scree';
+  if(m.roads.some(r=>inRect(x,y,r,0))) return 'road';
+  if(m.biome==='snow') return 'snow';
+  if(m.biome==='desert') return 'sand';
+  return 'ground';
+}
+const SURFACE_SPEED={ice:1.0,powder:0.6,snow:1.0,sand:0.75,scree:0.8,
+  road:1.0,interior:1.0,water:1.0,ground:1.0};
+function surfaceSpeedMul(x,y){ return SURFACE_SPEED[surfaceAt(x,y)]||1; }
 function surfaceNoiseMul(x,y){
-  const m=S.m;
-  if(pointInInterior(x,y,m)) return m.interior.kind==='cave'?1.05:1.0;
-  if(inWaterAt(x,y,m)) return 0.45;
-  if(m.biome==='snow')
-    return (m.ice||[]).some(r=>inRect(x,y,r,0))?1.15:0.75;
-  if(m.biome==='desert') return 0.7;
-  if(m.roads.some(r=>inRect(x,y,r,0))) return 1.05;
+  const m=S.m, sf=surfaceAt(x,y,m);
+  if(sf==='interior') return m.interior.kind==='cave'?1.05:1.0;
+  if(sf==='water') return 0.45;
+  if(sf==='ice') return 1.15;
+  if(sf==='powder') return 0.45;
+  if(sf==='snow') return 0.75;
+  if(sf==='sand') return 0.7;
+  if(sf==='scree') return 1.2;
+  if(sf==='road') return 1.05;
   return 1.0;
+}
+/* thrown-stone landing noise radius by surface: muffled in powder /
+   snow / sand, sharp on ice / scree / cave stone. The aiming ring is
+   drawn at exactly this radius and enemies whose hearing circle
+   overlaps it (dist <= stoneR + hearRadius) come to investigate —
+   the same overlap rule as footsteps, so the ring the player sees
+   is the radius that is judged. */
+function stoneRadiusAt(x,y){
+  const sf=surfaceAt(x,y);
+  const mul={powder:0.55,snow:0.7,sand:0.65,water:0.5,ice:1.3,
+    scree:1.25,interior:1.2,road:1.1,ground:1.0}[sf]||1;
+  return Math.round(56*mul);
+}
+function stoneLures(x,y){
+  const r=stoneRadiusAt(x,y), hr=hearRadius();
+  return S.enemies.filter(e=>e.alive&&e.stunned<=0&&
+    e.state!=='alert'&&e.state!=='distracted'&&
+    Math.hypot(e.x-x,e.y-y)<=r+hr);
 }
 /* noise radius a commando makes while moving at his current posture and
    surface (the planning/pause preview ring); actual moving noise scales
@@ -2794,11 +3188,27 @@ function surfaceNoiseMul(x,y){
 function predictedNoise(c){
   if(!c.alive||c.aboard) return 0;
   if(c.id==='fins'&&c.inWater) return c.crouched?6:16;
+  if(isRunning(c)) return runNoiseR(c);
   const base=c.crouched?14:46;
   const spd=clamp(commandoSpeed(c)/85,0.65,1.15);
   return base*surfaceNoiseMul(c.x,c.y)*spd+(c.carrying?14:0);
 }
-function hearCheck(x,y,noiseR,src){
+/* running: R toggle / button. 1.7x speed, noise ring ~2.5x the walk
+   radius, deeper and wider-spaced prints, easier to spot. Crouching
+   cancels it, starting it stands the commando up; carrying a body or
+   swimming prevents it. A move order captures the run flag at issue
+   time, so sync plans can mix running and walking legs. */
+function runNoiseR(c){
+  return 115*surfaceNoiseMul(c.x,c.y)*
+    clamp(c.speed*surfaceSpeedMul(c.x,c.y)/85,0.65,1.15);
+}
+function isRunning(c,order){
+  if(!c||c.crouched||c.carrying||c.aboard) return false;
+  if(c.id==='fins'&&c.inWater) return false;
+  if(order&&order.run!==undefined) return !!order.run;
+  return !!c.running;
+}
+function hearCheck(x,y,noiseR,src,kind){
   if(noiseR<=0) return;
   const hr=hearRadius();
   for(const e of S.enemies){
@@ -2815,7 +3225,9 @@ function hearCheck(x,y,noiseR,src){
     if(!wasInvestigating||stimMoved){ e.movePath=null; e.wait=0; e.stimDoneFor=null; }
     if(S.time-(S._hearLogT||-99)>9){
       S._hearLogT=S.time;
-      addLog('敵兵聽見腳步聲，正在前往查看——蹲伏移動噪音小很多。','warn');
+      addLog(kind==='stone'
+        ?'石頭落地的聲響引來了巡邏的注意，正在前往查看。'
+        :'敵兵聽見腳步聲，正在前往查看——蹲伏移動噪音小很多。','warn');
     }
   }
 }
@@ -2859,7 +3271,7 @@ function spawnFootprints(c,moved,dx,dy){
   const kind=printSurface(c.x,c.y);
   if(!kind||figureZ(c)>0){ c._stepAcc=0; return; }
   c._stepAcc=(c._stepAcc||0)+moved;
-  const stride=c.crouched?20:27;
+  const stride=c.crouched?20:isRunning(c)?38:27;
   if(c._stepAcc<stride) return;
   c._stepAcc=0;
   const ang=Math.atan2(dy,dx);
@@ -2867,7 +3279,8 @@ function spawnFootprints(c,moved,dx,dy){
   const px=-Math.sin(ang)*5*c._stepSide, py=Math.cos(ang)*5*c._stepSide;
   S.footprints.push({x:c.x+px,y:c.y+py,ang:ang,kind:kind,t0:S.time,
     life:PRINT_LIFE[kind],owner:c.id,
-    depth:clamp((c.crouched?0.55:1)*(c.carrying?1.15:1),0,1),
+    depth:clamp((c.crouched?0.55:1)*(c.carrying?1.15:1)*
+      (isRunning(c)?1.3:1)*(surfaceAt(c.x,c.y)==='powder'?1.35:1),0,1.3),
     friendly:!!c.disguised,seen:false});
   if(S.footprints.length>PRINT_MAX)
     S.footprints.splice(0,S.footprints.length-PRINT_MAX);
@@ -3008,6 +3421,7 @@ function detectRate(e,c){
   if(submerged) rate*=0.4;
   if(c.carrying) rate*=1.6;
   if(c.queue.length&&c.queue[0].type==='move'&&!c.crouched) rate*=1.15;
+  if(isRunning(c)&&c.queue.length) rate*=1.35;   /* running is conspicuous */
   return rate*DIFF[S.diff].detect;
 }
 
@@ -3059,13 +3473,17 @@ function weaponOf(c){
   if(c.id==='fins') return {range:135,kind:'harpoon'};
   return {range:30,kind:'melee'};
 }
-function commandoSpeed(c){
-  let sp=c.speed;
+function commandoSpeed(c,order){
+  let sp=c.speed*surfaceSpeedMul(c.x,c.y);
+  if(isRunning(c,order)) sp*=1.7;
   if(c.crouched) sp*=0.55;
   if(c.carrying) sp*=0.62;
   if(c.inWater) sp*=c.crouched?0.5:0.78;
   return sp;
 }
+/* enemy ground speed through the same surface table (powder/sand/
+   scree slow patrols and pursuers exactly like commandos) */
+function enemySpeed(e,base){ return base*surfaceSpeedMul(e.x,e.y); }
 function updateCommando(c,dt){
   if(!c.alive) return;
   c.flash=Math.max(0,c.flash-dt); c.cool=Math.max(0,c.cool-dt);
@@ -3090,7 +3508,13 @@ function updateCommando(c,dt){
   const finish=()=>{ c.queue.shift(); c.channel=0; };
   if(o.type==='move'){
     ensurePath(c,o,o.x,o.y);
-    const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
+    const r=moveAlong(c,o.path,o.pi,commandoSpeed(c,o),dt,c.id); o.pi=r.pi;
+    if(r.lowGate&&S.time-(c._lowLogT||-99)>4){
+      c._lowLogT=S.time;
+      floater(c.x,c.y-28,'需蹲伏（C）','#f0d27a');
+      addLog(c.role+' 被低矮岩縫擋下——站姿進不去，按 C 蹲伏後再鑽入。','warn');
+      sfx.bad();
+    }
     if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)){
       /* path exhausted far from the target (body-blocked, waypoint
          skipped): repath instead of silently completing the order */
@@ -3111,7 +3535,7 @@ function updateCommando(c,dt){
     const kind=o.kind||weaponOf(c).kind;
     const range=o.type==='distract'?52:(kind==='melee'||kind==='punch'||kind==='syringe')?30:weaponOf(c).range;
     const d=dist(c,e), needLos=range>40;
-    if(d<=range&&(!needLos||exposureAt(c.x,c.y,e.x,e.y,{posture:'stand'})>0)){
+    if(d<=range&&!climbZoneAt(c.x,c.y)&&(!needLos||exposureAt(c.x,c.y,e.x,e.y,{posture:'stand'})>0)){
       c.angle=lerpAng(c.angle,Math.atan2(e.y-c.y,e.x-c.x),dt*12);
       if(o.type==='distract'){
         if(c.cool<=0){ c.cool=6; e.state='distracted'; e.distractT=4.5; e.angle=Math.atan2(c.y-e.y,c.x-e.x);
@@ -3259,14 +3683,25 @@ function updateCommando(c,dt){
   else if(o.type==='board'){
     const v=S.vehicle;
     if(!v){ finish(); return; }
-    if(dist(c,v)<=46){
-      c.aboard=true; c.queue=[]; c.crouched=false;
-      if(c.id==='brooklyn'){ v.driver=c; addLog('司機已上車，可駕駛'+v.label+'。','good'); }
+    const boardRange=v.kind==='heli'?68:46;
+    if(dist(c,v)<=boardRange){
+      c.aboard=true; c.queue=[]; c.crouched=false; c.running=false;
+      if(c.id==='brooklyn'){ v.driver=c;
+        addLog(v.kind==='heli'
+          ?'司機已登上直升機駕駛座——全員上機後自動起飛。'
+          :'司機已上車，可駕駛'+v.label+'。','good'); }
       else addLog(c.role+' 已登上'+v.label+'。');
+      if(v.kind==='heli'){
+        const aboard=S.commandos.filter(q=>q.alive&&q.aboard).length;
+        const total=S.commandos.filter(q=>q.alive).length;
+        if(aboard<total)
+          addLog('直升機已登機 '+aboard+'／'+total+' 人'+
+            (v.driver?'':'（還需要司機駕駛）')+'。');
+      }
       sfx.click(); finish(); refreshSelPanel();
     }else{ ensurePath(c,o,v.x,v.y);
       const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
-      if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)&&dist(c,v)>52){ o.tries=(o.tries||0)+1; if(o.tries>6)finish(); else o.path=null; } }
+      if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)&&dist(c,v)>boardRange+8){ o.tries=(o.tries||0)+1; if(o.tries>6)finish(); else o.path=null; } }
   }
   else if(o.type==='attackBarrel'){
     const b=S.barrels.find(q=>q.alive&&Math.hypot(q.x-o.x,q.y-o.y)<4);
@@ -3303,8 +3738,57 @@ function freePrisoner(c){
 }
 
 /* ---------- 載具 ---------- */
+function updateHeli(dt){
+  const v=S.vehicle, heli=S.heli;
+  if(!v||!heli) return;
+  const aboard=S.commandos.filter(c=>c.alive&&c.aboard);
+  const total=S.commandos.filter(c=>c.alive).length;
+  for(const c of aboard){ c.x=v.x; c.y=v.y; }
+  if(heli.phase==='parked'){
+    heli.rotor=Math.max(0,heli.rotor-dt*0.4);
+    if(v.driver&&v.driver.alive&&aboard.length>=total&&total>0){
+      heli.phase='spool'; heli.t=0;
+      addLog('全員上機——直升機引擎啟動，旋翼加速中！','good');
+      floater(v.x,v.y-40,'引擎啟動','#f0d27a');
+      raiseAlarm(2,'直升機引擎聲');
+      emitNoise(v.x,v.y,420,true);
+      sfx.alarm();
+    }
+    return;
+  }
+  if(heli.phase==='spool'){
+    heli.t+=dt;
+    heli.rotor=clamp(heli.t/2.6,0,1);
+    S.shake=Math.min(6,S.shake+dt*3);
+    if(Math.random()<dt*8) burst(v.x+(Math.random()-0.5)*70,
+      v.y+(Math.random()-0.5)*40,'#cbb887',2);
+    if(heli.t>=2.6){
+      heli.phase='takeoff'; heli.t=0;
+      addLog('直升機起飛——從東側洞口衝出！','good');
+      emitNoise(v.x,v.y,520,true);
+      raiseAlarm(3,'直升機起飛');
+    }
+    return;
+  }
+  if(heli.phase==='takeoff'){
+    heli.t+=dt; heli.rotor=1;
+    const k=clamp(heli.t/3.6,0,1);
+    v.z=250*k*k;
+    v.x+=dt*(30+150*k);
+    v.y-=dt*26*k;
+    v.angle=lerpAng(v.angle,0,dt*1.6);
+    S.shake=Math.min(8,S.shake+dt*4);
+    for(const c of aboard){ c.x=v.x; c.y=v.y; }
+    if(k>=1&&!S.over){
+      heli.phase='gone';
+      S.winReason='直升機載著全隊衝出山洞，消失在夜空中——敵軍只能望著旋翼聲遠去。';
+      endMission(true,'');
+    }
+  }
+}
 function updateVehicle(dt){
   const v=S.vehicle; if(!v) return;
+  if(v.kind==='heli'){ updateHeli(dt); return; }
   const driver=v.driver;
   const aboard=S.commandos.filter(c=>c.aboard);
   if(S.prisoner&&S.prisoner.freed&&!S.prisoner.aboard&&driver&&
@@ -3352,8 +3836,13 @@ function updateVehicle(dt){
 }
 function exitVehicle(c){
   const v=S.vehicle; if(!v||!c.aboard) return;
+  if(v.kind==='heli'&&S.heli&&S.heli.phase!=='parked'){
+    addLog('直升機正在起飛，無法下機！','warn'); sfx.bad(); return;
+  }
   c.aboard=false;
-  const side=[[0,36],[0,-36],[46,0],[-46,0],[36,28],[-36,28],[36,-28],[-36,-28]];
+  const side=v.kind==='heli'
+    ?[[0,44],[0,-44],[58,0],[-58,0],[44,34],[-44,34],[44,-34],[-44,-34]]
+    :[[0,36],[0,-36],[46,0],[-46,0],[36,28],[-36,28],[36,-28],[-36,-28]];
   let placed=false;
   for(const off of side){
     const lx=off[0], ly=off[1], ca=Math.cos(v.angle), sa=Math.sin(v.angle);
@@ -3382,6 +3871,20 @@ function enemyShoot(e,c,dt){
   S.tracers.push({x1:e.x,y1:e.y,x2:c.x+spread,y2:c.y+spread,t:0,color:'#f0a35c',w:1.5});
   emitNoise(e.x,e.y,260,true);
   if(Math.abs(spread)<10) damageCommando(c,(8+Math.random()*9)*DIFF[S.diff].dmg*(e.type==='mg'?0.8:1));
+}
+/* enemies never climb the cliff or crawl the low tunnel: a stimulus
+   on the other side is investigated from this side (scan, then back
+   to patrol) instead of an expensive full-map failed path search */
+function enemyCanReach(e,tx,ty){
+  const gates=S.m.obstacles.filter(o=>o.type==='climbgate');
+  if(gates.length){
+    const cx=gates[0].x+gates[0].w/2;
+    if((e.x<cx)!==(tx<cx)) return false;
+  }
+  if(S.m.obstacles.some(o=>o.type==='lowgate')&&
+     pointInInterior(e.x,e.y,S.m)!==pointInInterior(tx,ty,S.m))
+    return false;
+  return true;
 }
 function updateEnemy(e,dt){
   if(!e.alive) return;
@@ -3468,10 +3971,10 @@ function updateEnemy(e,dt){
       e.loseT=0;
     }else{
       e.loseT=(e.loseT||0)+dt;
-      if(!stationary&&e.lastSeen){
+      if(!stationary&&e.lastSeen&&enemyCanReach(e,e.lastSeen.x,e.lastSeen.y)){
         e.repath-=dt;
         if(!e.movePath||e.repath<=0){ e.movePath=findPath(e.x,e.y,e.lastSeen.x,e.lastSeen.y,'enemy'); e.movePi=0; e.repath=0.9; }
-        if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,74,dt,'enemy'); e.movePi=r.pi;
+        if(movePath){ const r=moveAlong(e,e.movePath,e.movePi,enemySpeed(e,74),dt,'enemy'); e.movePi=r.pi;
           if(r.done) e.movePath=null; }
       }
       if(e.loseT>4.5){ e.state='investigate'; e.stim=e.lastSeen; e.target=null; e.detect=0.55; e.movePath=null; e.loseT=0; }
@@ -3499,8 +4002,17 @@ function updateEnemy(e,dt){
       if(e.wait>2.6){ e.state='patrol'; e.wait=0; e.movePath=null; e.detect=Math.min(e.detect,0.3); }
       return;
     }
+    if(!enemyCanReach(e,e.stim.x,e.stim.y)){
+      /* stimulus across the cliff / through the low tunnel: scan
+         toward it from here, then return to patrol */
+      e.angle=lerpAng(e.angle,Math.atan2(e.stim.y-e.y,e.stim.x-e.x),dt*4);
+      e.wait+=dt;
+      if(e.wait>2.6){ e.state='patrol'; e.wait=0; e.movePath=null;
+        e.detect=Math.min(e.detect,0.3); endTracking(e); }
+      return;
+    }
     if(!e.movePath){ e.movePath=findPath(e.x,e.y,e.stim.x,e.stim.y,'enemy'); e.movePi=0; }
-    if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,66,dt,'enemy'); e.movePi=r.pi;
+    if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,enemySpeed(e,66),dt,'enemy'); e.movePi=r.pi;
       if(r.done){ e.movePath=null; e.wait=0; e.stimDoneFor=e.stim; } }
     else { e.state='patrol'; e.wait=0.8; }
     return;
@@ -3518,7 +4030,7 @@ function updateEnemy(e,dt){
     e.wp=(e.wp+1)%e.path.length; e.wait=1.1+Math.random()*1.4; e.movePath=null; return;
   }
   if(!e.movePath){ e.movePath=findPath(e.x,e.y,wp.x,wp.y,'enemy'); e.movePi=0; }
-  if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,e.speed,dt,'enemy'); e.movePi=r.pi;
+  if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,enemySpeed(e,e.speed),dt,'enemy'); e.movePi=r.pi;
     if(r.done){ e.movePath=null; e.wp=(e.wp+1)%e.path.length;
       e.wait=1.1+Math.random()*1.4; } }
   else { e.wp=(e.wp+1)%e.path.length; e.wait=1.2; }
@@ -3560,7 +4072,7 @@ function updatePrisoner(dt){
   if(d>42){
     p.repath=(p.repath||0)-dt;
     if(!p.path||p.repath<=0){ p.path=findPath(p.x,p.y,f.x,f.y,'prisoner'); p.pi=0; p.repath=0.8; }
-    if(p.path){ const r=moveAlong(p,p.path,p.pi,86,dt,'prisoner'); p.pi=r.pi; }
+    if(p.path){ const r=moveAlong(p,p.path,p.pi,86*surfaceSpeedMul(p.x,p.y),dt,'prisoner'); p.pi=r.pi; }
   }
   /* 地雷 */
   for(const mn of S.mines) if(mn.active&&Math.hypot(p.x-mn.x,p.y-mn.y)<15){
@@ -3592,6 +4104,15 @@ function checkObjectives(){
     set('doc',S.items[0].taken);
     set('rescue',S.prisoner.freed);
     set('escort',S.prisoner.freed&&inExtract(S.prisoner.x,S.prisoner.y));
+  }else if(S.mi===6){
+    set('climb',S.commandos.some(c=>c.alive&&(c.x>500||c.aboard)));
+    set('cave',S.commandos.some(c=>c.alive&&(c.aboard||
+      pointInInterior(c.x,c.y,S.m))));
+    const total=S.commandos.filter(c=>c.alive).length;
+    set('board',total>0&&S.commandos.every(c=>!c.alive||c.aboard)&&
+      !!(S.vehicle&&S.vehicle.driver));
+    set('takeoff',!!(S.heli&&(S.heli.phase==='takeoff'||S.heli.phase==='gone')));
+    return;   /* victory is the takeoff itself, not standing in a zone */
   }else{
     set('plant',S.plants[0].planted||S.plants[0].exploded);
     set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
@@ -3612,7 +4133,7 @@ function endMission(win,reason){
   $('endStamp').textContent=win?'任務完成 · MISSION COMPLETE':'任務失敗 · MISSION FAILED';
   $('endTitle').textContent=win?'任務成功':'任務失敗';
   $('endStars').textContent=win?'★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars):'';
-  const rank=win?(S.alarm===0?'幽靈——敵軍甚至不知道你們來過。':
+  const rank=win&&S.winReason?S.winReason:win?(S.alarm===0?'幽靈——敵軍甚至不知道你們來過。':
     S.alarm===1?'乾淨俐落，只留下些許疑雲。':'槍林彈雨中完成任務，但全隊生還。'):reason;
   $('endText').textContent=rank;
   $('endStats').innerHTML=
@@ -3630,7 +4151,10 @@ function endMission(win,reason){
 /* soft separation between characters, then a final object
    projection: separation may never push anyone into a footprint */
 function figureZ(c){
-  if(!c||c.id!=='jack') return 0;
+  if(!c) return 0;
+  const cz=climbZoneAt(c.x,c.y);
+  if(cz) return Math.sin(Math.PI*clamp((c.x-cz.x)/cz.w,0,1))*30;
+  if(c.id!=='jack') return 0;
   for(const o of S.m.obstacles){
     if(o.type!=='crate'&&o.type!=='low'&&o.type!=='climbwall'&&o.type!=='bank') continue;
     if(c.x>=o.x&&c.x<=o.x+o.w&&c.y>=o.y&&c.y<=o.y+o.h)
@@ -3666,17 +4190,27 @@ function separateCharacters(){
 function update(dt){
   if(!S.playing||S.paused||S.planning||S.over) return;
   S.time+=dt;
-  for(const c of S.commandos){ c._lx=c.x; c._ly=c.y; }
+  for(const c of S.commandos){ c._lx=c.x; c._ly=c.y; c._movedTick=false; }
+  for(const e of S.enemies) e._movedTick=false;
+  if(S.prisoner) S.prisoner._movedTick=false;
   for(const c of S.commandos) updateCommando(c,dt);
+  /* ice skid continues after the order ends (or while channeling) */
+  for(const c of S.commandos)
+    if(c.alive&&!c.aboard&&!c._movedTick) applySlide(c,c.id,dt);
   /* footstep noise from actual movement this tick: the drawn amber ring
      radius is exactly c.noiseR, the value hearCheck judges with */
   for(const c of S.commandos){
     const moved=Math.hypot(c.x-c._lx,c.y-c._ly);
     const spd=dt>0?moved/dt:0;
     if(c.alive&&!c.aboard&&spd>8){
-      const base=(c.id==='fins'&&c.inWater)?(c.crouched?6:16):(c.crouched?14:46);
-      c.noiseR=base*surfaceNoiseMul(c.x,c.y)*clamp(spd/85,0.65,1.15)
-        +(c.carrying?14:0);
+      if(c.climbing) c.noiseR=12;
+      else if(isRunning(c)&&spd>60)
+        c.noiseR=runNoiseR(c);
+      else{
+        const base=(c.id==='fins'&&c.inWater)?(c.crouched?6:16):(c.crouched?14:46);
+        c.noiseR=base*surfaceNoiseMul(c.x,c.y)*clamp(spd/85,0.65,1.15)
+          +(c.carrying?14:0);
+      }
       hearCheck(c.x,c.y,c.noiseR,c);
     }else c.noiseR=0;
     if(c.alive&&!c.aboard)
@@ -3689,8 +4223,14 @@ function update(dt){
     hearCheck(S.vehicle.x,S.vehicle.y,118,null);
   }else if(S.vehicle) S.vehicle.noiseR=0;
   for(const e of S.enemies) updateEnemy(e,dt);
+  for(const e of S.enemies)
+    if(e.alive&&e.stunned<=0&&!e._movedTick) applySlide(e,'enemy',dt);
   updateSearchlights(dt);
   updatePrisoner(dt);
+  if(S.prisoner&&S.prisoner.alive&&!S.prisoner.aboard&&!S.prisoner._movedTick)
+    applySlide(S.prisoner,'prisoner',dt);
+  if(S.skids.length) S.skids=S.skids.filter(k=>S.time-k.t0<4);
+  if(S.soundRings.length) S.soundRings=S.soundRings.filter(k=>S.time-k.t0<0.9);
   separateCharacters();
   /* 敵兵踩友軍地雷 */
   for(const mn of S.mines) if(mn.active&&mn.friendly){
@@ -3842,6 +4382,49 @@ function buildTerrain(){
     g.globalAlpha=0.5; g.strokeStyle='rgba(168,196,222,.32)'; g.lineWidth=2.4; g.stroke();
     g.globalAlpha=1;
   }
+  /* mountain plateau (mission 7): higher printed sheet east of the
+     cliff band, contour lines stepping up toward the cave mass */
+  if(m.plateau){
+    const pl=m.plateau;
+    g.fillStyle=th.plateau||'#46503f'; g.fillRect(pl.x,pl.y,pl.w,pl.h);
+    for(let i=0;i<26;i++){
+      const x=pl.x+rnd()*pl.w,y=rnd()*H,r=30+rnd()*80;
+      blobPath(g,x,y,r,i*2.9+S.mi,0.55,0.62);
+      g.fillStyle=i%3?th.ground2:th.patch; g.globalAlpha=0.35+rnd()*0.25;
+      g.fill(); g.globalAlpha=1;
+    }
+    g.strokeStyle='rgba(20,28,36,.4)'; g.lineWidth=2;
+    for(const off of [26,58,96]){
+      g.beginPath();
+      for(let y=0;y<=H;y+=28){
+        const x=pl.x+off+Math.sin(y*0.02+off)*9;
+        y?g.lineTo(x,y):g.moveTo(x,y);
+      }
+      g.stroke();
+    }
+    g.strokeStyle='rgba(226,238,250,.28)'; g.lineWidth=2.4;
+    g.beginPath(); g.moveTo(pl.x+2,0); g.lineTo(pl.x+2,H); g.stroke();
+  }
+  /* scree slopes: loose pale gravel fans — slow and loud (see
+     surfaceAt), printed extent is exactly the judged extent */
+  for(const r of (m.scree||[])){
+    tornRectPath(g,r.x,r.y,r.w,r.h,r.x*0.31+r.y,6);
+    g.fillStyle=th.scree||'#77694f'; g.globalAlpha=0.9; g.fill();
+    g.globalAlpha=1;
+    g.strokeStyle='rgba(240,226,196,.5)'; g.lineWidth=2; g.stroke();
+    for(let i=0;i<r.w*r.h/260;i++){
+      const x=r.x+rnd()*r.w, y=r.y+rnd()*r.h;
+      g.fillStyle=hash2(i,r.x)<0.5?'rgba(30,24,16,.45)':'rgba(240,226,196,.55)';
+      g.beginPath(); g.ellipse(x,y,2.6+hash2(i,r.y)*3.4,1.8+hash2(i,3)*2,
+        hash2(i,7)*3,0,7); g.fill();
+    }
+    g.strokeStyle='rgba(30,24,16,.35)'; g.lineWidth=2.2; g.lineCap='round';
+    for(let i=0;i<7;i++){
+      const x=r.x+10+hash2(i*3.1,r.y)*(r.w-20);
+      g.beginPath(); g.moveTo(x,r.y+8);
+      g.quadraticCurveTo(x+6,r.y+r.h*0.5,x-4,r.y+r.h-8); g.stroke();
+    }
+  }
   /* compound yard floor printed inside the walls */
   for(const o of m.obstacles) if(o.type==='wall'||o.type==='climbwall'){
     tornRectPath(g,o.x-16,o.y-16,o.w+32,o.h+32,o.x*0.13+o.y,7);
@@ -3933,6 +4516,29 @@ function buildTerrain(){
     g.strokeStyle='rgba(240,250,255,.8)'; g.lineWidth=3; g.setLineDash([8,7]);
     g.beginPath(); g.moveTo(r.x+5,0); g.lineTo(r.x+5,H);
     g.moveTo(r.x+r.w-5,0); g.lineTo(r.x+r.w-5,H); g.stroke(); g.setLineDash([]);
+  }
+  /* powder drifts (mission 6 snow): fluffy white mounds, clearly
+     deeper than the packed snow around them — slow, quiet, deep
+     prints. Printed extent is exactly the judged extent. */
+  for(const r of (m.powder||[])){
+    tornRectPath(g,r.x,r.y,r.w,r.h,r.x*0.23+r.y,7);
+    g.fillStyle='#dfeaf4'; g.fill();
+    g.strokeStyle='rgba(240,250,255,.9)'; g.lineWidth=2.6; g.stroke();
+    for(let i=0;i<34;i++){
+      const x=r.x+12+hash2(i*3.7,r.x)*(r.w-24);
+      const y=r.y+10+hash2(i*5.3,r.y)*(r.h-20);
+      const rr=13+hash2(i,4)*24;
+      g.fillStyle=i%3?'rgba(248,252,255,.75)':'rgba(196,216,236,.6)';
+      g.beginPath(); g.ellipse(x,y,rr,rr*0.42,hash2(i,8)*0.7-0.35,0,7);
+      g.fill();
+    }
+    g.strokeStyle='rgba(120,152,186,.5)'; g.lineWidth=2; g.lineCap='round';
+    for(let i=0;i<9;i++){
+      const x=r.x+14+hash2(i*7.1,r.y)*(r.w-28);
+      const y=r.y+12+hash2(i*4.3,r.x)*(r.h-24);
+      g.beginPath(); g.moveTo(x-11,y);
+      g.quadraticCurveTo(x,y-6,x+12,y+1); g.stroke();
+    }
   }
   /* sand dunes (mission 6): low printed mounds with a crest line and a
      navy lee shadow — clearly flat enough to walk over, no occluder */
@@ -5087,6 +5693,97 @@ function drawObstacle(g,o){
          g2.quadraticCurveTo(x+w/2,y+h*0.16,x+w-4,y+h/2);
          g2.stroke(); }},
       {topHex:shade(face,0.14)});
+  }else if(o.type==='cliff'){
+    /* cliff band (mission 7): tall faceted rock wall, H56. The two
+       climbgate gaps are the only way up; this footprint is solid
+       and blocks sight exactly as drawn. */
+    const face=th.rock||'#6a6258';
+    contactRect(g,o,56);
+    const strata=(g2,x,y,w,h)=>{
+      for(let r=0;r<6;r++){
+        g2.fillStyle=r%2?'rgba(16,20,28,.32)':'rgba(226,232,238,.14)';
+        g2.fillRect(x,y+h*r/6,w,h/6);
+      }
+      g2.strokeStyle='rgba(12,16,24,.6)'; g2.lineWidth=1.7;
+      for(let i=0;i<Math.max(3,w*h/300);i++){
+        let px=x+hash2(sd,i*3)*w, py=y+hash2(sd,i*5+1)*h;
+        g2.beginPath(); g2.moveTo(px,py);
+        for(let k=0;k<3;k++){ px+=(hash2(sd+i,k)-0.5)*18;
+          py+=(hash2(sd+i,k+7)-0.5)*14; g2.lineTo(px,py); }
+        g2.stroke();
+      }
+      g2.fillStyle='rgba(240,248,255,.4)'; g2.fillRect(x,y,w,2.4);
+    };
+    extrudeQuad(g,baseQuad(o),56,face,
+      {front:strata,east:strata,west:strata,north:strata,
+       top:(g2,x,y,w,h)=>{
+         g2.fillStyle='rgba(52,60,58,.5)'; g2.fillRect(x,y,w,h);
+         g2.fillStyle='rgba(226,238,248,.35)';
+         for(let i=0;i<5;i++)g2.fillRect(x+hash2(sd,i*3)*w,y+hash2(sd,i*7)*h,14+hash2(sd,i)*26,3);
+         g2.strokeStyle='rgba(60,72,88,.55)'; g2.lineWidth=1.5;
+         for(let i=0;i<8;i++){ g2.beginPath();
+           const px=x+hash2(sd,i)*w;
+           g2.moveTo(px,y+2); g2.lineTo(px+(hash2(sd,i+9)-0.5)*16,y+h-2);
+           g2.stroke(); } }},
+      {topHex:'#646c66',shades:segShades(o)});
+  }else if(o.type==='climbgate'){
+    /* roped climb point: rope ladder sloping up the cliff face
+       (west low, east high), pitons and anchor posts, dashed ground
+       extent = the judged climb zone */
+    const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    const quad=baseQuadRect(o,0);
+    quadPath(g,quad);
+    g.fillStyle='rgba(240,210,122,.14)'; g.fill();
+    g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=2;
+    g.setLineDash([7,6]); g.stroke(); g.setLineDash([]);
+    const rope=(yOff)=>{
+      const a=proj(o.x+3,cy+yOff,3), b=proj(o.x+o.w-3,cy+yOff,34);
+      g.strokeStyle=INK; g.lineWidth=4.6; g.lineCap='round';
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      g.strokeStyle='#c9a86a'; g.lineWidth=2.8;
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    };
+    rope(-13); rope(13);
+    for(let i=0;i<=6;i++){
+      const f=i/6, x=o.x+5+f*(o.w-10), z=4+f*29;
+      const a=proj(x,cy-13,z), b=proj(x,cy+13,z);
+      g.strokeStyle=INK; g.lineWidth=4.2; g.lineCap='round';
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      g.strokeStyle='#8a6d42'; g.lineWidth=2.6;
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      const pp=proj(x,cy-17,z+2);
+      g.fillStyle='#d9d3c2'; g.beginPath(); g.arc(pp[0],pp[1],2.4,0,7);
+      g.fill(); cut(g,1);
+    }
+    for(const px of [o.x+2,o.x+o.w-2])
+      facetPost(g,px,cy-16,3.2,px<o.x+o.w/2?12:38,'#4c3620');
+    const lp=proj(cx,cy,68);
+    paperTag(g,lp[0],lp[1],'攀爬點 · 全員可爬',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f'});
+  }else if(o.type==='lowgate'){
+    /* low crawl tunnel: dashed judged extent, low rock arch at the
+       mouth and ceiling beams over the tunnel — standing height
+       clearly does not fit, crouched figures stay readable */
+    const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    const quad=baseQuadRect(o,0);
+    quadPath(g,quad);
+    g.fillStyle='rgba(20,16,12,.34)'; g.fill();
+    g.strokeStyle='rgba(240,210,122,.8)'; g.lineWidth=2.2;
+    g.setLineDash([8,6]); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='rgba(92,70,44,.55)'; g.lineWidth=4.4; g.lineCap='round';
+    for(let x=o.x+22;x<o.x+o.w-8;x+=26){
+      const a=proj(x,o.y+3,19), b=proj(x,o.y+o.h-3,19);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    }
+    const face=th.rock||'#6a6258';
+    extrudeQuad(g,baseQuadRect({x:o.x-4,y:o.y-4,w:26,h:o.h+8},14),9,face,
+      {front:(g2,x,y,w,h)=>{
+         g2.fillStyle='rgba(16,20,28,.3)'; g2.fillRect(x,y+h*0.45,w,h*0.2);
+         g2.fillStyle='rgba(240,248,255,.4)'; g2.fillRect(x,y,w,2.4); },
+       east:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
+         g2.fillRect(x,y+h*0.45,w,h*0.2); }},
+      {topHex:'#9aa8b4'});
+    const lp=proj(o.x+8,cy,36);
+    paperTag(g,lp[0],lp[1],'低矮岩縫 · 需蹲伏',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f'});
   }else if(o.type==='extwall'){
     /* enterable building exterior wall, lower plinth band (z0-15) that
        always stays solid; the upper band + roof are the fading shell
@@ -5319,7 +6016,7 @@ function drawShell(g){
       if(d.type!=='rockwall') continue;
       const cx=d.cx, cy=d.cy, half=d.len/2;
       const ux=Math.cos(d.ang), uy=Math.sin(d.ang);
-      const archH=46;
+      const archH=d.low?20:46;   /* low crawl mouth vs hangar mouth */
       const pts=[[-1,0],[1,0],[1,0.62],[0.55,1],[-0.55,1],[-1,0.62]]
         .map(q=>[cx+ux*half*q[0],cy+uy*half*q[0],archH*q[1]]);
       const quad=pts.map(p=>proj(p[0],p[1],p[2]));
@@ -5340,11 +6037,12 @@ function drawShell(g){
     /* mountain mass over the chambers: a faceted rock prism over the
        irregular outline itself, so the mass the player sees is exactly
        the cave extent that fades on entry, plus snow-capped peaks. */
+    const mtn=S.m.biome==='mountain';
     polyPrism(g,inn.poly,64,20,shade(face,0.06),{
       sidePrint:strata(inn.x),
-      topHex:'#93a7ba',
+      topHex:mtn?'#7a7668':'#93a7ba',
       topPrint:(g2,x,y,w,h)=>{
-         g2.fillStyle='#93a7ba'; g2.fillRect(x,y,w,h);
+         g2.fillStyle=mtn?'#7a7668':'#93a7ba'; g2.fillRect(x,y,w,h);
          for(let i=0;i<26;i++){
            g2.fillStyle=i%3?'rgba(240,250,255,.55)':'rgba(90,112,140,.4)';
            g2.beginPath();
@@ -5386,12 +6084,12 @@ function drawShell(g){
       for(const f of facets){
         const p1=proj(f.b1[0],f.b1[1],80), p2=proj(f.b2[0],f.b2[1],80);
         const lit=0.5+0.5*Math.cos((f.i/n)*Math.PI*2+2.2);
-        g.fillStyle=shade('#66798e',(lit-0.5)*0.34+(hash2(sd,f.i+30)-0.5)*0.08);
+        g.fillStyle=shade(mtn?'#5d6055':'#66798e',(lit-0.5)*0.34+(hash2(sd,f.i+30)-0.5)*0.08);
         g.beginPath(); g.moveTo(p1[0],p1[1]); g.lineTo(p2[0],p2[1]);
         g.lineTo(apex[0],apex[1]); g.closePath(); g.fill();
         g.strokeStyle='rgba(24,36,50,.45)'; g.lineWidth=1.3; g.stroke();
         /* snow cap: upper slice of the facet */
-        const t=0.62+hash2(sd,f.i+40)*0.14;
+        const t=(mtn?0.8:0.62)+hash2(sd,f.i+40)*0.12;
         const s1=[p1[0]+(apex[0]-p1[0])*t,p1[1]+(apex[1]-p1[1])*t];
         const s2=[p2[0]+(apex[0]-p2[0])*t,p2[1]+(apex[1]-p2[1])*t];
         g.fillStyle='rgba(238,248,255,.88)';
@@ -5875,6 +6573,18 @@ function figurePal(c){
       gun:c.id==='duke'?'sniper':c.id==='brooklyn'?'mg':c.id==='fins'?'harpoon':c.id==='rene'?'none':'rifle',
       accent:c.color,goggles:true,scarf:scarves[c.id]||'#8a7a4a',badge:c.id==='jack'};
   }
+  if(biome==='mountain'){
+    /* alpine kit: muted climbing jackets, knit caps, neck scarves;
+       Jack keeps the green beret */
+    if(c.disguised)return{coat:'#4a4238',pants:'#38322a',hat:'#2e2a22',hatKind:'helmet',gun:'rifle',accent:'#b03a28',scarf:'#6e5a44'};
+    const scarves={jack:'#7a3a2e',duke:'#4a5a6a',fins:'#2e6a7a',hancock:'#8a6d2f',brooklyn:'#6e4a2e',rene:'#5a4a6a'};
+    const coats={jack:'#3d5a34',duke:'#5a5a3c',fins:'#2e5a66',hancock:'#7d5c2a',brooklyn:'#6e4a30',rene:'#4c4658'};
+    return{coat:coats[c.id]||'#4c5a42',pants:'#3c4038',
+      hat:c.id==='jack'?'#21431f':'#5a4a3a',
+      hatKind:c.id==='jack'?'beret':c.id==='rene'?'fedora':'ushanka',
+      gun:c.id==='duke'?'sniper':c.id==='brooklyn'?'mg':c.id==='fins'?'harpoon':c.id==='rene'?'none':'rifle',
+      accent:c.color,scarf:scarves[c.id]||'#7a3a2e',badge:c.id==='jack'};
+  }
   if(c.disguised)return{coat:'#454e3c',pants:'#333a2c',hat:'#2c3327',hatKind:'helmet',gun:'rifle',accent:'#b03a28'};
   switch(c.id){
     case 'jack': return{coat:'#33582a',pants:'#2a4423',hat:'#21431f',hatKind:'beret',gun:'rifle',accent:'#cbb887'};
@@ -5898,6 +6608,10 @@ function enemyPal(e){
     /* enemy darker olive-sand, goggles up, helmet or peaked cap */
     if(e.type==='officer')return{coat:'#6e5638',pants:'#52402a',hat:'#463622',hatKind:'peaked',gun:'pistol',accent:'#d9b45e',goggles:true,scarf:'#7d6440'};
     return{coat:'#7d6440',pants:'#5f4c30',hat:'#57452c',hatKind:'helmet',gun:gun,accent:'#b03a28',goggles:true,scarf:'#8a7350'};
+  }
+  if(biome==='mountain'){
+    if(e.type==='officer')return{coat:'#5a4632',pants:'#42342a',hat:'#382c20',hatKind:'peaked',gun:'pistol',accent:'#d9b45e',scarf:'#7a2e26'};
+    return{coat:'#4a4238',pants:'#38322a',hat:'#2e2a22',hatKind:'helmet',gun:gun,accent:'#b03a28',scarf:'#6e5a44'};
   }
   if(e.type==='officer')return{coat:'#53402f',pants:'#403126',hat:'#35281e',hatKind:'peaked',gun:'pistol',accent:'#d9b45e'};
   return{coat:'#454e3c',pants:'#333a2c',hat:'#2c3327',hatKind:'helmet',gun:gun,accent:'#b03a28'};
@@ -6013,7 +6727,8 @@ function drawFigure(g,x,y,angle,pal,opts){
   const flip=Math.cos(angle)<-0.12?-1:1;
   const back=Math.sin(angle)<-0.45;
   const moving=opts.moving, ph=opts.walkPh||0;
-  const bob=moving?Math.abs(Math.sin(ph))*1.7:Math.sin(t*1.4+(opts.seed||0))*0.35;
+  const bob=moving?Math.abs(Math.sin(ph))*(opts.running?2.9:1.7)
+    :Math.sin(t*1.4+(opts.seed||0))*0.35;
   const cvf=castVec(20); shadowEllipse(g,x+cvf[0],y+cvf[1],13,5.6,th.shadow);
   g.save(); g.translate(x,y);
   /* ground base ellipse = the collision circle (r11) under the same
@@ -6022,10 +6737,13 @@ function drawFigure(g,x,y,angle,pal,opts){
   g.beginPath(); g.ellipse(0,2.6,11,5.7*TILT/0.78,0,0,7); g.fill();
   g.strokeStyle='rgba(14,22,36,.62)'; g.lineWidth=1.4; g.stroke();
   g.scale(1,FIGH);   /* billboard squash follows pitch (token at top-down) */
-  g.rotate(moving?Math.sin(ph)*0.045:Math.sin(t*0.9+(opts.seed||0))*0.016);
+  g.rotate(moving?Math.sin(ph)*(opts.running?0.085:0.045)
+    :Math.sin(t*0.9+(opts.seed||0))*0.016);
+  if(opts.running&&moving) g.rotate(flip*0.15);       /* forward lean */
+  if(opts.climbing) g.rotate(flip*-0.07);             /* pressed to rock */
   if(opts.crouched){ g.translate(0,3.4); g.scale(1,0.8); }
   g.translate(0,-bob);
-  const swing=moving?Math.sin(ph)*0.55:0;
+  const swing=moving?Math.sin(ph)*(opts.running?0.92:opts.climbing?0.7:0.55):0;
   /* legs: two cards on hip pivots, boots */
   for(const side of[-1,1]){
     g.save(); g.translate(side*3.6,-11); g.rotate(side*swing*0.8);
@@ -6451,7 +7169,172 @@ function drawBarrel(g,b){
    座椅、方向盤、儀表板）、後貨斗、車尾備胎、防滾桿、四顆露出車身的
    輪子（胎面＋輪轂＋胎紋）、離地間隙。整車外輪廓不超出既有旋轉矩形
    footprint（hw30 × hh16），遮擋/碰撞/乘員邏輯不變。 */
+/* 直升機（第 7 關）：紙雕機身、座艙玻璃、尾樑、尾槳、起落橇與
+   主旋翼。停機時旋翼靜止；全員上機後旋翼加速（模糊圓盤＋葉片），
+   起飛時整機以 v.z 升空並向東飛出洞口。footprint 是機身旋轉矩形
+   （vehHalf 44x20），旋翼半徑只是視覺。 */
+function drawHeli(g,v){
+  const A=v.angle, ca=Math.cos(A), sa=Math.sin(A);
+  const z0=v.z||0, t=performance.now()/1000;
+  const rotor=S.heli?S.heli.rotor:0;
+  const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, (z||0)+z0);
+  /* ground shadow stays on the pad while the body lifts */
+  const gp=proj(v.x,v.y,0), cv=castVec(30);
+  shadowEllipse(g,gp[0]+cv[0]*(1+z0/160),gp[1]+cv[1]*(1+z0/160),
+    46+z0*0.1,17+z0*0.04,S.m.theme.shadow);
+  const body=v.wrecked?'#3c3a34':'#46523c';
+  const dark=v.wrecked?'#2e2c26':'#333d2c';
+  const nShade=(nlx,nly)=>faceShadeN(nlx*ca-nly*sa,nlx*sa+nly*ca);
+  const box=(lx0,lx1,ly0,ly1,zz0,zz1,hex,prints,topHex)=>{
+    const base=[P(lx0,ly1,zz0),P(lx1,ly1,zz0),P(lx1,ly0,zz0),P(lx0,ly0,zz0)];
+    return extrudeQuad(g,base,zz1-zz0,hex,prints||{},{
+      shades:{front:nShade(0,1),east:nShade(1,0),north:nShade(0,-1),west:nShade(-1,0)},
+      topHex:topHex||shade(hex,0.16)});
+  };
+  const tube=(pts,w,col)=>{
+    const vp=pts.map(q=>P(q[0],q[1],q[2]));
+    g.lineCap='round'; g.lineJoin='round';
+    g.strokeStyle=INK; g.lineWidth=w+2;
+    g.beginPath(); vp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke();
+    g.strokeStyle=col; g.lineWidth=w;
+    g.beginPath(); vp.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.stroke();
+    g.strokeStyle='rgba(198,222,246,.4)'; g.lineWidth=Math.max(1,w*0.36);
+    g.beginPath(); vp.forEach((q,i)=>i?g.lineTo(q[0]-0.8,q[1]-0.8):g.moveTo(q[0]-0.8,q[1]-0.8)); g.stroke();
+  };
+  const parts=[];
+  const add=(lx,ly,fn)=>parts.push({
+    d:lx*Math.sin(A-cam.rot)+ly*Math.cos(A-cam.rot),fn:fn});
+  const sidePrint=mirror=>(g2,x,y,w,h)=>{
+    /* cabin windows + sliding door + star */
+    g2.fillStyle='#22303c';
+    for(let i=0;i<3;i++){
+      const wx=x+w*(0.52+i*0.15);
+      g2.beginPath(); g2.roundRect(wx,y+h*0.14,w*0.11,h*0.4,3); g2.fill();
+      g2.strokeStyle=INK; g2.lineWidth=1.3; g2.stroke();
+      g2.fillStyle='rgba(160,205,230,.75)';
+      g2.fillRect(wx+2,y+h*0.19,w*0.11-4,3.4);
+      g2.fillStyle='#22303c';
+    }
+    g2.strokeStyle='rgba(14,22,36,.65)'; g2.lineWidth=1.7;
+    g2.strokeRect(x+w*0.3,y+h*0.1,w*0.18,h*0.82);
+    g2.fillStyle='rgba(14,22,36,.65)';
+    g2.fillRect(x+w*0.44,y+h*0.46,5,2.4);
+    starPath(g2,x+w*0.15,y+h*0.52,h*0.3);
+    g2.fillStyle='rgba(232,236,240,.88)'; g2.fill(); cut(g2,1);
+    g2.fillStyle='#b03a28'; g2.fillRect(x,y+h*0.78,w,3);
+  };
+  const nosePrint=(g2,x,y,w,h)=>{
+    g2.fillStyle='#22303c';
+    g2.beginPath(); g2.roundRect(x+w*0.1,y+h*0.1,w*0.34,h*0.46,4); g2.fill();
+    g2.beginPath(); g2.roundRect(x+w*0.56,y+h*0.1,w*0.34,h*0.46,4); g2.fill();
+    g2.strokeStyle=INK; g2.lineWidth=1.4;
+    g2.strokeRect(x+w*0.1,y+h*0.1,w*0.34,h*0.46);
+    g2.strokeRect(x+w*0.56,y+h*0.1,w*0.34,h*0.46);
+    g2.fillStyle='rgba(160,205,230,.8)';
+    g2.fillRect(x+w*0.14,y+h*0.16,w*0.26,4);
+    g2.fillRect(x+w*0.6,y+h*0.16,w*0.26,4);
+    g2.fillStyle='#f7e3a1';
+    g2.beginPath(); g2.arc(x+w*0.5,y+h*0.78,3.4,0,7); g2.fill(); cut(g2,1.1);
+  };
+  /* landing skids */
+  for(const sd of [1,-1]){
+    add(0,sd*13,()=>{
+      tube([[-16,sd*13,2.4],[20,sd*13,2.4],[26,sd*13,6]],3.4,'#2c332a');
+      tube([[-10,sd*13,3],[-8,sd*10,11]],2.6,dark);
+      tube([[14,sd*13,3],[12,sd*10,11]],2.6,dark);
+    });
+  }
+  /* tail boom + fin + tail rotor */
+  add(-30,0,()=>{
+    box(-46,-14,-3.4,3.4,19,25.5,body,{
+      front:(g2,x,y,w,h)=>{ g2.fillStyle='#b03a28';
+        g2.fillRect(x+w*0.08,y+h*0.3,w*0.1,h*0.42); },
+      north:(g2,x,y,w,h)=>{ g2.fillStyle='#b03a28';
+        g2.fillRect(x+w*0.82,y+h*0.3,w*0.1,h*0.42); }});
+    const fin=[P(-47,0,22),P(-40,0,24),P(-41,0,38),P(-47.5,0,36)];
+    quadPath(g,fin); g.fillStyle=shade(body,-0.06); g.fill(); cut(g,1.6);
+    starPath(g,(fin[0][0]+fin[2][0])/2,(fin[0][1]+fin[2][1])/2,4.4);
+    g.fillStyle='rgba(232,236,240,.9)'; g.fill();
+    const tp=P(-45.5,3.6,29);
+    const ta=t*(4+52*rotor);
+    g.strokeStyle=INK; g.lineWidth=3.4; g.lineCap='round';
+    for(const off of [0,Math.PI/2]){
+      g.beginPath();
+      g.moveTo(tp[0]+Math.cos(ta+off)*9,tp[1]+Math.sin(ta+off)*9);
+      g.lineTo(tp[0]-Math.cos(ta+off)*9,tp[1]-Math.sin(ta+off)*9);
+      g.stroke();
+    }
+    g.fillStyle='#d9d3c2'; g.beginPath(); g.arc(tp[0],tp[1],2.6,0,7);
+    g.fill(); cut(g,1);
+  });
+  /* cabin body */
+  add(2,0,()=>{
+    box(-18,23,-13,13,10,30,body,{
+      front:sidePrint(false),north:sidePrint(true),east:nosePrint,
+      top:(g2,x,y,w,h)=>{
+        g2.strokeStyle='rgba(14,22,36,.45)'; g2.lineWidth=1.6;
+        g2.beginPath(); g2.moveTo(x+3,y+h/2); g2.lineTo(x+w-3,y+h/2);
+        g2.stroke();
+        g2.fillStyle='rgba(198,222,246,.3)';
+        g2.fillRect(x+w*0.55,y+h*0.2,w*0.3,3);
+      }});
+    box(-12,8,-8,8,30,34.5,dark);          /* engine deck */
+    tube([[10,-5,32],[16,-5,30]],3,'#2c332a');   /* exhausts */
+    tube([[10,5,32],[16,5,30]],3,'#2c332a');
+  });
+  /* occupants visible through the cabin top edge */
+  const aboard=S.commandos.filter(c=>c.aboard);
+  aboard.forEach((c,i)=>{
+    const lx=14-(i%3)*9, ly=i<3?-6:6;
+    add(lx,ly,()=>{
+      const hp=P(lx,ly,31.5);
+      g.fillStyle='#c69c72'; g.beginPath(); g.arc(hp[0],hp[1],4.4,0,7);
+      g.fill(); cut(g,1.2);
+      g.fillStyle=shade(c.color,-0.15);
+      g.beginPath(); g.arc(hp[0],hp[1]-0.8,4.6,Math.PI,0);
+      g.closePath(); g.fill(); cut(g,1.1);
+    });
+  });
+  parts.sort((a,b)=>a.d-b.d);
+  for(const pt of parts) pt.fn();
+  /* main rotor: mast, blur disc when spinning, two long blades */
+  const hub=P(0,0,40);
+  tube([[0,0,33],[0,0,40]],4,dark);
+  if(rotor>0.04){
+    g.fillStyle='rgba(210,226,240,'+(0.16*rotor).toFixed(3)+')';
+    g.beginPath();
+    for(let i=0;i<=28;i++){
+      const a=i/28*Math.PI*2;
+      const q=proj(v.x+Math.cos(a)*60,v.y+Math.sin(a)*60,40+z0);
+      i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);
+    }
+    g.closePath(); g.fill();
+    g.strokeStyle='rgba(210,226,240,'+(0.4*rotor).toFixed(3)+')';
+    g.lineWidth=2; g.stroke();
+  }
+  const ra=t*(2.2+44*rotor)+0.7;
+  for(const off of [0,Math.PI/2]){
+    const a=ra+off;
+    const p1=proj(v.x+Math.cos(a)*60,v.y+Math.sin(a)*60,40+z0);
+    const p2=proj(v.x-Math.cos(a)*60,v.y-Math.sin(a)*60,40+z0);
+    g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
+    g.beginPath(); g.moveTo(p1[0],p1[1]); g.lineTo(p2[0],p2[1]); g.stroke();
+    g.strokeStyle='#39423a'; g.lineWidth=3.2;
+    g.beginPath(); g.moveTo(p1[0],p1[1]); g.lineTo(p2[0],p2[1]); g.stroke();
+    g.fillStyle='#e8c96e';
+    g.beginPath(); g.arc(p1[0],p1[1],2.6,0,7); g.fill();
+    g.beginPath(); g.arc(p2[0],p2[1],2.6,0,7); g.fill();
+  }
+  g.fillStyle='#2c332a'; g.beginPath(); g.arc(hub[0],hub[1],4.6,0,7);
+  g.fill(); cut(g,1.4);
+  if(S.heli&&S.heli.phase==='parked'){
+    const lp=P(2,0,52);
+    paperTag(g,lp[0],lp[1],'直升機 · 點我上機',
+      {size:12,stripe:'#5c8a44',bg:'#eee0b8'});
+  }
+}
 function drawVehicle(g,v){
+  if(v.kind==='heli'){ drawHeli(g,v); return; }
   const A=v.angle, ca=Math.cos(A), sa=Math.sin(A);
   const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, z||0);
   const foot=[P(-VEH_HW,VEH_HH,0),P(VEH_HW,VEH_HH,0),
@@ -7134,6 +8017,71 @@ function render(now){
         drawNoise(c.x,c.y,predictedNoise(c),true,false);
     }
   }
+  /* ice skid marks: fading paired lines where a slide happened */
+  if(S.skids&&S.skids.length){
+    g.lineCap='round';
+    for(const k of S.skids){
+      const age=S.time-k.t0; if(age>4) continue;
+      const a=(1-age/4)*0.65;
+      g.strokeStyle='rgba(240,250,255,'+a.toFixed(3)+')'; g.lineWidth=2.2;
+      for(const off of [-4.4,4.4]){
+        const px=-Math.sin(k.ang)*off, py=Math.cos(k.ang)*off;
+        g.beginPath();
+        g.moveTo(k.x+px-Math.cos(k.ang)*8,k.y+py-Math.sin(k.ang)*8);
+        g.lineTo(k.x+px+Math.cos(k.ang)*8,k.y+py+Math.sin(k.ang)*8);
+        g.stroke();
+      }
+    }
+  }
+  /* thrown-stone sound ring expanding to exactly the judged radius */
+  if(S.soundRings&&S.soundRings.length){
+    for(const k of S.soundRings){
+      const age=S.time-k.t0; if(age>0.9) continue;
+      const f=age/0.9, r=k.r*(0.22+0.78*f);
+      g.beginPath(); g.arc(k.x,k.y,r,0,7);
+      g.fillStyle='rgba(240,180,80,'+(0.16*(1-f)).toFixed(3)+')'; g.fill();
+      g.strokeStyle='rgba(248,196,96,'+(0.95*(1-f*0.55)).toFixed(3)+')';
+      g.lineWidth=2.6; g.stroke();
+      g.beginPath(); g.arc(k.x,k.y,k.r,0,7);
+      g.strokeStyle='rgba(248,196,96,.4)'; g.lineWidth=1.6;
+      g.setLineDash([6,6]); g.stroke(); g.setLineDash([]);
+    }
+  }
+  /* stone aiming: amber sound ring at the landing point, radius =
+     stoneRadiusAt (the judged radius); enemies whose hearing circle
+     overlaps it pulse — those are exactly who will be lured */
+  if(S.pendingAbility&&S.pendingAbility.kind==='stone'&&aimWorld){
+    const ax=clamp(aimWorld.x,10,W-10), ay=clamp(aimWorld.y,10,H-10);
+    const sr=stoneRadiusAt(ax,ay);
+    g.beginPath(); g.arc(ax,ay,sr,0,7);
+    g.fillStyle='rgba(240,180,80,.17)'; g.fill();
+    g.strokeStyle='rgba(248,196,96,.98)'; g.lineWidth=2.8; g.stroke();
+    g.strokeStyle='rgba(248,210,130,.9)'; g.lineWidth=2; g.lineCap='round';
+    for(let i=0;i<10;i++){
+      const a=i/10*Math.PI*2+t*0.9;
+      g.beginPath();
+      g.moveTo(ax+Math.cos(a)*(sr-6),ay+Math.sin(a)*(sr-6));
+      g.lineTo(ax+Math.cos(a)*(sr+2),ay+Math.sin(a)*(sr+2));
+      g.stroke();
+    }
+    g.strokeStyle='rgba(255,246,224,.95)'; g.lineWidth=2.2;
+    g.beginPath();
+    g.moveTo(ax-7,ay); g.lineTo(ax+7,ay);
+    g.moveTo(ax,ay-7); g.lineTo(ax,ay+7);
+    g.stroke();
+    const jc=S.commandos[S.pendingAbility.commando];
+    if(jc){
+      g.strokeStyle='rgba(248,210,130,.55)'; g.lineWidth=1.8;
+      g.setLineDash([5,7]); g.lineDashOffset=-t*22;
+      g.beginPath(); g.moveTo(jc.x,jc.y);
+      g.quadraticCurveTo((jc.x+ax)/2,(jc.y+ay)/2-26,ax,ay);
+      g.stroke(); g.setLineDash([]);
+    }
+    for(const e of stoneLures(ax,ay)){
+      g.beginPath(); g.arc(e.x,e.y,19+Math.sin(t*6)*2.6,0,7);
+      g.strokeStyle='rgba(248,196,96,.95)'; g.lineWidth=2.8; g.stroke();
+    }
+  }
   /* footprints in snow / sand: boot depressions alternating left-right
      along the direction of travel, fading out over their lifetime
      (snow ~50s, sand ~18s) so age reads at a glance. A trail an enemy
@@ -7149,6 +8097,7 @@ function render(now){
       const fade=Math.pow(1-age/fp.life,0.75);
       const a=clamp(fade*0.82*fp.depth,0,0.86);
       g.save(); g.translate(fp.x,fp.y); g.rotate(fp.ang);
+      const fpScale=0.82+0.28*fp.depth; g.scale(fpScale,fpScale);
       if(fp.kind==='snow'){
         g.fillStyle='rgba(232,242,252,'+(a*0.55)+')';
         g.beginPath(); g.ellipse(-1.6,-2,8.8,4.7,0,0,7); g.fill();
@@ -7266,7 +8215,8 @@ function render(now){
     pointInInterior(x,y,S.m));
   for(const o of S.m.obstacles){
     if(hiddenInside(o.x+o.w/2,o.y+o.h/2)&&
-       o.type!=='extwall'&&o.type!=='rockwall') continue;
+       o.type!=='extwall'&&o.type!=='rockwall'&&
+       o.type!=='lowgate'&&o.type!=='climbgate'&&o.type!=='cliff') continue;
     push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+120,
       ()=>drawObstacle(g,o),
       {kind:'object',src:o.type,shapes:[obstacleOccluder(o)]});
@@ -7317,14 +8267,16 @@ function render(now){
     push(depthKey(b.x,b.y)+BARREL_R,b.x,b.y,60,()=>drawBarrel(g,b),
       {kind:'object',src:'barrel',
        shapes:[circleOcc(b.x,b.y,BARREL_R,'low','barrel')]});
-  if(S.vehicle){
+  if(S.vehicle&&!(hiddenInside(S.vehicle.x,S.vehicle.y)&&
+      S.heli&&S.heli.phase==='parked')){
     const v=S.vehicle, ca=Math.cos(v.angle), sa=Math.sin(v.angle);
-    const key=Math.max.apply(null,[[-30,16],[30,16],[30,-16],[-30,-16]]
+    const hh=vehHalf(v);
+    const key=Math.max.apply(null,[[-hh[0],hh[1]],[hh[0],hh[1]],[hh[0],-hh[1]],[-hh[0],-hh[1]]]
       .map(p=>depthKey(v.x+p[0]*ca-p[1]*sa,v.y+p[0]*sa+p[1]*ca)));
-    push(key,v.x,v.y,120,()=>drawVehicle(g,v),
+    push(key,v.x,v.y,150,()=>drawVehicle(g,v),
       {kind:'object',src:'vehicle',shapes:[{shape:'obb',x:v.x,y:v.y,
-        hw:VEH_HW,hh:VEH_HH,cos:ca,sin:sa,tier:'tall',src:'vehicle',
-        cx:v.x,cy:v.y,boundR:34}]});
+        hw:hh[0],hh:hh[1],cos:ca,sin:sa,tier:'tall',src:'vehicle',
+        cx:v.x,cy:v.y,boundR:hh[0]+6}]});
   }
   const screenAng=a=>Math.atan2(TILT*Math.sin(a-cam.rot),Math.cos(a-cam.rot));
   const pr=S.prisoner;
@@ -7396,7 +8348,9 @@ function render(now){
         return;
       }
       drawFigure(g,p[0],p[1],c.angle-cam.rot,figurePal(c),
-        {moving:c.queue.length>0,walkPh:c.walkPh,crouched:c.crouched,flash:c.flash>0,aiming:!!(c.queue[0]&&c.queue[0].type==='attack'),
+        {moving:c.queue.length>0||Math.hypot(c.vx||0,c.vy||0)>26,
+         running:isRunning(c)&&c.queue.length>0,climbing:!!c.climbing,
+         walkPh:c.walkPh,crouched:c.crouched,flash:c.flash>0,aiming:!!(c.queue[0]&&c.queue[0].type==='attack'),
          seed:c.idx*2.3,maskChip:c.id==='rene'&&!c.disguised,
          tanks:c.id==='fins',pack:c.id==='hancock'?'#54402a':c.id==='jack'?'#2a4423':null,
          skin:c.id==='rene'?'#d3ae88':'#c69c72'});
@@ -7438,6 +8392,18 @@ function render(now){
     const p=proj(r.x+r.w/2,300,0);
     paperTag(g,p[0],p[1],r.label||'結冰河面 · 可通行',
       {size:12,stripe:'#5d8aa8',bg:'#dcecf6'});
+  }
+  for(const r of (S.m.powder||[])){
+    if(!vis(r.x+r.w/2,r.y+r.h/2,130)) continue;
+    const p=proj(r.x+r.w/2,r.y+18,0);
+    paperTag(g,p[0],p[1],'粉雪 · 慢 · 靜 · 深腳印',
+      {size:11.5,stripe:'#7d9ab8',bg:'#e8f1f8'});
+  }
+  for(const r of (S.m.scree||[])){
+    if(!vis(r.x+r.w/2,r.y+r.h/2,130)) continue;
+    const p=proj(r.x+r.w/2,r.y+16,0);
+    paperTag(g,p[0],p[1],'碎石坡 · 慢 · 吵',
+      {size:11.5,stripe:'#8a6d42',bg:'#e8dcbc'});
   }
   /* ===== readability pass: rings, tags, indicators (always upright) ===== */
   for(const c of S.commandos){
@@ -7586,6 +8552,12 @@ function render(now){
     if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m)&&
        e.state!=='alert')continue;
     const p=proj(e.x,e.y,0);
+    if(S.pendingAbility&&S.pendingAbility.kind==='stone'&&aimWorld&&
+       stoneLures(clamp(aimWorld.x,10,W-10),clamp(aimWorld.y,10,H-10))
+         .indexOf(e)>=0){
+      paperTag(g,p[0],p[1]-66*FIGH,'會被引開',
+        {size:11.5,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*6+e.id)*0.05});
+    }
     if(e.type==='officer'){
       g.fillStyle='rgba(14,22,36,.35)';
       starPath(g,p[0]+2,p[1]-50*FIGH,8); g.fill();
@@ -7641,7 +8613,7 @@ function render(now){
     if(!c.alive){ paperTag(g,p[0],p[1]-26,'陣亡 · '+c.role,{size:11,bg:'#b6ae98',stripe:'#8c2b1d'}); continue; }
     const submerged=c.id==='fins'&&c.inWater&&c.crouched;
     const swimming=c.id==='fins'&&!submerged&&(c.swim||0)>=0.55;
-    const label=c.role+(c.disguised?'（易容）':'')+(swimming?'（游泳）':'')+(c.crouched&&!submerged?'（蹲）':'');
+    const label=c.role+(c.disguised?'（易容）':'')+(swimming?'（游泳）':'')+(c.climbing?'（攀爬）':c.crouched&&!submerged?'（蹲）':isRunning(c)&&c.queue.length?'（奔跑）':'');
     paperTag(g,p[0],p[1]-(submerged?28:swimming?32:50*FIGH),label,
       {size:11.5,stripe:c.color,bg:S.selected.has(c.idx)?'#eee0b8':CREAM});
     if(submerged)paperTag(g,p[0],p[1]+22,'潛行中',{size:10.5,bg:'#a9c6d4',stripe:'#2e7a8a'});
@@ -7776,7 +8748,7 @@ function drawOffscreenArrows(g){
   for(const it of S.items) if(!it.taken) targets.push({x:it.x,y:it.y,label:it.label,color:'#6da653'});
   for(const p of S.plants) if(!p.planted&&!p.exploded) targets.push({x:p.x,y:p.y,label:p.label,color:'#c9862b'});
   if(S.prisoner&&!S.prisoner.freed) targets.push({x:S.prisoner.x,y:S.prisoner.y,label:'戰俘',color:'#6da653'});
-  targets.push({x:S.m.extract.x+S.m.extract.w/2,y:S.m.extract.y+S.m.extract.h/2,label:'撤離',color:'#6da653'});
+  targets.push({x:S.m.extract.x+S.m.extract.w/2,y:S.m.extract.y+S.m.extract.h/2,label:S.mi===6?'直升機':'撤離',color:'#6da653'});
   for(const tg of targets){
     const s=worldToScreen(tg.x,tg.y);
     if(s.x>34&&s.x<view.w-34&&s.y>34&&s.y<view.h-34) continue;
@@ -7809,7 +8781,10 @@ function buildMissionCards(){
     (cleared[m.id]?'<span class="cleared">✓ '+'★'.repeat(cleared[m.id])+'</span>':'')+
     '<span class="no">MISSION 0'+(m.id+1)+' · '+m.en+'</span>'+
     '<h2>'+m.name+'</h2><p>'+m.brief+'</p>'+
-    '<span class="tag">'+m.tag+'</span></button>').join('');
+    '<span class="tag">'+m.tag+'</span>'+
+    '<span class="mcardCta">'+(m.id===selectedMission
+      ?'✓ 已選取 — 按下方「開始任務」':'點選此任務')+
+    '<span class="arr">▸</span></span></button>').join('');
   document.querySelectorAll('.mcard').forEach(el=>{
     el.addEventListener('click',()=>{
       selectedMission=+el.dataset.mission; sfx.click();
@@ -7849,18 +8824,25 @@ function selectCommando(i,add){
   S.primary=i; S.pendingAbility=null;
   const c=S.commandos[i];
   const tips={
-    jack:'<b>綠扁帽：</b>匕首無聲刺殺、拳擊擊暈、投石誘敵；可攀爬標示「可攀爬」的低牆。',
+    jack:'<b>綠扁帽：</b>匕首無聲刺殺、拳擊擊暈、投石誘敵（瞄準時顯示落點聲音圈）；可攀爬低牆，山地峭壁攀爬點也爬得最快。',
     duke:'<b>狙擊手：</b>點敵人進行遠程狙擊（彈藥有限）；「觀測敵情」揭露巡邏路線。',
     fins:'<b>水鬼：</b>入水自動俯臥游泳，岸邊涉水漸入、上岸恢復站立；水中按 C 蹲伏潛入水下隱形，魚叉無聲射殺岸邊敵人。',
     hancock:'<b>工兵：</b>安裝炸藥、拆地雷、投手榴彈；移動慢，注意掩護。',
     brooklyn:'<b>司機：</b>機槍掃射與壓制射擊聲響巨大；點吉普／卡車上車後，點地面駕駛。',
     rene:'<b>間諜：</b>先易容再混入據點；套話可引開守衛並揭露巡邏路線；搬走屍體避免被發現。'
   };
-  if(S.playing&&!S.planning) setHint(tips[c.id]+' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，S 停止。');
+  if(S.playing&&!S.planning) setHint(tips[c.id]+' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，R 奔跑，S 停止。');
   refreshSquad(); refreshSelPanel();
 }
 function refreshSquad(){
   if(!S) return;
+  const selC=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard);
+  const runOn=selC.length&&selC.every(c=>c.running);
+  const crouchOn=selC.length&&selC.every(c=>c.crouched);
+  const rb=$('runBtn'), cb=$('crouchBtn');
+  if(rb){ rb.classList.toggle('active',!!runOn);
+    rb.setAttribute('aria-pressed',String(!!runOn)); }
+  if(cb) cb.classList.toggle('active',!!crouchOn);
   document.querySelectorAll('#squad .card').forEach(el=>{
     const c=S.commandos[+el.dataset.idx];
     el.classList.toggle('sel',S.selected.has(c.idx));
@@ -7874,7 +8856,9 @@ function refreshSquad(){
     else if(c.carrying) st='搬運屍體中';
     else if(c.disguised) st='易容滲透中';
     else if(c.id==='fins'&&c.inWater) st=c.crouched?'潛入水下':((c.swim||0)>=0.55?'游泳中':'涉水中');
+    else if(c.climbing) st='攀爬中';
     else if(c.crouched) st='蹲伏潛行';
+    else if(c.running&&c.queue.length) st='奔跑中';
     else if(S.planning&&c.planQueue.length) st='計劃：'+c.planQueue.map(orderLabel).join('→');
     else if(c.queue.length) st=orderLabel(c.queue[0])+'中';
     else st='待命';
@@ -7965,6 +8949,12 @@ function activateAbility(c,ab){
   sfx.click();
   if(ab.target){
     S.pendingAbility={kind:ab.id,commando:c.idx};
+    if(ab.id==='stone'){
+      aimWorld={x:c.x+Math.cos(c.angle)*95,y:c.y+Math.sin(c.angle)*95};
+      setHint('<b>投石誘敵：</b>琥珀色圈是石頭落地的聲音範圍（半徑依地表：粉雪／雪／沙較悶約 31–39、一般地面 56、公路 62、洞內 67、碎石 70、冰面 73）。聲音圈與敵人藍灰聽覺圈重疊的敵人會被引開（瞄準時以「會被引開」標示）。移動滑鼠預判落點，點地面投出。（Esc／右鍵取消）');
+      refreshSelPanel(true);
+      return;
+    }
     setHint('<b>'+c.role+'「'+ab.label+'」：</b>'+(ab.target==='enemy'?'點選一名敵兵作為目標。':
       ab.target==='plant'?'點選爆破目標（油槽）。':
       ab.target==='mine'?'點選一枚地雷。':'點選地圖上的目標位置。')+'（Esc／右鍵／再按一次動作鍵取消）');
@@ -8056,10 +9046,15 @@ function resolvePending(wx,wy,shift,sx,sy){
   if(kind==='stone'){
     if(S.time<(c.stoneAt||0)){ addLog('投石冷卻中（剩 '+Math.ceil(c.stoneAt-S.time)+' 秒）。','warn'); sfx.bad(); return; }
     c.stoneAt=S.time+5;
+    const sr=stoneRadiusAt(wx,wy);
     S.particles.push({x:c.x,y:c.y,vx:(wx-c.x)*1.8,vy:(wy-c.y)*1.8,t:0,life:0.5,color:'#b8b0a0',r:3.4});
-    setTimeout(()=>{ if(S&&S.playing){ floater(wx,wy-14,'沙沙…','#f0d27a');
-      emitNoise(wx,wy,105,false); sfx.click(); } },480);
-    addLog('綠扁帽投石誘敵。'); return;
+    setTimeout(()=>{ if(S&&S.playing){
+      floater(wx,wy-14,'沙沙…','#f0d27a');
+      /* expanding sound ring to exactly the judged radius */
+      S.soundRings.push({x:wx,y:wy,r:sr,t0:S.time});
+      hearCheck(wx,wy,sr,null,'stone');
+      sfx.click(); } },480);
+    addLog('綠扁帽投石誘敵（落點聲音半徑 '+sr+'）。'); return;
   }
 }
 
@@ -8098,6 +9093,10 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
   /* 駕駛中：點地面開車 */
   if(primary.aboard&&S.vehicle&&S.vehicle.driver===primary){
     const v=S.vehicle;
+    if(v.kind==='heli'){
+      setHint('<b>直升機駕駛座：</b>等全員上機後自動起飛逃走；按 Z 可下機（起飛後不行）。');
+      return;
+    }
     if(Math.hypot(wx-v.x,wy-v.y)<44) return;
     const from=shift?queueEnd(v,S.planning):{x:v.x,y:v.y};
     const route=findPath(from.x,from.y,wx,wy,'vehicle');
@@ -8136,7 +9135,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
   const prisonerHit=!rightBtn&&S.prisoner&&!S.prisoner.freed&&
     pickAt(sx,sy,[S.prisoner],38,-18*FIGH);
   const vehicleHit=!rightBtn&&S.vehicle&&!S.vehicle.wrecked&&
-    pickAt(sx,sy,[S.vehicle],62,-14);
+    pickAt(sx,sy,[S.vehicle],S.vehicle.kind==='heli'?88:62,-14);
   const groundMove=!enemy&&!item&&!plant&&!mine&&!barrel&&!prisonerHit&&!vehicleHit;
   let primaryRoute=null, primaryFrom=null, primaryTarget=null;
   if(groundMove&&!primary.aboard){
@@ -8178,7 +9177,8 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
         :{type:'move',x:wx+off[0],y:wy+off[1]};
     else if(prisonerHit) order={type:'rescue'};
     else if(vehicleHit) order={type:'board'};
-    else order={type:'move',x:clamp(wx+off[0],16,W-16),y:clamp(wy+off[1],16,H-16)};
+    else order={type:'move',x:clamp(wx+off[0],16,W-16),y:clamp(wy+off[1],16,H-16),
+        run:!!(c.running&&!c.crouched)};
     if(groundMove&&order.type==='move'){
       if(c===primary&&primaryRoute){
         const endPt=primaryRoute[primaryRoute.length-1];
@@ -8263,7 +9263,8 @@ function loadMission(mi,diff,autostart){
     setHint(S.m.hint);
     addLog('任務開始：'+S.m.name+'（難度 '+DIFF[diff].label+'）','good');
     addLog('部署區在敵人視野之外——先觀測巡邏，再離開部署區行動。');
-    addLog('全員抵達撤離區前，任一隊員陣亡即任務失敗。');
+    addLog(mi===6?'全員登上直升機起飛前，任一隊員陣亡即任務失敗。'
+      :'全員抵達撤離區前，任一隊員陣亡即任務失敗。');
     selectCommando(0,false);
     setHint(S.m.hint);
   }else{
@@ -8349,7 +9350,9 @@ function updateInteriorTransition(rawDt){
         const kind=inn.kind||'hq';
         if(kind==='cave'){
           addLog('進入山洞——岩頂淡出，洞內一覽無遺。','good');
-          setHint('<b>洞內：</b>岩頂與上層岩壁已淡出、鏡頭拉近。岩柱與岩隔完全擋視線，彈藥箱後方是死角；洞口與岩縫是真開口，視線可穿、岩壁照常擋。全員離開山洞後岩頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
+          setHint(S.mi===6
+            ?'<b>山洞機庫：</b>岩頂已淡出、鏡頭拉近。直升機停在洞廳停機坪，點直升機全員上機（司機必須駕駛），全員上機後自動起飛。低矮隧道內必須蹲伏，進洞廳才能起身；岩柱與岩隔完全擋視線。'
+            :'<b>洞內：</b>岩頂與上層岩壁已淡出、鏡頭拉近。岩柱與岩隔完全擋視線，彈藥箱後方是死角；洞口與岩縫是真開口，視線可穿、岩壁照常擋。全員離開山洞後岩頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
         }else if(kind==='fort'){
           addLog('進入堡壘——屋頂淡出，內院與房間一覽無遺。','good');
           setHint('<b>堡壘內：</b>屋頂與上層牆體已淡出、鏡頭拉近。厚牆與高櫃完全擋視線，床鋪與桌子後方蹲伏隱蔽；正門、側門與房門都是真開口，視線可穿門洞、牆段照常擋。全員離開堡壘後屋頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
@@ -8470,6 +9473,7 @@ function updateCursor(){
   if(canvas.style.cursor!==cur)canvas.style.cursor=cur;
 }
 const pointers=new Map();
+let aimWorld=null;   /* last pointer world position (stone aiming ring) */
 let downInfo=null, pinchInfo=null, boxSel=null;
 function boxSelect(rect,add){
   if(!S||!S.playing||S.over)return;
@@ -8491,6 +9495,7 @@ function boxSelect(rect,add){
     setHint('<b>框選：</b>已選取 '+S.selected.size+' 名隊員，點地面以隊形移動、點敵人全隊攻擊。');
 }
 canvas.addEventListener('pointerdown',ev=>{
+  aimWorld=screenToWorld(ev.offsetX,ev.offsetY);
   canvas.setPointerCapture(ev.pointerId);
   pointers.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});
   if(ev.button===1)ev.preventDefault();
@@ -8517,6 +9522,7 @@ canvas.addEventListener('pointerdown',ev=>{
 });
 canvas.addEventListener('pointermove',ev=>{
   if(ev.pointerType==='mouse')ctrlHeld=!!(ev.ctrlKey||ev.metaKey);
+  aimWorld=screenToWorld(ev.offsetX,ev.offsetY);
   if(!pointers.has(ev.pointerId)){ updateCursor(); return; }
   pointers.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});
   if(pinchInfo&&pointers.size===2){
@@ -8651,7 +9657,8 @@ const KEY_HELP=[
    ['左鍵拖曳','框選隊員（Shift＋拖曳加選）；空框不改變選取'],
    [K('Ctrl+A'),'全隊選取'],
    [K('Z')+K('X')+K('V')+K('B'),'目前隊員的動作（依按鈕順序，鍵帽標在按鈕上）；乘車時 Z 下車'],
-   [K('C'),'蹲伏／起身（所有隊員相同）'],
+   [K('C'),'蹲伏／起身（蹲伏取消奔跑；低矮隧道內無法起身）'],
+   [K('R'),'奔跑切換（1.7 倍速、噪音圈約 2.5 倍、腳印更深；同步計劃移動也可指定奔跑）'],
    [K('S'),'停止目前選取隊員的命令'],
    ['瞄準中','左鍵點目標執行；Esc／右鍵／再按一次動作鍵取消'],
  ]],
@@ -8732,6 +9739,7 @@ document.addEventListener('keydown',ev=>{
   else if(k==='p'){ if(!ev.repeat)togglePlan(); }
   else if(k==='enter'&&S.planning){ if(!ev.repeat)executePlan(); }
   else if(k==='c'){ if(!ev.repeat)toggleCrouch(); }
+  else if(k==='r'){ if(!ev.repeat)toggleRun(); }
   else if(k==='s'){ if(!ev.repeat)stopSelected(); }
   else if(ABILITY_KEYS.indexOf(k)>=0){ if(!ev.repeat)abilityHotkey(ABILITY_KEYS.indexOf(k)); }
   else if(k==='f'){ if(!ev.repeat)focusPrimary(); }
@@ -8766,8 +9774,36 @@ function toggleCrouch(){
   if(!S||!S.playing) return;
   const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard);
   const target=!sel.every(c=>c.crouched);
-  for(const c of sel) c.crouched=target;
-  addLog(sel.map(c=>c.role).join('、')+(target?' 蹲伏潛行。':' 起身行動。'));
+  let blockedStand=false;
+  for(const c of sel){
+    if(!target&&lowZoneAt(c.x,c.y)){ blockedStand=true; continue; }
+    c.crouched=target;
+    if(target) c.running=false;      /* crouching cancels running */
+  }
+  if(blockedStand){
+    addLog('低矮隧道裡無法起身——先鑽出岩縫再起身。','warn'); sfx.bad();
+  }else{
+    addLog(sel.map(c=>c.role).join('、')+(target?' 蹲伏潛行。':' 起身行動。'));
+    sfx.click();
+  }
+  refreshSquad();
+}
+function toggleRun(){
+  if(!S||!S.playing) return;
+  const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard);
+  if(!sel.length) return;
+  const target=!sel.every(c=>c.running);
+  for(const c of sel){
+    c.running=target;
+    if(target) c.crouched=false;     /* running stands you up */
+    /* sync-plan legs follow the toggle, so a plan can be made to run */
+    if(S.planning) for(const o of c.planQueue)
+      if(o.type==='move') o.run=target;
+  }
+  addLog(sel.map(c=>c.role).join('、')+(target
+    ?' 開始奔跑——速度 1.7 倍，噪音圈約放大 2.5 倍，腳印更深。'
+    :' 停止奔跑，恢復步行。'));
+  if(target) setHint('<b>奔跑中：</b>琥珀噪音圈大幅放大，與敵人聽覺圈重疊就會被聽見；蹲伏（C）會取消奔跑，冰面上奔跑特別容易滑行失控。');
   sfx.click(); refreshSquad();
 }
 function stopSelected(){
@@ -8798,7 +9834,7 @@ $('coneBtn').addEventListener('click',()=>{
 function toggleHearing(){
   showHearing=!showHearing;
   $('hearBtn').setAttribute('aria-pressed',String(showHearing));
-  if(showHearing) setHint('<b>聽覺圈已開啟：</b>琥珀色圈是移動中隊員的噪音範圍（蹲伏小很多，雪地與沙地都較小、冰面較大；雪地/沙地另有腳印，敵人會循跡），藍灰色圈是敵人聽覺範圍（難度越高越大）。兩圈重疊就會被聽見，敵人會前往聲源調查。按 N 開關。');
+  if(showHearing) setHint('<b>聽覺圈已開啟：</b>琥珀色圈是移動中隊員的噪音範圍（蹲伏小很多、奔跑約放大 2.5 倍；粉雪最安靜，雪地與沙地較小，冰面與碎石坡較大；雪地/沙地另有腳印，敵人會循跡），藍灰色圈是敵人聽覺範圍（難度越高越大）。投石瞄準時落點也有琥珀聲音圈。兩圈重疊就會被聽見，敵人會前往聲源調查。按 N 開關。');
 }
 $('hearBtn').addEventListener('click',toggleHearing);
 $('soundBtn').addEventListener('click',()=>{
@@ -8826,6 +9862,7 @@ $('planBtn').addEventListener('click',togglePlan);
 $('execBtn').addEventListener('click',executePlan);
 $('selectAllBtn').addEventListener('click',selectAll);
 $('crouchBtn').addEventListener('click',toggleCrouch);
+$('runBtn').addEventListener('click',toggleRun);
 $('stopBtn').addEventListener('click',stopSelected);
 
 /* ---------- 主迴圈 ---------- */

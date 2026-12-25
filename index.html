@@ -164,6 +164,20 @@
   }
   #pitchCtl button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
   #pitchReadout{font-family:"Black Ops One",sans-serif;font-size:.8rem}
+  #floorCtl{position:absolute;z-index:3;display:none;gap:.35rem;align-items:center;
+    right:max(.6rem,env(safe-area-inset-right,0px));
+    bottom:calc(.6rem + env(safe-area-inset-bottom,0px) + 3*(2.75rem + .35rem))}
+  #floorCtl.on{display:flex}
+  #floorCtl button{
+    min-width:2.75rem;height:2.75rem;border-radius:3px;border:2px solid var(--ink);
+    background:var(--paper);color:var(--ink);font:inherit;font-size:.72rem;font-weight:900;cursor:pointer;
+    box-shadow:2px 2px 0 var(--shadow);padding:0 .3rem;line-height:1.15;
+  }
+  #floorCtl button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
+  #floorCtl button[aria-pressed="true"]{background:var(--olive);color:#fff6e0}
+  #floorReadout{font-family:"Noto Serif TC",serif;font-size:.78rem;font-weight:900;
+    background:var(--paper2);border:2px solid var(--ink);border-radius:3px;
+    padding:.35rem .5rem;box-shadow:2px 2px 0 var(--shadow);white-space:nowrap}
   #aimBanner{
     position:absolute;top:.6rem;left:50%;transform:translateX(-50%) rotate(.6deg);z-index:4;display:none;
     background:var(--red);color:#fff6e0;font-weight:900;letter-spacing:.1em;font-size:.85rem;
@@ -242,6 +256,7 @@
   }
   .hpbar{display:block;height:7px;background:rgba(0,0,0,.35);border:1.5px solid var(--ink);border-radius:2px;margin-top:.4rem;overflow:hidden}
   #stageWrap:has(.overlay.on) #zoomCtl, #stageWrap:has(.overlay.on) #rotCtl,
+  #stageWrap:has(.overlay.on) #floorCtl,
   #stageWrap:has(.overlay.on) #pitchCtl, #stageWrap:has(.overlay.on) #aimBanner,
   #stageWrap:has(.overlay.on) #hintBar, #stageWrap:has(.overlay.on) #hintOpenBtn{display:none}
   .hpbar i{display:block;height:100%;background:#7ab54e;transition:width .25s}
@@ -952,6 +967,13 @@
         <button id="pitchReadout" aria-label="回預設俯仰角 51 度" title="目前俯仰角，點按回預設 51°">51°</button>
         <button id="pitchUp" aria-label="提高俯仰角，接近俯視（PageUp）" title="提高俯仰角 +15°，接近俯視（PageUp／]）">俯視＋</button>
       </div>
+      <div id="floorCtl" role="group" aria-label="樓層檢視切換（海上監牢）">
+        <span id="floorReadout">1F 中層</span>
+        <button id="floorB1" aria-pressed="false" title="檢視 B1 下層（外圍水道／碼頭／水牢）">B1</button>
+        <button id="floor1F" aria-pressed="false" title="檢視 1F 中層（主牢房 A/B 兩翼）">1F</button>
+        <button id="floor2F" aria-pressed="false" title="檢視 2F 上層（屋頂平台／中央塔樓）">2F</button>
+        <button id="floorAuto" aria-pressed="true" title="自動跟隨選取隊員所在樓層">自動</button>
+      </div>
       <div id="rotCtl">
         <button id="rotCCW" aria-label="逆時針旋轉視角（Q）" title="逆時針旋轉視角（Q）">⟲</button>
         <button id="compassBtn" aria-label="回預設視角：方位 45 度、俯仰 51 度" title="回預設視角（方位 45°、俯仰 51°）">
@@ -1029,7 +1051,7 @@
             <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪與沙地都較小、室內地板中等、冰面較大、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。水鬼游泳水花有小噪音圈；<b>潛水（水中蹲伏）完全無聲</b>、不畫噪音圈，敵人聽覺永遠聽不到。</li>
             <li><b>腳印追蹤（雪地／沙地）：</b>雪地與沙地腳步聲都小，但移動會留下左右交替的腳印，隨時間淡出消失——<b>雪地約 50 秒、沙地約 18 秒</b>，越新越深、蹲伏較淺。巡邏或站崗敵人看見<b>新鮮</b>腳印會循跡追蹤：頭上出現腳印圖示、被追的腳印串琥珀高亮，他沿腳印逐段追到盡頭環顧調查，無發現就返回崗位（不會直接全警戒，追蹤中看見你照常警戒）。難度越高能追越舊的腳印（簡單只追很新的、困難可追較舊的）。<b>冰面、室內、洞內、堡壘內、水中與沙漠公路不留腳印</b>——踩上這些地表就能斷跡；易容間諜的腳印被當作友軍巡邏、不會被追。</li>
             <li><b>山地（第 7 關）：</b>峭壁只有兩處繩索「攀爬點」能上高原——點高原地面，隊員自動走到攀爬點攀爬（全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小、被看見照常警戒，敵人不會攀爬追擊）。山洞西側入口是低矮岩縫：站姿進不去，必須按 C 蹲伏鑽過低矮隧道，進洞廳才能起身。直升機停在洞廳：點直升機全員上機、司機（5）駕駛，全員上機後自動起飛從東側洞口逃走。</li>
-            <li><b>海上監牢（第 8 關）：</b>監牢被中央亮藍色<b>河道</b>分成 <b>A 區</b>（西：綠扁帽／水鬼／司機）與 <b>B 區</b>（東：狙擊手／間諜／工兵），陸路不通，開局只能控制綠扁帽（其他五人隊員條灰階＋鎖頭）。救援鏈：綠扁帽爬牢房水管牆、再爬北邊<b>水管橋</b>跨河到 B 區，奪鑰匙救狙擊手；狙擊手站在 B 區牢門外或河岸，<b>跨河遠距打斷</b> A 區水牢鎖鏈救水鬼（不用、也無法走近）；水鬼潛水（水中蹲伏，快且無聲）沿河道到<b>水閘輪盤</b>開閘放水，排乾 B 區間諜的淹水牢房（排水道是亮藍水道＋流向箭頭，與石板路明顯不同）；間諜易容套話拿鑰匙救工兵；工兵在 B 區河岸爆破<b>分隔裂牆</b>救 A 區司機，碎石橋同時打通兩區。船鑰匙在監獄長辦公室（間諜易容騙開門），最後六人全上快艇、司機駕駛才開船——未全員或無鑰匙上船不會出發，會明確提示缺什麼。地圖上有 A／B 區大字標籤、當前目標脈衝標記與文字（誰、做什麼、去哪）；點牢門／鎖鏈／水閘／裂牆／快艇即可下令。</li>
+            <li><b>海上監牢（第 8 關）：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼西：綠扁帽／水鬼／司機；B 翼東：狙擊手／間諜／工兵，中央天井水道隔開兩翼、陸路不通）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出露出內部＋鏡頭拉近；右下角 <b>B1/1F/2F/自動</b> 手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視；高處可越低牆看低層。開局只控綠扁帽（其他五人灰階＋鎖頭）。救援鏈：綠扁帽爬水管牆、上 2F 經中央塔樓<b>水管橋</b>跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水繞<b>外圍海水道</b>（巡邏艇探照燈掃描，潛水可躲）到東側排水口水閘放水救間諜；間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。艇鑰匙在監獄長辦公室（間諜易容開門），最後六人全上下層碼頭<b>潛水艇</b>、司機駕駛下潛逃離——未全員或無鑰匙不會出發，會提示缺什麼。點牢門／鎖鏈／水閘／裂牆／潛水艇即可下令。</li>
             <li><b>遠距瞄準線：</b>所有遠距攻擊（狙擊 360／機槍 215／魚叉 135／手榴彈 175／壓制 230／套話 52）瞄準時顯示<b>射程圈</b>（半徑就是實際射程）與<b>瞄準虛線</b>：<b>綠線＋準星＝射程內且視線通、可射擊；紅線＝超出射程</b>（圈上刻痕是射程邊界）；<b>橘線在遮擋處打叉＝視線被擋</b>。目標旁與上方橫幅同步顯示距離／射程。觸控點動作後拖曳移動準星（不平移地圖）、放開保留瞄準、再點目標執行；投石另有拋物線預覽與落點聲音圈。</li>
             <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按住 <b>Shift</b> 奔跑（放開即停，Shift＋點擊下令以奔跑移動）、按 <b>R</b> 或「奔跑」按鈕切換奔跑（兩者並存，任一啟動即奔跑）：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
             <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令（移動可按 R 或 Shift＋點擊指定奔跑段），再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
@@ -1156,7 +1178,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-25 18:55';
+const BUILD_VERSION = '2026-12-25 19:20';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1710,23 +1732,60 @@ const MISSIONS = [
   ],
   hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（Shift 按住／R 切換）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
 },
-{ id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'A/B 兩區隔河 · 技能接力救援 · 開船逃離', boomSecs:0,
-  brief:'監牢被中央河道分成 A、B 兩區，陸路不通：A 區關著綠扁帽、水鬼、司機，B 區關著狙擊手、間諜、工兵，開局只能控制綠扁帽。綠扁帽攀水管橋跨河到 B 區奪鑰匙救狙擊手；狙擊手在 B 區跨河遠距打斷 A 區水牢鎖鏈救水鬼（不用走近，也走不過去）；水鬼潛水到水閘輪盤開閘放水，排乾 B 區間諜的淹水牢房；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救 A 區司機，碎石橋同時打通兩區。再取得船鑰匙，六人全上快艇、司機駕駛開船逃離。',
+{ id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
+  brief:'整座海上監牢是一座三層要塞：下層（B1）是外圍海水道、碼頭、水牢與淹水牢房；中層（1F）是主牢房層，A 翼關著綠扁帽、水鬼、司機，B 翼關著狙擊手、間諜、工兵，中央天井水道隔開兩翼、陸路不通；上層（2F）是屋頂平台、中央塔樓與探照燈。每層都是室內：進入該層（上樓梯/跨門檻）上方樓板淡出、鏡頭拉近，右下角可手動切換 B1/1F/2F 檢視。開局只能控制綠扁帽：攀水管上屋頂、經中央塔樓水管橋跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水沿中央水道南下、繞外圍海水道（小心巡邏艇探照燈，潛水可躲）到東側排水口水閘放水，排乾淹水牢房救間諜；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救司機並打通兩翼。再取得艇鑰匙，六人全上外圍水道碼頭的潛水艇、司機駕駛下潛逃離。',
   theme:{ground:'#33413e',ground2:'#2b3836',patch:'#40524c',dirt:'#4a4638',road:'#6a6250',water:'#0f4d6e',water2:'#2a86b8',floor:'#4c4a3e',shadow:'rgba(8,16,32,.5)',roof:'#3d4a4a',tank:'#565e5a',bush:'#24382e',bushLeaf:'#34503e',rock:'#5d6666',bank:'#6a7268',extFace:'#5d6660',intFace:'#7a7c6c'},
   biome:'prison', decorCount:0, noLamps:true,
   island:{x:48,y:48,w:1004,h:588},
-  zones:[{x:250,y:68,label:'A 區 · 綠扁帽／水鬼／司機'},
-         {x:730,y:68,label:'B 區 · 狙擊手／間諜／工兵'}],
+  zones:[{x:250,y:68,label:'A 翼 · 綠扁帽／水鬼／司機'},
+         {x:730,y:68,label:'B 翼 · 狙擊手／間諜／工兵'}],
+  /* 三層立體監牢（同一座要塞，A/B 是兩翼）：下層 B1 z0＝外圍水道/
+     碼頭/水牢/淹水牢房；中層 1F z28＝主牢房層；上層 2F z56＝屋頂
+     平台/中央塔樓/瞭望平台。tierZAt 以 30px 帶平滑內插（樓梯/斜坡），
+     platforms 是要塞石砌平台（側面拱窗/扶壁/雉堞、頂面沿用地面印刷），
+     roofs 是翼房屋頂殼、slabs 是下層天花板殼——樓層室內淡出用。 */
+  tiers:{mid:28,top:56,
+    lower:[{x:48,y:48,w:50,h:588},{x:1002,y:48,w:50,h:588},
+           {x:48,y:566,w:1004,h:70},{x:582,y:500,w:470,h:136},
+           {x:372,y:238,w:132,h:118},{x:582,y:386,w:158,h:114},
+           {x:518,y:48,w:64,h:588}],
+    upper:[{x:98,y:48,w:904,h:50},{x:452,y:48,w:196,h:76},
+           {x:226,y:256,w:92,h:92}],
+    platforms:[
+      {x:98,y:98,w:420,h:140,z:28,kind:'mid'},
+      {x:98,y:238,w:274,h:118,z:28,kind:'mid'},
+      {x:98,y:356,w:420,h:210,z:28,kind:'mid'},
+      {x:582,y:98,w:420,h:288,z:28,kind:'mid'},
+      {x:740,y:386,w:262,h:114,z:28,kind:'mid'},
+      {x:98,y:48,w:904,h:50,z:56,kind:'roof'},
+      {x:452,y:98,w:196,h:26,z:56,kind:'tower'},
+      {x:226,y:256,w:92,h:92,z:56,kind:'roof'}],
+    roofs:[{x:98,y:98,w:120,h:108,label:'A翼牢房頂'},
+           {x:372,y:452,w:132,h:114,label:'A翼牢房頂'},
+           {x:760,y:98,w:132,h:108,label:'B翼牢房頂'},
+           {x:876,y:238,w:126,h:118,label:'B翼牢房頂'},
+           {x:806,y:386,w:196,h:114,label:'監獄長辦公室頂'}],
+    slabs:[{x:378,y:244,w:110,h:106,label:'下層水牢天花板'},
+           {x:588,y:392,w:146,h:102,label:'下層淹水牢房天花板'}],
+    stairs:[{x:748,y:472,w:56,h:56,dir:'n',label:'碼頭樓梯'},
+            {x:150,y:538,w:56,h:56,dir:'n',label:'南碼頭樓梯'},
+            {x:70,y:380,w:56,h:64,dir:'e',label:'西碼頭樓梯'},
+            {x:974,y:120,w:56,h:64,dir:'w',label:'東碼頭樓梯'},
+            {x:300,y:70,w:56,h:56,dir:'n',label:'A翼屋頂樓梯'},
+            {x:648,y:70,w:52,h:52,dir:'n',label:'B翼屋頂樓梯'},
+            {x:318,y:286,w:52,h:56,dir:'w',label:'瞭望平台樓梯'}]},
+  patrolBoat:{speed:52,range:230},
   river:{x:518,y:48,w:64,h:588},
   pipeBridge:{x:452,y:84,w:196,h:40},
   rubbleBridge:{x:490,y:490,w:120,h:38},
   drain:{x:518,y:424,w:78,h:30},
-  sluice:{x:550,y:439,label:'水閘輪盤 · 水鬼開閘放水'},
+  sluice:{x:1076,y:439,label:'水閘輪盤 · 東側排水口（水鬼開閘放水）'},
+  eastDrain:{x:740,y:424,w:312,h:30},
   floodedCell:{x:596,y:400,w:130,h:86},
   spawn:[[150,150],[826,150],[438,297],[939,297],[438,509],[668,443]],
-  vehicle:{x:930,y:668,angle:0,label:'快艇',kind:'boat'},
+  vehicle:{x:930,y:668,angle:0,label:'潛水艇',kind:'boat'},
   staging:null, camStart:[420,320],
-  extract:{x:760,y:540,w:256,h:96,label:'碼頭 · 快艇'},
+  extract:{x:760,y:540,w:256,h:96,label:'下層碼頭 · 潛水艇泊位'},
   reinforce:{x:700,y:140},
   roads:[{x:98,y:358,w:392,h:26},{x:596,y:358,w:406,h:26},
          {x:98,y:236,w:260,h:26},{x:640,y:236,w:362,h:26}],
@@ -1736,25 +1795,25 @@ const MISSIONS = [
          {x:386,y:252,w:118,h:90}],
   bridges:[],
   floors:[
-    {x:98,y:98,w:120,h:108,floor:'#4a4c42',label:'A區 · 綠扁帽牢房',lx:158,ly:112},
-    {x:372,y:238,w:132,h:118,floor:'#2e4a52',label:'A區 · 水牢（水鬼）',lx:438,ly:252},
-    {x:372,y:452,w:132,h:114,floor:'#4a4c42',label:'A區 · 司機牢房',lx:438,ly:466},
-    {x:760,y:98,w:132,h:108,floor:'#4a4c42',label:'B區 · 狙擊手牢房',lx:826,ly:112},
-    {x:876,y:238,w:126,h:118,floor:'#4a4c42',label:'B區 · 工兵牢房',lx:939,ly:252},
-    {x:582,y:386,w:158,h:114,floor:'#3e4c4a',label:'B區 · 淹水牢房（間諜）',lx:661,ly:400},
-    {x:806,y:386,w:196,h:114,floor:'#57462f',label:'監獄長辦公室',lx:904,ly:400},
-    {x:582,y:500,w:434,h:136,floor:'#5c4c34',label:'B區碼頭',lx:882,ly:516}],
+    {x:98,y:98,w:120,h:108,floor:'#4a4c42',label:'1F A翼 · 綠扁帽牢房',lx:158,ly:112},
+    {x:372,y:238,w:132,h:118,floor:'#2e4a52',label:'B1 A翼 · 水牢（水鬼）',lx:438,ly:252},
+    {x:372,y:452,w:132,h:114,floor:'#4a4c42',label:'1F A翼 · 司機牢房',lx:438,ly:466},
+    {x:760,y:98,w:132,h:108,floor:'#4a4c42',label:'1F B翼 · 狙擊手牢房',lx:826,ly:112},
+    {x:876,y:238,w:126,h:118,floor:'#4a4c42',label:'1F B翼 · 工兵牢房',lx:939,ly:252},
+    {x:582,y:386,w:158,h:114,floor:'#3e4c4a',label:'B1 B翼 · 淹水牢房（間諜）',lx:661,ly:400},
+    {x:806,y:386,w:196,h:114,floor:'#57462f',label:'1F 監獄長辦公室',lx:904,ly:400},
+    {x:582,y:500,w:434,h:136,floor:'#5c4c34',label:'B1 下層碼頭',lx:882,ly:516}],
   pools:[{x:250,y:300,r:90},{x:640,y:250,r:90},{x:826,y:250,r:85},
          {x:939,y:370,r:80},{x:668,y:520,r:90},{x:930,y:590,r:105},
          {x:438,y:400,r:85}],
   gates:[
-    {id:'duke',x:826,y:199,approach:[826,232],rescuer:'jack',rescues:'duke',label:'B區狙擊手牢門'},
-    {id:'fins',x:497,y:297,approach:[640,297],rescuer:'duke',rescues:'fins',label:'A區水牢鐵門'},
-    {id:'rene',x:589,y:439,approach:[550,439],rescuer:'fins',rescues:'rene',label:'淹水牢門（水閘放水）'},
-    {id:'hancock',x:883,y:297,approach:[856,297],rescuer:'rene',rescues:'hancock',label:'B區工兵牢門'},
+    {id:'duke',x:826,y:199,approach:[826,232],rescuer:'jack',rescues:'duke',label:'B翼狙擊手牢門'},
+    {id:'fins',x:497,y:297,approach:[640,297],rescuer:'duke',rescues:'fins',label:'A翼下層水牢鐵門'},
+    {id:'rene',x:589,y:439,approach:[1076,439],rescuer:'fins',rescues:'rene',label:'淹水牢門（東側水閘放水）'},
+    {id:'hancock',x:883,y:297,approach:[856,297],rescuer:'rene',rescues:'hancock',label:'B翼工兵牢門'},
     {id:'warden',x:813,y:443,approach:[782,443],rescuer:'rene',label:'監獄長辦公室門'},
     {id:'crack',x:497,y:509,approach:[612,509],rescuer:'hancock',rescues:'brooklyn',label:'分隔裂牆（工兵爆破）'}],
-  chainTarget:{x:512,y:297,label:'A區水牢鎖鏈'},
+  chainTarget:{x:512,y:297,label:'A翼下層水牢鎖鏈'},
   chainShoot:{x:640,y:297},
   ammoBox:{x:640,y:180,approach:[640,210],label:'狙擊彈藥箱'},
   fixedDecor:[{x:120,y:24,kind:'rock',s:1.1},{x:980,y:24,kind:'rock',s:1.0},
@@ -1804,7 +1863,11 @@ const MISSIONS = [
     /* B: Rene flooded cell on the east bank; its west gate is held
        shut by water pressure until the sluice is opened */
     O(582,386,158,14,'wall'), O(582,486,158,14,'wall'),
-    O(726,386,14,114,'wall'),
+    /* east exit door: once drained, Rene leaves east into the B-wing
+       corridor (the west gate faces the canal and is not a walkway) */
+    O(726,386,14,36,'wall'),
+    Object.assign(O(726,422,14,34,'wall'),{gateId:'rene'}),
+    O(726,456,14,44,'wall'),
     O(582,386,14,36,'wall'),
     Object.assign(O(582,422,14,34,'wall'),{gateId:'rene'}),
     O(582,456,14,44,'wall'),
@@ -1818,16 +1881,22 @@ const MISSIONS = [
     O(962,462,28,20,'cabinet','檔案櫃'),
     /* B yard + dock */
     O(700,120,54,34,'crate'), O(700,330,64,16,'low'),
-    O(640,560,54,34,'crate'), O(800,500,54,34,'crate')
+    O(640,560,54,34,'crate'), O(800,500,54,34,'crate'),
+    /* fortress corner bastions on the lower quay + central tower keep
+       over the canal's north mouth: one building, shared stone/roofline */
+    O(52,52,44,44,'bastion','西北角塔'), O(1004,52,44,44,'bastion','東北角塔'),
+    O(52,592,44,44,'bastion','西南角塔'), O(1004,592,44,44,'bastion','東南角塔'),
+    O(518,48,64,36,'bastion','中央塔樓')
   ],
   bushes:[{x:160,y:300,r:40},{x:300,y:600,r:42},
           {x:960,y:150,r:34},{x:660,y:600,r:36}],
   mines:[{x:300,y:430}],
   barrels:[{x:320,y:240},{x:852,y:604},{x:640,y:600}],
-  items:[{id:'boatkey',type:'key',x:950,y:452,label:'船鑰匙'}],
+  items:[{id:'boatkey',type:'key',x:950,y:452,label:'艇鑰匙'}],
   plantTargets:[{id:'crack',x:497,y:509,label:'分隔裂牆',approach:{x:612,y:509}}],
   prisoner:null,
-  searchlights:[{x:272,y:302,base:Math.PI/2,sweep:0.9,speed:0.32}],
+  searchlights:[{x:272,y:302,base:Math.PI/2,sweep:0.9,speed:0.32,z:48},
+                {x:550,y:66,base:Math.PI/2,sweep:0.85,speed:0.24,z:92}],
   enemies:[
     Object.assign(E(826,250,[[700,250],[826,250],[826,330],[700,330]]),{tag:'cellKey'}),
     Object.assign(E(856,370,[[760,370],[856,370]]),{tag:'hancockKey'}),
@@ -1836,9 +1905,10 @@ const MISSIONS = [
     E(700,150,[],'sniper',Math.PI),
     E(936,443,[[880,443],[968,470]],'officer'),
     E(700,560,[[640,560],[820,560]]),
-    E(880,540,[],'mg',-Math.PI/2)
+    E(880,540,[],'mg',-Math.PI/2),
+    E(760,72,[[660,72],[880,72]],'sniper')
   ],
-  hint:'<b>提示：</b>監牢分 <b>A 區</b>（西：綠扁帽／水鬼／司機）與 <b>B 區</b>（東：狙擊手／間諜／工兵），中央亮藍色<b>河道</b>隔開、陸路不通，開局只能控制綠扁帽（1）。先爬牢房東牆<b>水管攀爬牆</b>出來，再爬北邊<b>水管橋</b>跨河到 B 區（點 B 區地面，綠扁帽自動攀爬），解決<b>鑰匙守衛</b>奪鑰匙救狙擊手。狙擊手不用走近水牢——站在 B 區牢門外或河岸，點 A 區<b>水牢鎖鏈</b>即可<b>跨河遠距打斷</b>（瞄準時綠線＝可射、紅線＝超出射程、橘線打叉＝視線被擋）。之後水鬼潛水到河中<b>水閘輪盤</b>開閘放水救間諜（排水道是亮藍水道＋流向箭頭，與石板路不同）；間諜易容套話救工兵；工兵在 B 區河岸爆破<b>分隔裂牆</b>救司機並打通碎石橋。最後間諜易容開監獄長辦公室拿船鑰匙，全員上快艇逃離。'
+  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出、鏡頭拉近；右下角 <b>B1/1F/2F/自動</b> 可手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
 }
 ];
 
@@ -1954,6 +2024,11 @@ function newState(mi, diff){
       hasHancockKey:false,hasBoatKey:false,chainShot:false,drainT:0,
       boatLogKey:'',boatLogT:0}:null,
     boat:(m.vehicle&&m.vehicle.kind==='boat')?{phase:'parked',t:0}:null,
+    /* mission 8 floor interiors: view floor (auto follows the primary
+       commando, manual override via B1/1F/2F buttons) + slab fades.
+       Drawing only — LOS/collision/pathfinding never read these. */
+    floorView:1, floorManual:null, slabFade:{mid:0,upper:0}, floorCamFloor:1,
+    patrol:m.patrolBoat?{s:0,x:24,y:360,angle:Math.PI/2,detect:0}:null,
     objectives:[]
   };
   if(state.prison)
@@ -1990,14 +2065,14 @@ function objectivesFor(mi){
     {id:'board', text:'全員登上直升機（司機駕駛）'},
     {id:'takeoff', text:'起飛逃離山地'}];
   if(mi===7) return [
-    {id:'rescueDuke', text:'綠扁帽（A區）攀水管橋跨河到B區，奪鑰匙救出狙擊手'},
-    {id:'rescueFins', text:'狙擊手（B區）跨河遠距打斷A區水牢鎖鏈，救出水鬼'},
-    {id:'rescueRene', text:'水鬼開水閘放水，排乾淹水牢房救出B區間諜'},
-    {id:'rescueHancock', text:'間諜易容套話拿鑰匙，救出B區工兵'},
-    {id:'rescueBrooklyn', text:'工兵爆破分隔裂牆，救出A區司機（打通兩區）'},
-    {id:'boatkey', text:'到監獄長辦公室取得船鑰匙（間諜易容開門）'},
-    {id:'board', text:'全員登上快艇（司機駕駛）'},
-    {id:'escape', text:'開船逃離海上監牢'}];
+    {id:'rescueDuke', text:'綠扁帽（A翼1F）上屋頂經中央塔樓水管橋跨天井到B翼，奪鑰匙救出狙擊手'},
+    {id:'rescueFins', text:'狙擊手（B翼）跨天井遠距打斷A翼下層水牢鎖鏈，救出水鬼'},
+    {id:'rescueRene', text:'水鬼繞外圍海水道到東側排水口開水閘放水，排乾淹水牢房救出B翼間諜'},
+    {id:'rescueHancock', text:'間諜易容套話拿鑰匙，救出B翼工兵'},
+    {id:'rescueBrooklyn', text:'工兵爆破分隔裂牆，救出A翼司機（打通兩翼）'},
+    {id:'boatkey', text:'到監獄長辦公室取得艇鑰匙（間諜易容開門）'},
+    {id:'board', text:'全員到下層碼頭登上潛水艇（司機駕駛）'},
+    {id:'escape', text:'下潛逃離海上監牢'}];
   if(mi===4) return [
     {id:'doc', text:'進入指揮室竊取堡壘佈防圖'},
     {id:'rescue', text:'救出牢房內的戰俘'},
@@ -2014,7 +2089,7 @@ function objectivesFor(mi){
    每道牢門指定救援者與條件，順序由門的條件＋地理共同強制：
    綠扁帽奪鑰匙→狙擊手；狙擊手打斷鎖鏈→水鬼；水鬼潛排水道拉桿
    →間諜；間諜易容套話→工兵；工兵爆破裂牆→司機；間諜易容開
-   監獄長辦公室拿船鑰匙；全員＋鑰匙＋司機上快艇才開船。門段是
+   監獄長辦公室拿艇鑰匙；全員＋鑰匙＋司機上潛水艇才下潛。門段是
    一般牆體 footprint，開啟狀態進碰撞/遮擋/尋路快取鍵，所見即所判。 */
 function prisonGateOpen(id,state){
   state=state||S;
@@ -2034,21 +2109,21 @@ function prisonStageHint(){
   if(!S||!S.prison) return '';
   const p=S.prison, by=id=>commandoById(id);
   if(by('duke').locked) return p.hasCellKey
-    ?'<b>下一步（B區）：</b>綠扁帽已奪得牢房鑰匙——點<b>狙擊手牢門</b>（或走近牢門）救出狙擊手（2）。'
-    :'<b>下一步：</b>綠扁帽（A區）爬牢房東牆<b>水管攀爬牆</b>出來，爬北邊<b>水管橋</b>跨河到 B 區（直接點 B 區地面即可），匕首／拳擊解決<b>鑰匙守衛</b>奪鑰匙，再開狙擊手牢門。';
+    ?'<b>下一步（B翼 1F）：</b>綠扁帽已奪得牢房鑰匙——點<b>狙擊手牢門</b>（或走近牢門）救出狙擊手（2）。'
+    :'<b>下一步：</b>綠扁帽（A翼 1F）爬牢房東牆<b>水管攀爬牆</b>出來，經 A 翼屋頂樓梯上 <b>2F 屋頂平台</b>，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（直接點 B 翼地面即可；小心 2F 屋頂狙擊巡邏），匕首／拳擊解決<b>鑰匙守衛</b>奪鑰匙，再開狙擊手牢門。樓層檢視右下角 B1/1F/2F/自動。';
   if(by('fins').locked)
-    return '<b>下一步（跨河狙擊）：</b>選狙擊手（2）點 A 區<b>水牢鎖鏈</b>——站在 B 區牢門外或河岸就能<b>跨河遠距打斷</b>，不用走近（河道隔開也走不過去）。按狙擊瞄準時看瞄準線：<b>綠線＝射程內且視線通</b>、紅線＝超出射程、橘線打叉＝視線被擋；直接點鎖鏈，狙擊手會自動就射擊位置。彈藥不足時 B 區河岸有狙擊彈藥箱。';
+    return '<b>下一步（跨天井狙擊）：</b>選狙擊手（2）點 A 翼<b>下層水牢鎖鏈</b>——站在 B 翼牢門外或天井水道岸邊就能<b>跨天井遠距打斷</b>，不用走近（水道隔開也走不過去）。瞄準線：<b>綠線＝射程內且視線通</b>、紅線＝超出射程、橘線打叉＝視線被擋；直接點鎖鏈，狙擊手會自動就射擊位置。彈藥不足時 B 翼岸邊有狙擊彈藥箱。';
   if(by('rene').locked)
-    return '<b>下一步（放水）：</b>選水鬼（3）從 A 區水牢下水，沿亮藍色<b>河道／排水道</b>（流向箭頭方向）潛水（水中按 C，快且無聲）到河中<b>水閘輪盤</b>，點輪盤開閘放水——B 區間諜的淹水牢房排乾後牢門自動開啟。石板色的是道路、亮藍色的是水道，不要混淆。';
+    return '<b>下一步（外圍水道放水）：</b>選水鬼（3）從 A 翼下層水牢下水，沿亮藍色<b>中央天井水道</b>南下出南口，<b>繞外圍海水道</b>（南水道→東水道，流向箭頭方向）到東側排水口<b>水閘輪盤</b>，點輪盤開閘放水——B 翼間諜的淹水牢房排乾後牢門自動開啟。外圍有<b>巡邏艇探照燈</b>掃描：游泳會被照到，<b>潛水（水中按 C）快、無聲且探照燈照不到</b>。';
   if(by('hancock').locked) return p.hasHancockKey
-    ?'<b>下一步（B區）：</b>間諜已取得鑰匙——點<b>工兵牢門</b>救出工兵（4）。'
-    :'<b>下一步（B區）：</b>間諜（6）先<b>易容</b>（Z），再對 B 區走廊的<b>鑰匙守衛</b>用<b>套話引開</b>取得鑰匙，開工兵牢門。';
+    ?'<b>下一步（B翼 1F）：</b>間諜已取得鑰匙——點<b>工兵牢門</b>救出工兵（4）。'
+    :'<b>下一步（B翼 1F）：</b>間諜（6）先<b>易容</b>（Z），再對 B 翼走廊的<b>鑰匙守衛</b>用<b>套話引開</b>取得鑰匙，開工兵牢門。';
   if(by('brooklyn').locked)
-    return '<b>下一步（爆破跨區）：</b>選工兵（4），點河岸<b>分隔裂牆</b>標記——工兵在 B 區河岸安裝炸藥，炸開 A 區司機牢房牆救出司機（5），碎石橋同時打通 A／B 兩區。';
+    return '<b>下一步（爆破跨翼）：</b>選工兵（4），點天井水道岸邊<b>分隔裂牆</b>標記——工兵在 B 翼岸邊安裝炸藥，炸開 A 翼司機牢房牆救出司機（5），碎石橋同時打通 A／B 兩翼。';
   if(!p.hasBoatKey)
-    return '<b>下一步：</b>間諜（6）<b>易容</b>後點<b>監獄長辦公室門</b>騙開，進去取得<b>船鑰匙</b>；A 區的人可經爆破打通的碎石橋到 B 區碼頭會合。';
+    return '<b>下一步：</b>間諜（6）<b>易容</b>後點<b>監獄長辦公室門</b>（1F）騙開，進去取得<b>艇鑰匙</b>；A 翼的人可經爆破打通的碎石橋到 B 翼，再下碼頭樓梯到下層碼頭會合。';
   const aboard=S.commandos.filter(c=>c.alive&&c.aboard).length;
-  return '<b>下一步：</b>全員到 B 區東南碼頭點<b>快艇</b>上船（司機 5 駕駛），已上船 '+aboard+'／6；六人全上船且有船鑰匙就自動開船逃離。';
+  return '<b>下一步：</b>全員到<b>下層碼頭</b>（B1 東南）點<b>潛水艇</b>上艇（司機 5 駕駛），已上艇 '+aboard+'／6；六人全上艇且有艇鑰匙就自動下潛逃離。';
 }
 function currentPrisonTarget(){
   if(!S||!S.prison) return null;
@@ -2060,10 +2135,10 @@ function currentPrisonTarget(){
   }
   if(by('fins').locked)
     return {x:S.m.chainTarget.x,y:S.m.chainTarget.y,
-      label:'水牢鎖鏈 · 狙擊手跨河打斷'};
+      label:'下層水牢鎖鏈 · 狙擊手跨天井打斷'};
   if(by('rene').locked)
     return {x:S.m.sluice.x,y:S.m.sluice.y,
-      label:'水閘輪盤 · 水鬼開閘放水'};
+      label:'東側水閘輪盤 · 水鬼繞外圍水道放水'};
   if(by('hancock').locked){
     if(!p.hasHancockKey){ const g=keyGuard('hancockKey');
       if(g&&g.alive&&g.stunned<=0) return {x:g.x,y:g.y,label:'鑰匙守衛 · 間諜套話拿鑰匙'}; }
@@ -2072,8 +2147,8 @@ function currentPrisonTarget(){
   if(by('brooklyn').locked){ const d=gateDef('crack');
     return {x:d.x,y:d.y,label:'分隔裂牆 · 工兵爆破救司機'}; }
   if(!p.hasBoatKey){ const it=S.items.find(i=>i.id==='boatkey');
-    if(it&&!it.taken) return {x:it.x,y:it.y,label:'船鑰匙 · 監獄長辦公室'}; }
-  if(S.vehicle) return {x:S.vehicle.x,y:S.vehicle.y,label:'快艇 · 全員上船'};
+    if(it&&!it.taken) return {x:it.x,y:it.y,label:'艇鑰匙 · 監獄長辦公室'}; }
+  if(S.vehicle) return {x:S.vehicle.x,y:S.vehicle.y,label:'潛水艇 · 全員上艇'};
   return null;
 }
 /* why a gate cannot open yet (null = can open by this actor now) */
@@ -2081,10 +2156,10 @@ function gateBlockReason(id,c){
   const p=S.prison, d=gateDef(id);
   if(!p||!d) return '無法開啟。';
   if(p.gates[id]) return null;
-  if(id==='crack') return '分隔裂牆只能由工兵（4）在 B 區河岸點選安裝炸藥爆破。';
-  if(id==='fins') return 'A 區水牢鎖鏈只能由狙擊手（2）在 B 區跨河遠距打斷——點鎖鏈下令，不用走近。';
+  if(id==='crack') return '分隔裂牆只能由工兵（4）在 B 翼天井水道岸邊點選安裝炸藥爆破。';
+  if(id==='fins') return 'A 翼下層水牢鎖鏈只能由狙擊手（2）在 B 翼跨天井遠距打斷——點鎖鏈下令，不用走近。';
   if(id==='rene'&&c.id!=='fins')
-    return '淹水牢門被水壓頂住——要水鬼（3）潛水到河中水閘輪盤開閘放水，排乾後才開得了。';
+    return '淹水牢門被水壓頂住——要水鬼（3）繞外圍海水道到東側排水口水閘輪盤開閘放水，排乾後才開得了。';
   if(d.rescuer==='inside'){
     return '這道門只能從內側拉桿開啟。';
   }
@@ -2094,11 +2169,11 @@ function gateBlockReason(id,c){
       (r.locked?'——先依目標順序救出他。':'——先選取他再點門。');
   }
   if(id==='duke'&&!p.hasCellKey)
-    return '還沒有牢房鑰匙——綠扁帽先解決 B 區鑰匙守衛（匕首／拳擊）奪鑰匙。';
+    return '還沒有牢房鑰匙——綠扁帽先解決 B 翼鑰匙守衛（匕首／拳擊）奪鑰匙。';
   if(id==='hancock'&&!p.hasHancockKey){
     const g=keyGuard('hancockKey');
     if(g&&(!g.alive||g.stunned>0)){ p.hasHancockKey=true; return null; }
-    return '還沒有工兵牢房鑰匙——間諜易容後對 B 區走廊鑰匙守衛套話取得。';
+    return '還沒有工兵牢房鑰匙——間諜易容後對 B 翼走廊鑰匙守衛套話取得。';
   }
   if(id==='warden'&&!c.disguised)
     return '監獄長辦公室門需要間諜先易容（Z）才能騙開。';
@@ -2109,10 +2184,10 @@ function openPrisonGate(id,c){
   if(!p||p.gates[id]) return false;
   p.gates[id]=true;
   if(id==='rene'){ p.drainT=0;
-    addLog('水鬼轉開水閘——排水道水流奔湧，淹水牢房水位快速下降！','good');
+    addLog('水鬼在東側排水口轉開水閘——排水道水流奔湧，淹水牢房水位快速下降！','good');
     burst(S.m.sluice.x,S.m.sluice.y,'#bfe3f2',18); }
   if(id==='crack')
-    addLog('分隔裂牆炸開——碎石落入河道形成碎石橋，A／B 兩區打通了！','good');
+    addLog('分隔裂牆炸開——碎石落入天井水道形成碎石橋，A／B 兩翼打通了！','good');
   sfx.good();
   if(d) floater(d.x,d.y-30,d.label+'已開啟','#b7d18a');
   if(d&&d.rescues){
@@ -2136,7 +2211,7 @@ function grantPrisonKey(tag,how){
   const p=S.prison;
   if(tag==='cellKey'&&!p.hasCellKey){
     p.hasCellKey=true;
-    addLog('奪得牢房鑰匙（'+how+'）——去開 B 區狙擊手牢門。','good');
+    addLog('奪得牢房鑰匙（'+how+'）——去開 B 翼狙擊手牢門。','good');
     floater(commandoById('jack').x,commandoById('jack').y-30,'牢房鑰匙','#f0d27a');
     setHint(prisonStageHint());
     if(typeof queueSave==='function') queueSave();
@@ -2209,6 +2284,47 @@ function waterBlockedAt(x,y,mode,state){
   if(dryCrossingAt(x,y,mode,state)) return false;
   return inWaterAt(x,y,state.m);
 }
+/* ---------- 三層監牢高度層（第 8 關） ----------
+   整座監牢是同一座要塞：B1 下層 z0（外圍水道/碼頭/水牢）、1F 中層
+   z28（主牢房 A/B 兩翼）、2F 上層 z56（屋頂平台/中央塔樓）。
+   tierRawZ 是樓層歸屬（室內判定/樓層檢視），tierZAt 以 30px 帶
+   平滑內插，角色走樓梯/斜坡時高度連續變化；繪圖（平台/牆體/人物
+   抬升）、LOS 高度判定、樓層淡出全讀同一份定義。其他關卡無 tiers，
+   一律回 0，行為不變。 */
+function tierRawZ(x,y,m){
+  m=m||(S&&S.m);
+  if(!m||!m.tiers) return 0;
+  let z=(m.island&&inRect(x,y,m.island,0))?m.tiers.mid:0;
+  for(const r of m.tiers.lower) if(inRect(x,y,r,0)) z=0;
+  for(const r of m.tiers.upper) if(inRect(x,y,r,0)) z=m.tiers.top;
+  return z;
+}
+function tierZAt(x,y,m){
+  m=m||(S&&S.m);
+  if(!m||!m.tiers) return 0;
+  let sum=0,wsum=0; const R=15;
+  for(const o of [[0,0],[-R,0],[R,0],[0,-R],[0,R],[-R,-R],[R,-R],[-R,R],[R,R]]){
+    const w=(o[0]===0&&o[1]===0)?2:1;
+    sum+=tierRawZ(x+o[0],y+o[1],m)*w; wsum+=w;
+  }
+  return sum/wsum;
+}
+/* 樓層編號：0=B1 下層、1=1F 中層、2=2F 上層 */
+function floorOf(x,y,m){
+  m=m||(S&&S.m);
+  if(!m||!m.tiers) return 0;
+  const z=tierRawZ(x,y,m);
+  return z>=m.tiers.top-1?2:z>=m.tiers.mid-1?1:0;
+}
+const FLOOR_NAMES=['B1 下層','1F 中層','2F 上層'];
+/* 目前檢視樓層：手動覆寫優先，否則跟隨選取隊員（primary）所在層 */
+function viewFloor(){
+  if(!S||!S.m.tiers) return 0;
+  if(S.floorManual!==null&&S.floorManual!==undefined) return S.floorManual;
+  const c=S.commandos[S.primary];
+  if(c&&c.alive&&!c.aboard) return floorOf(c.x,c.y);
+  return S.floorView||0;
+}
 /* signed depth into the water: positive = px inside the nearest water
    rect (map-edge sides ignored, they are not shorelines), negative =
    px away from it on dry land. Bridges are dry. Drives the frogman's
@@ -2259,7 +2375,7 @@ function distToSeg(px,py,x1,y1,x2,y2){
    不擋——路燈細桿（4.4 寬）、印刷小草/花、地雷、橋柱、文件：都畫得
    明顯不是掩體。高處觀察者（探照燈）可越過 low，仍被 tall 截斷。 */
 const OCC_TIER={building:'tall',cell:'tall',wall:'tall',climbwall:'tall',tank:'tall',
-  crate:'tall',tower:'low',aa:'low',low:'low',
+  crate:'tall',tower:'low',aa:'low',low:'low',bastion:'tall',
   /* enterable building (mission 4): exterior/interior wall segments and
      tall cabinets block sight fully; desks/chairs are low cover.
      Mission 5 cave: rock-wall / rock-partition segments and rock pillars
@@ -2276,24 +2392,33 @@ function circleOcc(x,y,r,tier,src,group){
   return {shape:'circle',x:x,y:y,r:r,tier:tier,src:src,group:group||null,
     cx:x,cy:y,boundR:r};
 }
-function obstacleOccluder(o){
+/* drawn height of each obstacle type (same numbers drawObstacle
+   extrudes): topZ = tier base + height, read by the height-aware LOS
+   so an upper-floor eye sees over a lower wall exactly as drawn */
+const OCC_H={building:52,cell:54,wall:44,climbwall:44,extwall:52,intwall:44,
+  rockwall:64,rockpart:44,pillar:56,cliff:64,tank:54,crate:42,low:15,
+  desk:16,chair:16,cabinet:46,tower:18,aa:18,bank:14,antenna:56,
+  lowgate:44,bastion:88};
+function obstacleOccluder(o,m){
   const tier=OCC_TIER[o.type]||'tall';
+  const topZ=tierZAt(o.x+o.w/2,o.y+o.h/2,m)+(OCC_H[o.type]||44);
+  const tag=oc=>{ oc.topZ=topZ; return oc; };
   if(o.seg){ /* slanted wall segment: rotated-rectangle footprint */
     const x1=o.seg[0],y1=o.seg[1],x2=o.seg[2],y2=o.seg[3],thick=o.seg[4];
     const len=Math.hypot(x2-x1,y2-y1)||1;
-    return {shape:'obb',x:(x1+x2)/2,y:(y1+y2)/2,hw:len/2,hh:thick/2,
+    return tag({shape:'obb',x:(x1+x2)/2,y:(y1+y2)/2,hw:len/2,hh:thick/2,
       cos:(x2-x1)/len,sin:(y2-y1)/len,tier:tier,src:o.type,
-      cx:(x1+x2)/2,cy:(y1+y2)/2,boundR:Math.hypot(len,thick)/2};
+      cx:(x1+x2)/2,cy:(y1+y2)/2,boundR:Math.hypot(len,thick)/2});
   }
-  if(o.type==='tank') return circleOcc(o.x+o.w/2,o.y+o.h/2,o.w/2-2,tier,o.type);
-  if(o.gateId){ const oc=rectOcc(o.x,o.y,o.w,o.h,tier,o.type);
+  if(o.type==='tank') return tag(circleOcc(o.x+o.w/2,o.y+o.h/2,o.w/2-2,tier,o.type));
+  if(o.gateId){ const oc=tag(rectOcc(o.x,o.y,o.w,o.h,tier,o.type));
     oc.gateId=o.gateId; return oc; }
   if(o.type==='tower'||o.type==='aa'){
     /* open leg frame: only the leg/cabin mass occludes, and only as low cover */
     const ix=o.w*0.16, iy=o.h*0.16;
-    return rectOcc(o.x+ix,o.y+iy,o.w-2*ix,o.h-2*iy,tier,o.type);
+    return tag(rectOcc(o.x+ix,o.y+iy,o.w-2*ix,o.h-2*iy,tier,o.type));
   }
-  return rectOcc(o.x,o.y,o.w,o.h,tier,o.type);
+  return tag(rectOcc(o.x,o.y,o.w,o.h,tier,o.type));
 }
 /* canopy card width: pine 30*s, round 40*s (+side card), rock 28*s.
    The cross-slotted pair sweeps a cylinder, so the ground radius is a
@@ -2307,22 +2432,28 @@ function decorRadius(d){
 /* single footprint source: occlusion, collision and the extruded 3D
    drawing all read these same definitions — no independent sprite size */
 const BARREL_R=11, VEH_HW=30, VEH_HH=16;
-function vehHalf(v){ return v&&v.kind==='heli'?[44,20]:v&&v.kind==='boat'?[38,18]:[VEH_HW,VEH_HH]; }
+function vehHalf(v){ return v&&v.kind==='heli'?[44,20]:v&&v.kind==='boat'?[50,17]:[VEH_HW,VEH_HH]; }
 function bushCircles(b){
   return [-0.62,-0.31,0,0.31,0.62].map(f=>({x:b.x+f*b.r,y:b.y,r:b.r*0.44}));
 }
 function buildOccluders(m,decor){
-  const list=m.obstacles.filter(o=>o.type!=='climbgate').map(obstacleOccluder);
-  for(const d of decor)
-    list.push(circleOcc(d.x,d.y,decorRadius(d),(d.kind==='rock'||d.kind==='deadwood')?'low':'tall',d.kind));
+  const list=m.obstacles.filter(o=>o.type!=='climbgate').map(o=>obstacleOccluder(o,m));
+  for(const d of decor){
+    const oc=circleOcc(d.x,d.y,decorRadius(d),(d.kind==='rock'||d.kind==='deadwood')?'low':'tall',d.kind);
+    oc.topZ=tierZAt(d.x,d.y,m)+((d.kind==='rock'||d.kind==='deadwood')?16:66);
+    list.push(oc);
+  }
   /* dense bush/hedge: tall, footprint is a union of five circles spanning
      the whole clump (sprite cards reach ±0.88r wide), so the cone cannot
      leak past the sides and look like it pierces the bush. The group tag
      lets an eye inside the clump see out, while a target inside stays
      hidden from outside. */
   m.bushes.forEach((b,i)=>{
-    for(const c of bushCircles(b))
-      list.push(circleOcc(c.x,c.y,c.r,'tall','bush','bush'+i));
+    for(const c of bushCircles(b)){
+      const oc=circleOcc(c.x,c.y,c.r,'tall','bush','bush'+i);
+      oc.topZ=tierZAt(c.x,c.y,m)+42;
+      list.push(oc);
+    }
   });
   return list;
 }
@@ -2433,12 +2564,16 @@ function doorOpenings(m){
 }
 function dynamicOccluders(){
   const list=[];
-  for(const b of S.barrels) if(b.alive) list.push(circleOcc(b.x,b.y,BARREL_R,'low','barrel'));
+  for(const b of S.barrels) if(b.alive){
+    const oc=circleOcc(b.x,b.y,BARREL_R,'low','barrel');
+    oc.topZ=tierZAt(b.x,b.y)+21; list.push(oc);
+  }
   if(S.vehicle){
     const v=S.vehicle, hh=vehHalf(v);
     list.push({shape:'obb',x:v.x,y:v.y,hw:hh[0],hh:hh[1],
       cos:Math.cos(v.angle),sin:Math.sin(v.angle),
-      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:hh[0]+6});
+      tier:'tall',src:'vehicle',cx:v.x,cy:v.y,boundR:hh[0]+6,
+      topZ:tierZAt(v.x,v.y)+(v.kind==='boat'?36:42)});
   }
   return list;
 }
@@ -2514,11 +2649,18 @@ function targetIgnoreShape(x,y){
   return null;
 }
 /* does the eye->target segment cross a tall / low footprint before the target? */
-function losInfo(x1,y1,x2,y2,ignoreShape){
+function losInfo(x1,y1,x2,y2,ignoreShape,opts){
   const dx=x2-x1, dy=y2-y1, dist=Math.hypot(dx,dy);
   const info={tall:false,low:false,dist:dist};
   if(dist<0.001) return info;
   const ux=dx/dist, uy=dy/dist;
+  /* height-aware sight line (mission 8 tiers): eye height above its
+     floor, target height by posture; a tall footprint blocks only if
+     its drawn top (topZ) rises above the sight line at entry. Same
+     floor -> wall top above both -> blocks, as before. */
+  const tiersOn=!!(S&&S.m&&S.m.tiers);
+  const eyeZ=tiersOn?((opts&&opts.z1!==undefined)?opts.z1:tierZAt(x1,y1)+32):0;
+  const tgtZ=tiersOn?tierZAt(x2,y2)+((opts&&opts.posture==='crouch')?16:28):0;
   /* eye inside a footprint (or inside a bush clump) never self-blocks:
      skip that shape and every shape of its group */
   const eyeGroups=new Set();
@@ -2530,6 +2672,8 @@ function losInfo(x1,y1,x2,y2,ignoreShape){
     if(pointInOcc(o,x1,y1,0)) continue;
     const t=rayEntry(o,x1,y1,ux,uy);
     if(t>0.5&&t<dist-1.5){
+      if(tiersOn&&o.tier==='tall'&&o.topZ!==undefined&&
+         o.topZ<=eyeZ+(tgtZ-eyeZ)*(t/dist)+1) continue;   /* sight passes over */
       if(o.tier==='tall') info.tall=true; else info.low=true;
       if(info.tall&&info.low) break;
     }
@@ -2539,7 +2683,7 @@ function losInfo(x1,y1,x2,y2,ignoreShape){
 /* binary LOS for shooting etc.: tall always blocks; low blocks only a
    crouched/prone target, and never an elevated observer */
 function losBlocked(x1,y1,x2,y2,opts){
-  const info=losInfo(x1,y1,x2,y2,targetIgnoreShape(x2,y2));
+  const info=losInfo(x1,y1,x2,y2,targetIgnoreShape(x2,y2),opts);
   if(info.tall) return true;
   const posture=opts&&opts.posture;
   return info.low&&(posture==='crouch'||posture==='prone')&&!(opts&&opts.elevated);
@@ -2548,7 +2692,7 @@ function losBlocked(x1,y1,x2,y2,opts){
 function coverFactor(x1,y1,x2,y2,opts){
   opts=opts||{};
   const info=losInfo(x1,y1,x2,y2,
-    opts.ignoreShape!==undefined?opts.ignoreShape:targetIgnoreShape(x2,y2));
+    opts.ignoreShape!==undefined?opts.ignoreShape:targetIgnoreShape(x2,y2),opts);
   if(info.tall) return 0;
   if(!info.low||opts.elevated) return 1;
   return (opts.posture==='crouch'||opts.posture==='prone')?0:0.22;
@@ -2559,7 +2703,7 @@ function exposureAt(x1,y1,x2,y2,opts){
   opts=opts||{};
   const dx=x2-x1, dy=y2-y1, d=Math.hypot(dx,dy)||1;
   const px=-dy/d*7, py=dx/d*7;
-  const o2={posture:opts.posture,elevated:opts.elevated,
+  const o2={posture:opts.posture,elevated:opts.elevated,z1:opts.z1,
     ignoreShape:targetIgnoreShape(x2,y2)};
   return (coverFactor(x1,y1,x2,y2,o2)+
           coverFactor(x1,y1,x2+px,y2+py,o2)+
@@ -2623,6 +2767,12 @@ function visibilityPolygon(x,y,angle,fov,range,elevated){
     .sort((a,b)=>a-b)
     .filter((a,i,arr)=>i===0||a-arr[i-1]>0.0004);
   const tall=[], cover=[];
+  /* tier eye height: a tall footprint whose drawn top is below the
+     eye only truncates the cone while the sight line (descending one
+     floor over the range) is still below its top — same geometry as
+     losInfo, so cone and detection agree across floors */
+  const tiersOn=!!(S&&S.m&&S.m.tiers);
+  const eyeZ=tiersOn?tierZAt(x,y)+(elevated?64:32):0;
   for(const ra of rel){
     const a=angle+ra, dx=Math.cos(a), dy=Math.sin(a);
     let dTall=range, dCover=range;
@@ -2630,6 +2780,8 @@ function visibilityPolygon(x,y,angle,fov,range,elevated){
       const t=rayEntry(o,x,y,dx,dy);
       if(t<=0.5) continue;
       if(o.tier==='tall'){
+        if(tiersOn&&o.topZ!==undefined&&o.topZ<eyeZ&&
+           t>range*(eyeZ-o.topZ)/32) continue;   /* ray passes over the top */
         if(t<dTall) dTall=t;
         if(t<dCover) dCover=t;
       }else if(!elevated&&t<dCover) dCover=t;
@@ -3143,6 +3295,15 @@ function segmentClear(ax,ay,bx,by,mode,extra){
     for(const o of cell) if(o._sm!==segMark){ o._sm=segMark; near.push(o); }
   }
   const bound=mode==='vehicle'?20:13;
+  /* mission 8 swimmer: a long smoothed leg must stay mostly in the
+     water, or string-pulling cuts him across the dock/yard land
+     instead of around the outer channel (short shore legs exempt) */
+  if(mode==='fins'&&S.m.tiers&&d>90){
+    let land=0,n=0;
+    for(let t=0;t<=1.001;t+=16/d){ n++;
+      if(!inWaterAt(ax+(bx-ax)*t,ay+(by-ay)*t)) land++; }
+    if(land/n>0.35) return false;
+  }
   const waterCheck=mode!=='fins'&&S.m.water.some(w=>
     Math.max(ax,bx)>w.x-R&&Math.min(ax,bx)<w.x+w.w+R&&
     Math.max(ay,by)>w.y-R&&Math.min(ay,by)<w.y+w.h+R);
@@ -3448,6 +3609,10 @@ function findPath(sx,sy,tx,ty,mode){
         if(mn.active&&Math.hypot(px-mn.x,py-mn.y)<42) c+=240;
     }
     if(mode==='fins'&&inWaterAt(px,py)) c+=3;
+    /* mission 8: the swimmer's route is the water — land is a last
+       resort so he circles the outer channel instead of shortcutting
+       across the B-wing yard to the sluice */
+    if(mode==='fins'&&S.m.tiers&&!inWaterAt(px,py)) c+=60;
     if(mode==='jack') for(const o of S.m.obstacles)
       if((o.type==='low'||o.type==='crate'||o.type==='climbwall'||o.type==='bank')&&inRect(px,py,o,11)) c+=16;
     aCostStamp[id]=aIter; aCost[id]=c;
@@ -4577,7 +4742,7 @@ function updateCommando(c,dt){
             color:'rgba(245,180,90,.85)',r:64,ring:true});
           emitNoise(p.x,p.y,420,true); raiseAlarm(2,'分隔裂牆被炸開');
           floater(p.x,p.y-40,'分隔裂牆已炸開','#f0a35c');
-          addLog('工兵在 B 區河岸爆破分隔裂牆——A 區司機牢房牆被炸開。','good');
+          addLog('工兵在 B 翼岸邊爆破分隔裂牆——A 翼司機牢房牆被炸開。','good');
           openPrisonGate('crack',c);
         }else if(S.m.boomSecs===0){
           /* mission 1 radio antenna: immediate detonation, no countdown;
@@ -4678,19 +4843,19 @@ function updateCommando(c,dt){
       if(c.id==='brooklyn'){ v.driver=c;
         addLog(v.kind==='heli'
           ?'司機已登上直升機駕駛座——全員上機後自動起飛。'
-          :v.kind==='boat'?'司機已登上快艇駕駛座——全員上船且有船鑰匙就開船。'
+          :v.kind==='boat'?'司機已登上潛水艇駕駛座——全員上艇且有艇鑰匙就下潛。'
           :'司機已上車，可駕駛'+v.label+'。','good'); }
       else addLog(c.role+' 已登上'+v.label+'。');
       if(v.kind==='heli'||v.kind==='boat'){
         const aboard=S.commandos.filter(q=>q.alive&&q.aboard).length;
         const total=S.commandos.filter(q=>q.alive).length;
         if(aboard<total)
-          addLog(v.label+'已上船 '+aboard+'／'+total+' 人'+
+          addLog(v.label+'已上艇 '+aboard+'／'+total+' 人'+
             (v.driver?'':'（還需要司機駕駛）')+
-            (v.kind==='boat'&&S.prison&&!S.prison.hasBoatKey?'（還缺船鑰匙）':'')+'。');
+            (v.kind==='boat'&&S.prison&&!S.prison.hasBoatKey?'（還缺艇鑰匙）':'')+'。');
         else if(v.kind==='boat'&&S.prison&&!S.prison.hasBoatKey){
-          addLog('全員已上船，但還沒有船鑰匙——快艇無法出發。先到監獄長辦公室取得船鑰匙。','warn');
-          floater(v.x,v.y-44,'缺船鑰匙','#e07a5a');
+          addLog('全員已上艇，但還沒有艇鑰匙——潛水艇無法出發。先到監獄長辦公室取得艇鑰匙。','warn');
+          floater(v.x,v.y-44,'缺艇鑰匙','#e07a5a');
         }
         if(v.kind==='boat') setHint(prisonStageHint());
       }
@@ -4860,42 +5025,103 @@ function updateBoat(dt){
   for(const c of aboard){ c.x=v.x; c.y=v.y; }
   v.moving=boat.phase==='depart';
   if(boat.phase==='parked'){
+    v.z=0;
     if(v.driver&&v.driver.alive&&aboard.length>=total&&total>0){
       if(S.prison&&S.prison.hasBoatKey){
         boat.phase='depart'; boat.t=0;
-        addLog('全員上船、船鑰匙插入——快艇引擎轟鳴，衝出碼頭！','good');
-        floater(v.x,v.y-46,'開船逃離！','#f0d27a');
-        raiseAlarm(3,'快艇引擎聲'); emitNoise(v.x,v.y,520,true);
+        addLog('全員上艇、艇鑰匙插入——潛水艇注水下潛，離開下層碼頭！','good');
+        floater(v.x,v.y-46,'下潛逃離！','#f0d27a');
+        raiseAlarm(3,'潛水艇下潛'); emitNoise(v.x,v.y,420,true);
         sfx.alarm();
       }else if(S.prison&&S.prison.boatLogKey!=='nokey'){
         S.prison.boatLogKey='nokey';
-        addLog('全員已上船，但還沒有船鑰匙——快艇無法出發。','warn');
-        floater(v.x,v.y-46,'缺船鑰匙','#e07a5a');
+        addLog('全員已上艇，但還沒有艇鑰匙——潛水艇無法出發。','warn');
+        floater(v.x,v.y-46,'缺艇鑰匙','#e07a5a');
       }
     }else if(v.driver&&aboard.length>0&&S.prison){
       const k='wait'+aboard.length;
       if(S.prison.boatLogKey!==k){ S.prison.boatLogKey=k;
-        addLog('快艇等待全員上船（'+aboard.length+'／'+total+'）'+
-          (S.prison.hasBoatKey?'。':'，且還缺船鑰匙。')); }
+        addLog('潛水艇等待全員上艇（'+aboard.length+'／'+total+'）'+
+          (S.prison.hasBoatKey?'。':'，且還缺艇鑰匙。')); }
     }
     return;
   }
   if(boat.phase==='depart'){
+    /* dive: hull sinks (v.z negative), bubbles, periscope last under;
+       slow eastward way along the outer channel, then gone */
     boat.t+=dt;
-    const k=clamp(boat.t/3.4,0,1);
-    v.x+=dt*(36+190*k*k);
-    v.y+=dt*10*k;
-    v.angle=lerpAng(v.angle,0.04,dt*1.5);
-    S.shake=Math.min(5,S.shake+dt*2);
-    if(Math.random()<dt*22)
-      burst(v.x-38,v.y+(Math.random()-0.5)*22,'#cfe8f2',3);
+    const k=clamp(boat.t/4.4,0,1);
+    v.z=-58*k*k*(3-2*k);
+    v.x+=dt*(14+46*k);
+    v.angle=lerpAng(v.angle,0.02,dt*1.2);
+    S.shake=Math.min(4,S.shake+dt*1.6);
+    if(Math.random()<dt*20)
+      burst(v.x+(Math.random()-0.5)*80,v.y+(Math.random()-0.5)*24,'#cfe8f2',3);
     for(const c of aboard){ c.x=v.x; c.y=v.y; }
-    if((k>=1||v.x>W+30)&&!S.over){
+    if(k>=1&&!S.over){
       boat.phase='gone';
-      S.winReason='快艇載著全隊衝出海上監牢，消失在夜海中——探照燈只能照著翻白的尾流。';
+      S.winReason='潛水艇載著全隊沉入外圍海水道，潛望鏡最後沒入夜海——探照燈與巡邏艇只能照著翻白的漣漪。';
       endMission(true,'');
     }
   }
+}
+/* 巡邏艇繞外圍海水道（矩形航線，航道中心線）：探照燈錐掃描水道，
+   游泳/岸邊隊員被照到累積察覺；水鬼潛水（蹲伏）完全照不到。
+   判定與繪製錐形同源（同角度/半角/距離/LOS 高度）。 */
+const PATROL_LOOP=[[24,24],[1076,24],[1076,676],[24,676]];
+function patrolPosAt(sDist){
+  let total=0;
+  const segs=[];
+  for(let i=0;i<4;i++){
+    const a=PATROL_LOOP[i], b=PATROL_LOOP[(i+1)%4];
+    const len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    segs.push({a:a,b:b,len:len}); total+=len;
+  }
+  let d=((sDist%total)+total)%total;
+  for(const sg of segs){
+    if(d<=sg.len){
+      const f=sg.len?d/sg.len:0;
+      return {x:sg.a[0]+(sg.b[0]-sg.a[0])*f,
+              y:sg.a[1]+(sg.b[1]-sg.a[1])*f,
+              angle:Math.atan2(sg.b[1]-sg.a[1],sg.b[0]-sg.a[0])};
+    }
+    d-=sg.len;
+  }
+  return {x:24,y:24,angle:0};
+}
+function updatePatrolBoat(dt){
+  const pb=S.patrol;
+  if(!pb||!S.m.patrolBoat) return;
+  pb.s+=dt*S.m.patrolBoat.speed;
+  const pos=patrolPosAt(pb.s);
+  pb.x=pos.x; pb.y=pos.y; pb.angle=pos.angle;
+  const lampA=pb.angle+Math.sin(S.time*1.7)*0.45;
+  let seen=null, seenExposure=0;
+  for(const c of S.commandos){
+    if(!c.alive||c.aboard||c.locked) continue;
+    const d=Math.hypot(c.x-pb.x,c.y-pb.y);
+    if(d>S.m.patrolBoat.range) continue;
+    const ang=Math.atan2(c.y-pb.y,c.x-pb.x);
+    if(Math.abs(angDiff(ang,lampA))>0.31) continue;
+    if(c.id==='fins'&&c.inWater&&c.crouched) continue;   /* diving: invisible */
+    const exposure=exposureAt(pb.x,pb.y,c.x,c.y,
+      {elevated:true,posture:c.crouched?'crouch':'stand',z1:40});
+    if(exposure<=0) continue;
+    seen=c; seenExposure=exposure; break;
+  }
+  if(seen){
+    pb.detect=Math.min(1,pb.detect+dt*(seen.disguised?0.35:0.95)*
+      seenExposure*DIFF[S.diff].detect);
+    if(pb.detect>=1){
+      pb.detect=0.4; raiseAlarm(2,'巡邏艇探照燈發現隊員');
+      addLog('巡邏艇探照燈照到了'+seen.role+'！','warn'); sfx.alarm();
+      for(const e of S.enemies) if(e.alive&&e.stunned<=0&&
+          Math.hypot(e.x-seen.x,e.y-seen.y)<330){
+        e.state='investigate'; e.stim={x:seen.x,y:seen.y};
+        e.movePath=null; e.detect=Math.max(e.detect,0.7);
+      }
+    }
+  }else pb.detect=Math.max(0,pb.detect-dt*0.3);
 }
 function updateVehicle(dt){
   const v=S.vehicle; if(!v) return;
@@ -4968,7 +5194,7 @@ function exitVehicle(c){
     addLog('直升機正在起飛，無法下機！','warn'); sfx.bad(); return;
   }
   if(v.kind==='boat'&&S.boat&&S.boat.phase!=='parked'){
-    addLog('快艇正在開船逃離，無法下船！','warn'); sfx.bad(); return;
+    addLog('潛水艇正在下潛逃離，無法下艇！','warn'); sfx.bad(); return;
   }
   c.aboard=false;
   const side=v.kind==='heli'
@@ -4984,7 +5210,7 @@ function exitVehicle(c){
   }
   if(!placed){ c.x=v.x+40; c.y=v.y+26; placeFree(c,c.id); }
   if(v.driver===c){ v.driver=null; v.queue=[]; }
-  addLog(c.role+(v.kind==='boat'?' 已下船。':' 已下車。')); sfx.click(); refreshSelPanel(); refreshSquad();
+  addLog(c.role+(v.kind==='boat'?' 已下艇。':' 已下車。')); sfx.click(); refreshSelPanel(); refreshSquad();
 }
 
 /* ---------- 敵軍 AI ---------- */
@@ -5181,7 +5407,8 @@ function updateSearchlights(dt){
       if(Math.abs(angDiff(ang,s.angle))>0.30) continue;
       /* elevated lamp: sees over low cover, still stopped by tall footprints */
       const exposure=exposureAt(s.x,s.y,c.x,c.y,
-        {elevated:true,posture:c.crouched?'crouch':'stand'});
+        {elevated:true,posture:c.crouched?'crouch':'stand',
+         z1:tierZAt(s.x,s.y)+(s.z||40)});
       if(exposure<=0) continue;
       if(c.id==='fins'&&c.inWater&&c.crouched) continue;
       seen=c; seenExposure=exposure; break;
@@ -5303,15 +5530,18 @@ function endMission(win,reason){
    projection: separation may never push anyone into a footprint */
 function figureZ(c){
   if(!c) return 0;
+  const base=tierZAt(c.x,c.y);
   const cz=climbZoneAt(c.x,c.y);
-  if(cz) return Math.sin(Math.PI*clamp((c.x-cz.x)/cz.w,0,1))*30;
-  if(c.id!=='jack') return 0;
+  if(cz) return base+Math.sin(Math.PI*clamp((c.x-cz.x)/cz.w,0,1))*
+    (S.m.tiers?10:30);
+  if(c.id!=='jack') return base;
   for(const o of S.m.obstacles){
     if(o.type!=='crate'&&o.type!=='low'&&o.type!=='climbwall'&&o.type!=='bank') continue;
     if(c.x>=o.x&&c.x<=o.x+o.w&&c.y>=o.y&&c.y<=o.y+o.h)
-      return o.type==='crate'?42:o.type==='climbwall'?44:o.type==='bank'?14:15;
+      return tierZAt(o.x+o.w/2,o.y+o.h/2)+
+        (o.type==='crate'?42:o.type==='climbwall'?44:o.type==='bank'?14:15);
   }
-  return 0;
+  return base;
 }
 function separateCharacters(){
   const units=[];
@@ -5380,6 +5610,7 @@ function update(dt){
   for(const e of S.enemies)
     if(e.alive&&e.stunned<=0&&!e._movedTick) applySlide(e,'enemy',dt);
   updateSearchlights(dt);
+  updatePatrolBoat(dt);
   updatePrisoner(dt);
   if(S.prisoner&&S.prisoner.alive&&!S.prisoner.aboard&&!S.prisoner._movedTick)
     applySlide(S.prisoner,'prisoner',dt);
@@ -5979,7 +6210,7 @@ function shiftPts(pts,v){ return pts.map(p=>[p[0]+v[0],p[1]+v[1]]); }
 /* footprint rect -> projected base quad [SW,SE,NE,NW] at height z;
    the south/east contact edges stay exact at every azimuth */
 function baseQuadRect(o,z){
-  z=z||0;
+  if(z===undefined) z=tierZAt(o.x+o.w/2,o.y+o.h/2);
   return [proj(o.x,o.y+o.h,z),proj(o.x+o.w,o.y+o.h,z),
           proj(o.x+o.w,o.y,z),proj(o.x,o.y,z)];
 }
@@ -5987,7 +6218,8 @@ function baseQuadRect(o,z){
    extrude from their rotated-rectangle footprint corners, exactly the
    occluder the logic uses */
 function baseQuad(o,z){
-  z=z||0;
+  if(z===undefined) z=o.seg?tierZAt((o.seg[0]+o.seg[2])/2,(o.seg[1]+o.seg[3])/2)
+    :tierZAt(o.x+o.w/2,o.y+o.h/2);
   if(o.seg) return occCorners(obstacleOccluder(o)).map(pt=>proj(pt[0],pt[1],z));
   return baseQuadRect(o,z);
 }
@@ -6094,7 +6326,7 @@ function extrudeQuad(g,base,H,faceHex,prints,opts){
    soft cast shadow thrown south-east by the north-west moonlight; the
    outline is exactly the occluder boundary the vision cone truncates at */
 function contactRect(g,o,H){
-  const pts=baseQuad(o,0), cv=castVec(H);
+  const pts=baseQuad(o), cv=castVec(H);
   g.fillStyle='rgba(6,12,26,.20)';
   quadPath(g,shiftPts(pts,cv)); g.fill();
   g.fillStyle='rgba(6,12,26,.40)';
@@ -6103,7 +6335,7 @@ function contactRect(g,o,H){
   g.strokeStyle='rgba(8,14,28,.88)'; g.lineWidth=2.3; g.stroke();
 }
 function contactCircle(g,cx,cy,r,H){
-  const p=proj(cx,cy,0), cv=castVec(H);
+  const p=proj(cx,cy,tierZAt(cx,cy)), cv=castVec(H);
   g.fillStyle='rgba(6,12,26,.18)';
   g.beginPath(); g.ellipse(p[0]+cv[0],p[1]+cv[1],r,r*TILT,0,0,7); g.fill();
   g.fillStyle='rgba(6,12,26,.40)';
@@ -6604,6 +6836,31 @@ function drawObstacle(g,o){
       if(o.label){ const lp=proj(o.x+o.w/2,o.y+o.h*0.82,H+9);
         paperTag(g,lp[0],lp[1],o.label,{size:12.5,stripe:roof}); }
     }
+  }else if(o.type==='bastion'){
+    /* fortress corner bastion / central keep: round stone tower with
+       slit windows, crenellated rim and conical paper roof — the
+       shared roofline that makes A/B wings one building */
+    const z0=tierZAt(o.x+o.w/2,o.y+o.h/2), H=88;
+    const cx=o.x+o.w/2, cy=o.y+o.h/2, r=Math.min(o.w,o.h)/2-1;
+    contactCircle(g,cx,cy,r+2,H);
+    facetCylinder(g,cx,cy,r,H,'#6a6252',{seg:12,z0:z0,bands:[0.3,0.58,0.84],
+      lidPrint:(g2,tx,ty,rx,ry)=>{
+        g2.strokeStyle='rgba(14,22,36,.55)'; g2.lineWidth=1.6;
+        g2.beginPath(); g2.ellipse(tx,ty,rx*0.8,ry*0.8,0,0,7); g2.stroke();
+      }});
+    /* slit windows up the shaft */
+    for(const fz of [0.38,0.62,0.84]){
+      const p=proj(cx,cy,z0+H*fz);
+      g.fillStyle='#f2c96e';
+      g.beginPath(); g.ellipse(p[0],p[1],3.2,5.2,0,0,7); g.fill(); cut(g,1.1);
+    }
+    /* crenellated rim + conical roof */
+    const rim=proj(cx,cy,z0+H);
+    g.strokeStyle=INK; g.lineWidth=2;
+    g.beginPath(); g.ellipse(rim[0],rim[1],r,r*TILT,0,0,7); g.stroke();
+    facetCone(g,cx,cy,r*0.92,26,'#3d4a4a',sd,{z0:z0+H-2});
+    const lp=proj(cx,cy,z0+H+34);
+    if(o.label)paperTag(g,lp[0],lp[1],o.label,{size:11,stripe:'#3d4a4a'});
   }else if(o.type==='wall'||o.type==='climbwall'){
     const climb=o.type==='climbwall', H=44;
     const face=climb?'#7d7054':'#75664a';
@@ -6628,7 +6885,7 @@ function drawObstacle(g,o){
            else{g2.moveTo(x,y+i);g2.lineTo(x+w,y+i);}
            g2.stroke(); } }},
       {topHex:shade(face,0.14)});
-    if(climb){ const p=proj(o.x+o.w/2,o.y+o.h/2,26); paperTag(g,p[0],p[1],'可攀爬',{size:11,bg:'#e6cf8e',rot:-0.05}); }
+    if(climb){ const p=proj(o.x+o.w/2,o.y+o.h/2,tierZAt(o.x+o.w/2,o.y+o.h/2)+26); paperTag(g,p[0],p[1],'可攀爬',{size:11,bg:'#e6cf8e',rot:-0.05}); }
   }else if(o.type==='low'){
     /* sandbag wall: low extruded volume (H15, well under a person),
        bag rows printed on every face, footprint = the bag row extent */
@@ -7619,9 +7876,9 @@ function drawBush(g,b){
   for(const [c,i] of order){
     const H=Math.max(42,b.r*0.9)*(1-0.16*Math.abs(i-2)/2);
     facetDome(g,c.x,c.y,c.r,H,th.bush,sd+i*13,
-      {leaf:th.bushLeaf,berry:i%2===0});
+      {z0:tierZAt(c.x,c.y),leaf:th.bushLeaf,berry:i%2===0});
     if(th.snow){ /* snow cap dusting on each dome */
-      const p=proj(c.x,c.y,H*0.92);
+      const p=proj(c.x,c.y,tierZAt(c.x,c.y)+H*0.92);
       g.fillStyle='rgba(240,250,255,.5)';
       g.beginPath(); g.ellipse(p[0],p[1],c.r*0.38,c.r*0.38*TILT,0,0,7); g.fill();
     }
@@ -8443,7 +8700,7 @@ function drawBarrel(g,b){
   /* faceted cylinder from the occluder circle (r11, low cover H21) */
   contactCircle(g,b.x,b.y,BARREL_R,21);
   facetCylinder(g,b.x,b.y,BARREL_R,21,'#6b3820',{
-    seg:12,bands:[0.82],
+    seg:12,z0:tierZAt(b.x,b.y),bands:[0.82],
     stripe:{from:0.34,to:0.56,color:'rgba(232,201,110,.92)'},
     lidPrint:(g2,tx,ty,rx,ry)=>{
       g2.strokeStyle='rgba(14,22,36,.5)'; g2.lineWidth=1.4;
@@ -8622,78 +8879,274 @@ function drawHeli(g,v){
       {size:12,stripe:'#5c8a44',bg:'#eee0b8'});
   }
 }
+/* 潛水艇（第 8 關逃離載具）：紙雕圓筒艇身（多面擠出、圓頭圓尾）、
+   指揮塔＋潛望鏡、艙口、艏水平舵/尾舵、螺旋槳、鉚釘線、舷窗燈、
+   吃水線與水面漣漪，停泊在外圍海水道下層碼頭。全員上艇＋艇鑰匙後
+   下潛：艇身下沉、氣泡上湧、潛望鏡最後沒入（updateBoat 驅動 v.z）。
+   footprint 是旋轉矩形 vehHalf boat [50,17]，艇身外廓與之相符。 */
 function drawBoat(g,v){
   const A=v.angle, ca=Math.cos(A), sa=Math.sin(A);
-  const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, z||0);
+  const sink=v.z||0;
   const t=performance.now()/1000;
-  const bob=Math.sin(t*2.2)*1.6;
-  /* wake / hull shadow on the water */
-  const foot=[P(-40,20,0),P(42,14,0),P(46,0,0),P(42,-14,0),P(-40,-20,0)];
+  const bob=(S.boat&&S.boat.phase==='parked')?Math.sin(t*2.2)*1.4:0;
+  const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, (z||0)+sink+bob);
+  const departing=S.boat&&S.boat.phase==='depart';
+  /* waterline ripples / hull shadow stay on the surface while sinking */
+  const foot=[P(-52,19,-sink-bob),P(40,17,-sink-bob),P(54,0,-sink-bob),
+              P(40,-17,-sink-bob),P(-52,-19,-sink-bob)];
   g.fillStyle='rgba(6,14,24,.45)';
   g.beginPath(); foot.forEach((p,i)=>i?g.lineTo(p[0]+4,p[1]+5):g.moveTo(p[0]+4,p[1]+5));
   g.closePath(); g.fill();
-  g.strokeStyle='rgba(190,224,240,.65)'; g.lineWidth=2.2; g.lineCap='round';
-  for(const off of [-24,24]){
+  g.strokeStyle='rgba(190,224,240,.7)'; g.lineWidth=2.2; g.lineCap='round';
+  for(let i=0;i<3;i++){
+    const rr=1+((t*0.55+i/3)%1)*0.5;
+    g.globalAlpha=0.75-((t*0.55+i/3)%1)*0.55;
     g.beginPath();
-    const a=P(-42,off*0.7,0), b=P(-66-Math.sin(t*3+off)*4,off,0);
+    foot.forEach((p,j)=>{
+      const cx=foot.reduce((a,q)=>a+q[0],0)/5, cy=foot.reduce((a,q)=>a+q[1],0)/5;
+      const q=[cx+(p[0]-cx)*rr,cy+(p[1]-cy)*rr];
+      j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]);
+    });
+    g.closePath(); g.stroke();
+  }
+  g.globalAlpha=1;
+  if(sink<-6){ /* bubble streams while diving */
+    g.fillStyle='rgba(210,240,252,.85)';
+    for(let i=0;i<16;i++){
+      const bx=-40+hash2(i,3)*84, by=(hash2(i,5)-0.5)*22;
+      const rise=((t*26+i*17)%44);
+      const p=P(bx,by,-sink-bob+rise*0.4);
+      g.beginPath(); g.arc(p[0],p[1]-rise*0.55,1.6+hash2(i,7)*2.4,0,7); g.fill();
+    }
+  }
+  /* faceted cylindrical hull: stations along lx with rounded bow/stern
+     radius profile, facets around the section, painter-sorted */
+  const stations=[[-50,0.22],[-45,0.66],[-36,0.93],[-18,1],[14,1],
+                  [32,0.96],[43,0.78],[50,0.42],[54,0.08]];
+  const RY=17, RZ=15, CZ=5;
+  const hullCol='#2e4048';
+  const parts=[];
+  const addPart=(lx,ly,fn)=>parts.push({
+    d:depthKey(v.x+lx*ca-ly*sa,v.y+lx*sa+ly*ca),fn:fn});
+  const SEG=10;
+  for(let si=0;si<stations.length-1;si++){
+    const [x0,r0]=stations[si], [x1,r1]=stations[si+1];
+    for(let i=0;i<SEG;i++){
+      const a0=i/SEG*Math.PI*2, a1=(i+1)/SEG*Math.PI*2;
+      const pt=(lx,r,a)=>P(lx,Math.cos(a)*RY*r,CZ+Math.sin(a)*RZ*r);
+      const quad=[pt(x0,r0,a0),pt(x1,r1,a0),pt(x1,r1,a1),pt(x0,r0,a1)];
+      const am=(a0+a1)/2, lym=Math.cos(am)*RY, lzm=CZ+Math.sin(am)*RZ;
+      addPart((x0+x1)/2,lym,()=>{
+        quadPath(g,quad);
+        const sh=0.16*Math.sin(am)-0.10*Math.cos(am)+(si%2?0.03:-0.03);
+        g.fillStyle=shade(hullCol,lzm<0?sh-0.22:sh);
+        g.fill(); cut(g,1.1);
+      });
+    }
+  }
+  /* deck walkway strip + rivet lines + porthole lights */
+  addPart(0,0,()=>{
+    const deck=[P(-34,6,CZ+RZ-1),P(30,6,CZ+RZ-1),P(38,0,CZ+RZ-3),
+                P(30,-6,CZ+RZ-1),P(-34,-6,CZ+RZ-1)];
+    quadPath(g,deck); g.fillStyle='#42565e'; g.fill(); cut(g,1.3);
+    g.strokeStyle='rgba(198,222,246,.5)'; g.lineWidth=1.4;
+    g.beginPath();
+    for(let lx=-30;lx<=28;lx+=8){
+      const a=P(lx,5.4,CZ+RZ-0.6), b=P(lx,-5.4,CZ+RZ-0.6);
+      g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
+    }
+    g.stroke();
+  });
+  for(const side of [1,-1]) addPart(0,side*RY,()=>{
+    /* draft stripe + rivets + warm portholes on each flank */
+    g.strokeStyle='rgba(214,120,70,.9)'; g.lineWidth=2.6; g.lineCap='round';
+    g.beginPath();
+    stations.forEach(([lx,r],i)=>{
+      const p=P(lx,side*RY*r*0.99,1.5);
+      i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);
+    });
+    g.stroke();
+    g.fillStyle='rgba(198,222,246,.65)';
+    for(let lx=-38;lx<=40;lx+=6.5){
+      const p=P(lx,side*RY*0.97,10);
+      g.beginPath(); g.arc(p[0],p[1],1.15,0,7); g.fill();
+    }
+    for(let lx=-26;lx<=24;lx+=12.5){
+      const p=P(lx,side*RY*0.99,6);
+      g.fillStyle='rgba(242,201,110,.28)';
+      g.beginPath(); g.arc(p[0],p[1],5.6,0,7); g.fill();
+      g.fillStyle='#f2c96e';
+      g.beginPath(); g.arc(p[0],p[1],2.7,0,7); g.fill(); cut(g,1);
+    }
+  });
+  /* bow planes + stern planes/rudder */
+  for(const side of [1,-1]){
+    addPart(38,side*22,()=>{
+      const fin=[P(30,side*13,4),P(44,side*13,3),P(47,side*27,1),P(34,side*27,2)];
+      quadPath(g,fin); g.fillStyle=shade(hullCol,side>0?-0.08:0.1);
+      g.fill(); cut(g,1.4);
+    });
+    addPart(-46,side*20,()=>{
+      const fin=[P(-40,side*11,4),P(-50,side*11,3),P(-53,side*24,1),P(-44,side*24,2)];
+      quadPath(g,fin); g.fillStyle=shade(hullCol,side>0?-0.08:0.1);
+      g.fill(); cut(g,1.4);
+    });
+  }
+  addPart(-48,0,()=>{
+    const rud=[P(-42,0,8),P(-52,0,7),P(-54,0,24),P(-45,0,22)];
+    quadPath(g,rud); g.fillStyle=shade(hullCol,0.06); g.fill(); cut(g,1.4);
+    const rud2=[P(-42,0,2),P(-52,0,3),P(-54,0,-12),P(-45,0,-10)];
+    quadPath(g,rud2); g.fillStyle=shade(hullCol,-0.14); g.fill(); cut(g,1.4);
+  });
+  /* propeller (spins while departing) */
+  addPart(-56,0,()=>{
+    const hub=P(-54,0,5);
+    const spin=departing?t*14:t*0.8;
+    for(let i=0;i<3;i++){
+      const a=spin+i*Math.PI*2/3;
+      const tip=P(-57,Math.cos(a)*11,5+Math.sin(a)*11);
+      g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
+      g.beginPath(); g.moveTo(hub[0],hub[1]); g.lineTo(tip[0],tip[1]); g.stroke();
+      g.strokeStyle='#8a6d3f'; g.lineWidth=3.2;
+      g.beginPath(); g.moveTo(hub[0],hub[1]); g.lineTo(tip[0],tip[1]); g.stroke();
+    }
+    g.fillStyle='#5d4a2a'; g.beginPath(); g.arc(hub[0],hub[1],3.6,0,7);
+    g.fill(); cut(g,1.2);
+  });
+  /* conning tower (sail) + bridge rim + periscope + mast */
+  addPart(16,0,()=>{
+    const sailBase=[P(6,8,14),P(28,8,14),P(31,0,12),P(28,-8,14),P(6,-8,14)];
+    const sailTop=sailBase.map(p=>[p[0],p[1]-19*HF]);
+    for(let i=0;i<sailBase.length;i++){
+      const a=sailBase[i], b=sailBase[(i+1)%sailBase.length];
+      const at=sailTop[i], bt=sailTop[(i+1)%sailBase.length];
+      g.fillStyle=shade('#364a52',i%2?-0.07:0.09);
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
+      g.lineTo(bt[0],bt[1]); g.lineTo(at[0],at[1]); g.closePath();
+      g.fill(); cut(g,1.4);
+    }
+    quadPath(g,sailTop); g.fillStyle='#42565e'; g.fill(); cut(g,1.5);
+    /* bridge cockpit rim + hatch */
+    const rim=[P(10,5.5,34),P(25,5.5,34),P(25,-5.5,34),P(10,-5.5,34)];
+    quadPath(g,rim); g.fillStyle='#1c282e'; g.fill(); cut(g,1.4);
+    const hatch=P(17,0,35);
+    g.fillStyle='#5d6e74';
+    g.beginPath(); g.ellipse(hatch[0],hatch[1],6.4,3.4,0,0,7); g.fill(); cut(g,1.3);
+    g.strokeStyle=INK; g.lineWidth=1.6;
+    g.beginPath(); g.moveTo(hatch[0]-4,hatch[1]); g.lineTo(hatch[0]+4,hatch[1]); g.stroke();
+    /* sail planes */
+    for(const side of [1,-1]){
+      const fin=[P(12,side*8,24),P(24,side*8,24),P(26,side*19,22),P(15,side*19,22)];
+      quadPath(g,fin); g.fillStyle=shade(hullCol,side>0?-0.06:0.1);
+      g.fill(); cut(g,1.3);
+    }
+    /* periscope: vertical tube + head, last to submerge */
+    const pb=P(21,0,33), pt=P(21,0,52);
+    g.strokeStyle=INK; g.lineWidth=5.4; g.lineCap='round';
+    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(pt[0],pt[1]); g.stroke();
+    g.strokeStyle='#7d94a4'; g.lineWidth=3.4;
+    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(pt[0],pt[1]); g.stroke();
+    const ph=P(26,0,52);
+    g.strokeStyle=INK; g.lineWidth=6.4;
+    g.beginPath(); g.moveTo(pt[0],pt[1]); g.lineTo(ph[0],ph[1]); g.stroke();
+    g.strokeStyle='#7d94a4'; g.lineWidth=4.2;
+    g.beginPath(); g.moveTo(pt[0],pt[1]); g.lineTo(ph[0],ph[1]); g.stroke();
+    g.fillStyle='rgba(170,214,232,.95)';
+    g.beginPath(); g.arc(ph[0],ph[1],2.6,0,7); g.fill(); cut(g,1);
+    /* snorkel mast + navigation light */
+    const mb=P(12,0,33), mt=P(12,0,46);
+    g.strokeStyle=INK; g.lineWidth=4.4;
+    g.beginPath(); g.moveTo(mb[0],mb[1]); g.lineTo(mt[0],mt[1]); g.stroke();
+    g.strokeStyle='#5d6e74'; g.lineWidth=2.6;
+    g.beginPath(); g.moveTo(mb[0],mb[1]); g.lineTo(mt[0],mt[1]); g.stroke();
+    g.fillStyle='#e05a3a';
+    g.beginPath(); g.arc(mt[0],mt[1]-3,2.8,0,7); g.fill(); cut(g,1);
+  });
+  /* aft deck hatch */
+  addPart(-20,0,()=>{
+    const hp=P(-20,0,CZ+RZ);
+    g.fillStyle='#42565e';
+    g.beginPath(); g.ellipse(hp[0],hp[1],7.4,4,0,0,7); g.fill(); cut(g,1.4);
+    g.strokeStyle=INK; g.lineWidth=1.6;
+    g.beginPath();
+    g.moveTo(hp[0]-4.6,hp[1]); g.lineTo(hp[0]+4.6,hp[1]);
+    g.moveTo(hp[0],hp[1]-2.6); g.lineTo(hp[0],hp[1]+2.6);
+    g.stroke();
+  });
+  parts.sort((a,b)=>a.d-b.d);
+  for(const pt of parts) pt.fn();
+  /* gangplank to the dock while parked + aboard heads at the hatch */
+  const aboard=S.commandos.filter(c=>c.alive&&c.aboard);
+  if(!departing){
+    const a=P(16,-14,16), b=P(16,-34,10);
+    g.strokeStyle=INK; g.lineWidth=9; g.lineCap='round';
+    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    g.strokeStyle='#7a6a4a'; g.lineWidth=6.4;
+    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    aboard.forEach((c,i)=>{
+      const p=P(-26+i*10,(i%2?4:-4),26);
+      g.fillStyle=c.color; g.beginPath(); g.arc(p[0],p[1],6.2,0,7); g.fill(); cut(g,1.3);
+      g.fillStyle='#e8c39a'; g.beginPath(); g.arc(p[0],p[1]-6,4.1,0,7); g.fill(); cut(g,1.1);
+    });
+  }
+  if(sink>-34){
+    const lp=P(8,0,64);
+    paperTag(g,lp[0],lp[1],'潛水艇'+(aboard.length?' · '+aboard.length+'/6':''),
+      {size:11.5,stripe:'#2e5a6e'});
+  }
+}
+/* 巡邏艇：繞外圍海水道巡邏，探照燈掃描水道——游泳會被照到，
+   潛水（蹲伏）照不到（updatePatrolBoat 判定與錐形同源） */
+function drawPatrolBoat(g,pb,t){
+  const A=pb.angle, ca=Math.cos(A), sa=Math.sin(A);
+  const bob=Math.sin(t*2.6+1)*1.2;
+  const P=(lx,ly,z)=>proj(pb.x+lx*ca-ly*sa,pb.y+lx*sa+ly*ca,(z||0)+bob);
+  /* wake */
+  g.strokeStyle='rgba(190,224,240,.65)'; g.lineWidth=2.2; g.lineCap='round';
+  for(const off of [-15,15]){
+    g.beginPath();
+    const a=P(-32,off*0.6,0), b=P(-58,off,0);
     g.moveTo(a[0],a[1]); g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+3,b[0],b[1]);
     g.stroke();
   }
-  const hull='#33505e', hullTop='#47687a', deck='#7a6f4a';
-  const base=[P(-38,18,bob),P(30,18,bob),P(44,0,bob),P(30,-18,bob),P(-38,-18,bob)];
-  /* hull sides: extrude the footprint polygon manually */
-  const topPts=base.map(p=>[p[0],p[1]-15*HF]);
+  const hull='#4a4238', hullTop='#5d5344';
+  const base=[P(-32,12,0),P(18,12,0),P(36,0,0),P(18,-12,0),P(-32,-12,0)];
+  const topPts=base.map(p=>[p[0],p[1]-11*HF]);
   for(let i=0;i<base.length;i++){
     const a=base[i], b=base[(i+1)%base.length];
     const at=topPts[i], bt=topPts[(i+1)%base.length];
     g.fillStyle=shade(hull,i%2?-0.08:0.1);
     g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
     g.lineTo(bt[0],bt[1]); g.lineTo(at[0],at[1]); g.closePath();
-    g.fill(); cut(g,1.6);
+    g.fill(); cut(g,1.5);
   }
-  g.fillStyle=hullTop;
-  g.beginPath(); topPts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
-  g.closePath(); g.fill(); cut(g,1.8);
-  /* deck + seats + console */
-  const deckPts=[P(-32,13,16+bob),P(24,13,16+bob),P(36,0,16+bob),P(24,-13,16+bob),P(-32,-13,16+bob)];
-  g.fillStyle=deck;
-  g.beginPath(); deckPts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
-  g.closePath(); g.fill(); cut(g,1.4);
-  for(const sx of [-24,-8,8]){
-    const a=P(sx,11,17+bob), b=P(sx+9,11,17+bob), c=P(sx+9,-11,17+bob), d=P(sx,-11,17+bob);
-    g.fillStyle='#8a7c54';
-    g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.lineTo(c[0],c[1]); g.lineTo(d[0],d[1]);
-    g.closePath(); g.fill(); cut(g,1.2);
-  }
-  const con=[P(18,8,17+bob),P(28,8,17+bob),P(28,-8,17+bob),P(18,-8,17+bob)];
-  const conTop=con.map(p=>[p[0],p[1]-13*HF]);
+  quadPath(g,topPts); g.fillStyle=hullTop; g.fill(); cut(g,1.6);
+  /* cabin + mast + searchlight lamp */
+  const cab=[P(-12,8,12),P(10,8,12),P(10,-8,12),P(-12,-8,12)];
+  const cabTop=cab.map(p=>[p[0],p[1]-15*HF]);
   for(let i=0;i<4;i++){
-    const a=con[i], b=con[(i+1)%4], at=conTop[i], bt=conTop[(i+1)%4];
-    g.fillStyle=shade('#3d5a68',i%2?-0.06:0.08);
+    const a=cab[i], b=cab[(i+1)%4], at=cabTop[i], bt=cabTop[(i+1)%4];
+    g.fillStyle=shade('#5d5344',i%2?-0.06:0.08);
     g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
     g.lineTo(bt[0],bt[1]); g.lineTo(at[0],at[1]); g.closePath(); g.fill(); cut(g,1.3);
   }
-  g.fillStyle='rgba(170,214,232,.85)';
-  g.beginPath(); conTop.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
-  g.closePath(); g.fill(); cut(g,1.4);
-  /* outboard motor + aboard figures hint */
-  const m1=P(-40,7,10+bob), m2=P(-48,7,10+bob), m3=P(-48,-7,10+bob), m4=P(-40,-7,10+bob);
-  const mt=[m1,m2,m3,m4].map(p=>[p[0],p[1]-16*HF]);
-  g.fillStyle='#26313a';
-  g.beginPath(); mt.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
-  g.closePath(); g.fill(); cut(g,1.5);
-  g.fillStyle='#b03a28';
-  const stripe=P(-44,0,24+bob);
-  g.beginPath(); g.ellipse(stripe[0],stripe[1],6,3,0,0,7); g.fill(); cut(g,1);
-  const aboard=S.commandos.filter(c=>c.alive&&c.aboard);
-  aboard.forEach((c,i)=>{
-    const p=P(-22+i*11,(i%2?6:-6),30+bob);
-    g.fillStyle=c.color; g.beginPath(); g.arc(p[0],p[1],6.4,0,7); g.fill(); cut(g,1.3);
-    g.fillStyle='#e8c39a'; g.beginPath(); g.arc(p[0],p[1]-6,4.2,0,7); g.fill(); cut(g,1.1);
-  });
-  const lp=P(0,0,44+bob);
-  paperTag(g,lp[0],lp[1],'快艇'+(aboard.length?' · '+aboard.length+'/6':''),
-    {size:11.5,stripe:'#3d7a8a'});
+  quadPath(g,cabTop); g.fillStyle='#6a5f4c'; g.fill(); cut(g,1.4);
+  const win=P(10,0,20);
+  g.fillStyle='rgba(170,214,232,.9)';
+  g.beginPath(); g.ellipse(win[0],win[1],3.4,5.4,0,0,7); g.fill(); cut(g,1.1);
+  const mb=P(-2,0,27), mt=P(-2,0,46);
+  g.strokeStyle=INK; g.lineWidth=4.6; g.lineCap='round';
+  g.beginPath(); g.moveTo(mb[0],mb[1]); g.lineTo(mt[0],mt[1]); g.stroke();
+  g.strokeStyle='#4a4238'; g.lineWidth=2.8;
+  g.beginPath(); g.moveTo(mb[0],mb[1]); g.lineTo(mt[0],mt[1]); g.stroke();
+  const lampA=A+Math.sin(t*1.7)*0.45;
+  const lp=P(6,0,34);
+  g.fillStyle='rgba(252,242,200,.4)';
+  g.beginPath(); g.arc(lp[0],lp[1],11,0,7); g.fill();
+  g.fillStyle='#f7efd2'; g.beginPath(); g.arc(lp[0],lp[1],5.4,0,7); g.fill(); cut(g,1.4);
+  g.fillStyle='#f2c96e'; g.beginPath(); g.arc(lp[0],lp[1],3,0,7); g.fill();
+  const lp2=P(0,0,58);
+  paperTag(g,lp2[0],lp2[1],'巡邏艇',{size:11,stripe:'#b03a28'});
 }
 function drawVehicle(g,v){
   if(v.kind==='heli'){ drawHeli(g,v); return; }
@@ -9114,6 +9567,181 @@ function traceCone(g,x,y,pts,range){
   });
   g.closePath();
 }
+/* ---------- 三層要塞平台/樓板殼（第 8 關） ----------
+   平台側面是同一座要塞的石砌外牆（拱窗/扶壁/雉堞/水線藻痕），
+   頂面沿用地面印刷（牢房地板/道路/院子）抬升到該層高度——所見
+   即所判的樓層地面。樓層室內淡出：檢視 B1 時中層平台淡成輪廓、
+   檢視 1F 時上層平台與翼房屋頂淡出、檢視 2F 全實體；下層天花板
+   殼（水牢/淹水牢房上方）只在檢視 B1 時淡出，未淡出不透視。
+   淡出只影響繪圖，LOS/碰撞/尋路不讀 slabFade。 */
+function platformSidePrint(g2,x,y,w,h){
+  brickPrint('#655c4a')(g2,x,y,w,h);
+  /* arched slit windows, warm lamplight */
+  const n=Math.max(1,Math.floor(w/64));
+  for(let i=0;i<n;i++){
+    const wx=x+(i+0.5)*w/n-6, wy=y+h*0.34;
+    g2.fillStyle='#1c242c';
+    g2.beginPath();
+    g2.moveTo(wx,wy+16); g2.lineTo(wx,wy+5);
+    g2.quadraticCurveTo(wx+6,wy-3,wx+12,wy+5);
+    g2.lineTo(wx+12,wy+16); g2.closePath(); g2.fill();
+    g2.strokeStyle=INK; g2.lineWidth=1.4; g2.stroke();
+    g2.fillStyle='rgba(242,201,110,.85)';
+    g2.fillRect(wx+4.6,wy+4,2.8,9);
+  }
+  /* buttress stripes */
+  g2.fillStyle='rgba(14,22,36,.28)';
+  for(let bx=x+10;bx<x+w-8;bx+=64) g2.fillRect(bx,y+4,9,h-8);
+  /* crenellations along the top edge */
+  g2.fillStyle='#7a7060';
+  for(let bx=x+2;bx<x+w-10;bx+=22){
+    g2.fillRect(bx,y,12,7);
+    g2.strokeStyle=INK; g2.lineWidth=1.1; g2.strokeRect(bx,y,12,7);
+  }
+  /* algae waterline at the foot */
+  g2.fillStyle='rgba(46,96,84,.55)'; g2.fillRect(x,y+h-6,w,6);
+}
+function drawFortressTiers(g,t){
+  const m=S.m;
+  if(!m.tiers||!terrain) return;
+  const vf=viewFloor();
+  const plats=m.tiers.platforms.slice()
+    .sort((a,b)=>(a.z-b.z)||(depthKey(a.x+a.w/2,a.y+a.h/2)-depthKey(b.x+b.w/2,b.y+b.h/2)));
+  for(const r of plats){
+    const fade=r.z>=m.tiers.top?S.slabFade.upper:S.slabFade.mid;
+    g.globalAlpha=1-0.84*clamp(fade,0,1);
+    /* exterior edges: neighbour across the edge is a lower floor */
+    const edges=[
+      [r.x,r.y+r.h,r.x+r.w,r.y+r.h,r.x+r.w/2,r.y+r.h+8],
+      [r.x+r.w,r.y+r.h,r.x+r.w,r.y,r.x+r.w+8,r.y+r.h/2],
+      [r.x+r.w,r.y,r.x,r.y,r.x+r.w/2,r.y-8],
+      [r.x,r.y,r.x,r.y+r.h,r.x-8,r.y+r.h/2]];
+    const faces=[];
+    for(const e of edges){
+      if(tierRawZ(e[4],e[5],m)>=r.z-1) continue;
+      const quad=[proj(e[0],e[1],0),proj(e[2],e[3],0),
+                  proj(e[2],e[3],r.z),proj(e[0],e[1],r.z)];
+      faces.push({quad:quad,midY:(quad[0][1]+quad[1][1])/2,
+        len:Math.hypot(e[2]-e[0],e[3]-e[1])});
+    }
+    faces.sort((a,b)=>a.midY-b.midY);
+    for(const f of faces){
+      quadPath(g,f.quad);
+      g.fillStyle='#655c4a'; g.fill();
+      facePrint(g,f.quad,Math.max(6,f.len),r.z,platformSidePrint);
+      quadPath(g,f.quad); cut(g,1.8);
+    }
+    /* top face: the printed ground sheet lifted to this floor */
+    const p00=proj(r.x,r.y,r.z), p10=proj(r.x+r.w,r.y,r.z),
+          p01=proj(r.x,r.y+r.h,r.z), p11=proj(r.x+r.w,r.y+r.h,r.z);
+    g.save();
+    quadPath(g,[p01,p11,p10,p00]); g.clip();
+    g.transform((p10[0]-p00[0])/r.w,(p10[1]-p00[1])/r.w,
+      (p01[0]-p00[0])/r.h,(p01[1]-p00[1])/r.h,p00[0],p00[1]);
+    g.drawImage(terrain,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+    if(r.kind==='roof'||r.kind==='tower'){
+      /* roof terrace / tower deck print over the yard sheet */
+      g.fillStyle=r.kind==='tower'?'#5d5648':'#4e5a58';
+      g.fillRect(0,0,r.w,r.h);
+      g.strokeStyle='rgba(14,22,36,.5)'; g.lineWidth=1.6; g.beginPath();
+      for(let px=22;px<r.w;px+=22){ g.moveTo(px,0); g.lineTo(px,r.h); }
+      for(let py=22;py<r.h;py+=22){ g.moveTo(0,py); g.lineTo(r.w,py); }
+      g.stroke();
+      g.strokeStyle='rgba(198,222,246,.35)'; g.lineWidth=3;
+      g.strokeRect(3,3,r.w-6,r.h-6);
+      if(r.kind==='tower'){
+        g.fillStyle='rgba(240,210,122,.8)';
+        for(let px=14;px<r.w-8;px+=26) g.fillRect(px,r.h/2-2,13,4);
+      }
+    }else{
+      g.fillStyle='rgba(30,40,52,.14)'; g.fillRect(0,0,r.w,r.h);
+    }
+    g.restore();
+    quadPath(g,[p01,p11,p10,p00]);
+    g.strokeStyle='rgba(198,222,246,.5)'; g.lineWidth=2.2; g.stroke();
+    g.globalAlpha=1;
+  }
+  /* stairs between floors: stone steps climbing the tier boundary,
+     height interpolated exactly like tierZAt under the figures */
+  for(const st of (m.tiers.stairs||[])){
+    const steps=6;
+    for(let i=0;i<steps;i++){
+      const f0=i/steps, f1=(i+1)/steps;
+      let x0=st.x,y0=st.y,x1=st.x+st.w,y1=st.y+st.h;
+      if(st.dir==='n'){ y0=st.y+st.h*(1-f1); y1=st.y+st.h*(1-f0); }
+      else if(st.dir==='s'){ y0=st.y+st.h*f0; y1=st.y+st.h*f1; }
+      else if(st.dir==='e'){ x0=st.x+st.w*f0; x1=st.x+st.w*f1; }
+      else { x0=st.x+st.w*(1-f1); x1=st.x+st.w*(1-f0); }
+      const z=tierZAt((x0+x1)/2,(y0+y1)/2);
+      const quad=[proj(x0,y1,z),proj(x1,y1,z),proj(x1,y0,z),proj(x0,y0,z)];
+      quadPath(g,quad);
+      g.fillStyle=i%2?'#7a7060':'#8a7f6c'; g.fill();
+      quadPath(g,quad); cut(g,1.3);
+    }
+  }
+}
+/* wing roof shell / lower ceiling slab: depth-sorted drawables so an
+   opaque shell hides the interior figures under it (no x-ray), and
+   the floor fade ghosts it when that floor is being viewed */
+function drawFloorShell(g,r,kind){
+  const fade=kind==='roof'?S.slabFade.upper:S.slabFade.mid;
+  const k=clamp(fade,0,1), kk=k*k*(3-2*k);
+  g.globalAlpha=1-(1-0.13)*kk;
+  const pts=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
+  if(kind==='roof'){
+    polyPrism(g,pts,64,9,'#46524e',{
+      sidePrint:(g2,x,y,w,h)=>{
+        g2.fillStyle='rgba(14,22,36,.4)'; g2.fillRect(x,y+h-3,w,3);
+        g2.fillStyle='#7a7060';
+        for(let bx=x+2;bx<x+w-10;bx+=22) g2.fillRect(bx,y,12,5);
+      },
+      topHex:'#3d4a4a',
+      topPrint:(g2,x,y,w,h)=>{
+        g2.fillStyle='#3d4a4a'; g2.fillRect(x,y,w,h);
+        g2.strokeStyle='rgba(14,22,36,.55)'; g2.lineWidth=1.6; g2.beginPath();
+        for(let px=18;px<w;px+=18){ g2.moveTo(x+px,y); g2.lineTo(x+px,y+h); }
+        for(let py=18;py<h;py+=18){ g2.moveTo(x,y+py); g2.lineTo(x+w,y+py); }
+        g2.stroke();
+        /* skylight + ridge vent */
+        g2.fillStyle='rgba(170,214,232,.75)';
+        g2.fillRect(x+w*0.38,y+h*0.3,w*0.24,h*0.3);
+        g2.strokeStyle=INK; g2.lineWidth=1.6;
+        g2.strokeRect(x+w*0.38,y+h*0.3,w*0.24,h*0.3);
+        g2.fillStyle='#2c3838'; g2.fillRect(x+6,y+h/2-3,w-12,6);
+      }});
+  }else{
+    polyPrism(g,pts,21,7,'#5d5648',{
+      topHex:'#6a6252',
+      topPrint:(g2,x,y,w,h)=>{
+        g2.fillStyle='#6a6252'; g2.fillRect(x,y,w,h);
+        g2.strokeStyle='rgba(14,22,36,.5)'; g2.lineWidth=1.6; g2.beginPath();
+        for(let px=22;px<w;px+=22){ g2.moveTo(x+px,y); g2.lineTo(x+px,y+h); }
+        for(let py=22;py<h;py+=22){ g2.moveTo(x,y+py); g2.lineTo(x+w,y+py); }
+        g2.stroke();
+        /* iron grate over the cell below */
+        g2.fillStyle='#1c242c';
+        g2.fillRect(x+w*0.3,y+h*0.28,w*0.4,h*0.4);
+        g2.strokeStyle='#a8b2bc'; g2.lineWidth=2.2; g2.beginPath();
+        for(let i=0;i<=6;i++){
+          g2.moveTo(x+w*0.3+w*0.4*i/6,y+h*0.28);
+          g2.lineTo(x+w*0.3+w*0.4*i/6,y+h*0.68);
+        }
+        g2.stroke();
+      }});
+  }
+  g.globalAlpha=1;
+  if(kk<0.6&&r.label){
+    const p=proj(r.x+r.w/2,r.y+r.h/2,kind==='roof'?82:36);
+    paperTag(g,p[0],p[1],r.label,{size:11,stripe:'#3d4a4a'});
+  }
+}
+/* lift a ground-plane drawing (cone/circle) to a raised floor: inside
+   the ground transform, translate by the world vector whose screen
+   image is (0,-z*HF). Caller restores. */
+function groundShift(g,z){
+  g.save();
+  if(z) g.translate(RS*z*HF/TILT,-RC*z*HF/TILT);
+}
 function drawCone(g,x,y,angle,fov,range,fill,edge,holder,elevated){
   allOccluders();   /* refresh the dynamic-occluder cache key */
   const key=Math.round(x*2)+'|'+Math.round(y*2)+'|'+Math.round(angle*400)+'|'+
@@ -9272,6 +9900,13 @@ function render(now){
   g.transform(RC,-TILT*RS,RS,TILT*RC,
     -(RC*cam.x+RS*cam.y),TILT*(RS*cam.x-RC*cam.y));
   if(terrain) g.drawImage(terrain,0,0);
+  if(S.m.tiers){
+    g.restore();
+    drawFortressTiers(g,t);
+    g.save();
+    g.transform(RC,-TILT*RS,RS,TILT*RC,
+      -(RC*cam.x+RS*cam.y),TILT*(RS*cam.x-RC*cam.y));
+  }
   /* drifting printed wave marks on the water */
   g.strokeStyle='rgba(170,210,230,.5)'; g.lineWidth=2.2; g.lineCap='round';
   for(const w of S.m.water) for(let i=0;i<6;i++){
@@ -9316,18 +9951,29 @@ function render(now){
       const range=e.vision*DIFF[S.diff].vision, d=e.detect;
       if(!vis(e.x,e.y,range+50)) continue;
       const alert=e.state==='alert';
+      groundShift(g,tierZAt(e.x,e.y));
       drawCone(g,e.x,e.y,e.angle,e.fov,range,
         alert?'rgba(224,84,50,.44)':d>0.32?'rgba(240,158,62,.42)':'rgba(246,205,110,.38)',
         alert?'rgba(230,90,55,.9)':d>0.32?'rgba(230,150,60,.85)':'rgba(230,190,90,.8)',
         e,false);
+      g.restore();
     }
   }
   /* searchlight tissue (lamp card drawn upright later) */
   for(const s of S.searchlights){
     if(!vis(s.x,s.y,310)) continue;
+    groundShift(g,tierZAt(s.x,s.y));
     drawCone(g,s.x,s.y,s.angle,0.6,255,
       s.detect>0.3?'rgba(246,196,120,.48)':'rgba(252,242,200,.45)',
       'rgba(230,190,90,.85)',s,true);
+    g.restore();
+  }
+  /* patrol boat searchlight sweeping the outer channel */
+  if(S.patrol&&vis(S.patrol.x,S.patrol.y,300)){
+    drawCone(g,S.patrol.x,S.patrol.y,S.patrol.angle+Math.sin(t*1.7)*0.45,
+      0.62,S.m.patrolBoat.range,
+      S.patrol.detect>0.3?'rgba(246,196,120,.5)':'rgba(252,242,200,.42)',
+      'rgba(230,190,90,.85)',S.patrol,true);
   }
   /* footstep noise + enemy hearing, on the ground plane so the circles
      project as correct ellipses at any azimuth/pitch. Radii drawn are
@@ -9341,6 +9987,7 @@ function render(now){
       if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m))
         continue;   /* no exact-position leak through the opaque roof */
       const heard=(e.heardT||0)>0;
+      groundShift(g,tierZAt(e.x,e.y));
       g.beginPath(); g.arc(e.x,e.y,hr,0,7);
       g.fillStyle=heard?'rgba(120,170,225,.16)':'rgba(120,170,225,.06)';
       g.fill();
@@ -9348,11 +9995,13 @@ function render(now){
       g.lineWidth=heard?2.4:1.6;
       g.setLineDash([7,6]); g.lineDashOffset=t*10;
       g.stroke(); g.setLineDash([]);
+      g.restore();
     }
     const moveish=o=>['move','attack','plant','collect','rescue',
       'grenade','suppress','board'].indexOf(o.type)>=0;
     const drawNoise=(x,y,r,dashed,strong)=>{
       if(r<=0) return;
+      groundShift(g,tierZAt(x,y));
       g.beginPath(); g.arc(x,y,r,0,7);
       g.fillStyle=strong?'rgba(240,180,80,.15)':'rgba(240,180,80,.09)';
       g.fill();
@@ -9369,6 +10018,7 @@ function render(now){
         g.lineTo(x+Math.cos(a)*(r+1),y+Math.sin(a)*(r+1));
         g.stroke();
       }
+      g.restore();
     };
     if(S.vehicle&&S.vehicle.noiseR>0)
       drawNoise(S.vehicle.x,S.vehicle.y,S.vehicle.noiseR,false,true);
@@ -9489,6 +10139,56 @@ function render(now){
         flowArrow(x,dr.y+dr.h/2,flowing?Math.PI:0,0.85);
       }
     }
+    if(m.eastDrain){
+      /* underground drain conduit from the flooded cell east under the
+         B wing to the outer-channel sluice: dashed blue, arrows run
+         east once the sluice opens and the cell drains */
+      const ed=m.eastDrain, flowing=prisonGateOpen('rene');
+      g.fillStyle=flowing?'rgba(64,168,220,.5)':'rgba(42,134,184,.32)';
+      g.fillRect(ed.x,ed.y,ed.w,ed.h);
+      g.strokeStyle='rgba(170,225,250,.9)'; g.lineWidth=2.4;
+      g.setLineDash([9,7]); g.lineDashOffset=flowing?-t*40:-t*10;
+      g.strokeRect(ed.x+1.5,ed.y+1.5,ed.w-3,ed.h-3); g.setLineDash([]);
+      for(let i=0;i<6;i++){
+        const x=ed.x+24+((i*52+(flowing?t*80:t*16))%Math.max(60,ed.w-40));
+        flowArrow(x,ed.y+ed.h/2,0,0.85);
+      }
+    }
+    /* outer sea channel: bright ring with flow arrows — fins' swim
+       route, the patrol boat's beat and the submarine berth */
+    {
+      const ring=[[24,24],[1076,24],[1076,676],[24,676]];
+      g.strokeStyle='rgba(140,210,245,.55)'; g.lineWidth=3;
+      g.setLineDash([12,9]); g.lineDashOffset=-t*30;
+      g.beginPath();
+      ring.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+      g.closePath(); g.stroke(); g.setLineDash([]);
+      const finsStage=!commandoById('fins').locked&&
+        commandoById('rene').locked;
+      if(finsStage){
+        /* highlighted dive route: water cell -> canal south -> outer
+           channel east/north -> east sluice, pulsing entry/exit rings */
+        const route=[[512,297],[550,360],[550,640],[640,676],
+                     [1000,676],[1076,620],[1076,439]];
+        g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=4;
+        g.lineCap='round'; g.lineJoin='round';
+        g.setLineDash([14,10]); g.lineDashOffset=-t*46;
+        g.beginPath();
+        route.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
+        g.stroke(); g.setLineDash([]);
+        for(const p of [[512,297],[550,640],[1076,439]]){
+          g.beginPath(); g.arc(p[0],p[1],17+Math.sin(t*5.5)*3,0,7);
+          g.strokeStyle='rgba(240,192,64,.95)'; g.lineWidth=3; g.stroke();
+        }
+        flowArrow(550,520,Math.PI/2,1.1);
+        flowArrow(820,676,0,1.1);
+        flowArrow(1076,540,-Math.PI/2,1.1);
+      }else{
+        flowArrow(300,676,0,1); flowArrow(820,676,0,1);
+        flowArrow(1076,300,-Math.PI/2,1); flowArrow(24,470,Math.PI/2,1);
+        flowArrow(760,24,Math.PI,1);
+      }
+    }
     if(m.floodedCell){
       const fc=m.floodedCell, lvl=1-(S.prison.drainT||0);
       if(lvl>0.02){
@@ -9509,6 +10209,7 @@ function render(now){
       }
     }
     if(m.pipeBridge){
+      groundShift(g,56);
       const pb=m.pipeBridge;
       g.lineCap='round';
       for(const off of [10,pb.h-10]){
@@ -9524,6 +10225,7 @@ function render(now){
         g.beginPath(); g.moveTo(x,pb.y+8); g.lineTo(x,pb.y+pb.h-8);
         g.stroke();
       }
+      g.restore();
     }
     if(m.rubbleBridge&&prisonGateOpen('crack')){
       const rb=m.rubbleBridge;
@@ -9725,7 +10427,7 @@ function render(now){
     if(!mn.active||!vis(mn.x,mn.y,50)) continue;
     const near=S.commandos.some(c=>c.alive&&Math.hypot(c.x-mn.x,c.y-mn.y)<70);
     if(!mn.friendly&&!hancockSel&&!near) continue;
-    const p=proj(mn.x,mn.y,0), cv=castVec(10);
+    const p=proj(mn.x,mn.y,tierZAt(mn.x,mn.y)), cv=castVec(10);
     shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],8,3.6,th.shadow);
     g.fillStyle=mn.friendly?'#4c7a3e':'#2f2e28';
     g.beginPath(); g.ellipse(p[0],p[1],7.6,5.6,0,0,7); g.fill(); cut(g,1.5);
@@ -9742,8 +10444,15 @@ function render(now){
      Figures are billboards whose facing is rotated into view space, so
      the gun always points along the world facing. ===== */
   const drawables=[];
+  const vf=S.m.tiers?viewFloor():0;
   const push=(key,x,y,rad,fn,meta)=>{
-    if(vis(x,y,rad)) drawables.push(Object.assign({key:key,fn:fn,x:x,y:y},meta||{}));
+    if(!vis(x,y,rad)) return;
+    /* floor interiors: objects on a non-viewed floor fade to outline */
+    if(S.m.tiers&&meta&&meta.kind==='object'&&floorOf(x,y)!==vf){
+      const inner=fn;
+      fn=()=>{ g.globalAlpha=0.42; inner(); g.globalAlpha=1; };
+    }
+    drawables.push(Object.assign({key:key,fn:fn,x:x,y:y},meta||{}));
   };
   const rectKey=o=>Math.max(depthKey(o.x,o.y+o.h),depthKey(o.x+o.w,o.y+o.h),
     depthKey(o.x+o.w,o.y),depthKey(o.x,o.y));
@@ -9760,6 +10469,18 @@ function render(now){
     push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+120,
       ()=>drawObstacle(g,o),
       {kind:'object',src:o.type,shapes:[obstacleOccluder(o)]});
+  }
+  if(S.m.tiers){
+    for(const r of S.m.tiers.roofs)
+      push(rectKey(r),r.x+r.w/2,r.y+r.h/2,Math.hypot(r.w,r.h)/2+130,
+        ()=>drawFloorShell(g,r,'roof'),
+        {kind:'object',src:'roofshell',floorShell:true,
+         shapes:[rectOcc(r.x,r.y,r.w,r.h,'tall','roofshell')]});
+    for(const r of S.m.tiers.slabs)
+      push(rectKey(r),r.x+r.w/2,r.y+r.h/2,Math.hypot(r.w,r.h)/2+110,
+        ()=>drawFloorShell(g,r,'slab'),
+        {kind:'object',src:'floorslab',floorShell:true,
+         shapes:[rectOcc(r.x,r.y,r.w,r.h,'tall','floorslab')]});
   }
   for(const b of S.m.bushes){
     const key=Math.max.apply(null,bushCircles(b).map(c=>depthKey(c.x,c.y)+c.r));
@@ -9818,10 +10539,18 @@ function render(now){
         hw:hh[0],hh:hh[1],cos:ca,sin:sa,tier:'tall',src:'vehicle',
         cx:v.x,cy:v.y,boundR:hh[0]+6}]});
   }
+  if(S.patrol){
+    const pb=S.patrol;
+    push(depthKey(pb.x,pb.y)+30,pb.x,pb.y,110,()=>drawPatrolBoat(g,pb,t),
+      {kind:'object',src:'patrol',
+       shapes:[{shape:'obb',x:pb.x,y:pb.y,hw:34,hh:13,
+         cos:Math.cos(pb.angle),sin:Math.sin(pb.angle),
+         tier:'tall',src:'patrol',cx:pb.x,cy:pb.y,boundR:40}]});
+  }
   const screenAng=a=>Math.atan2(TILT*Math.sin(a-cam.rot),Math.cos(a-cam.rot));
   const pr=S.prisoner;
   if(pr&&pr.alive&&!pr.aboard&&!hiddenInside(pr.x,pr.y))push(depthKey(pr.x,pr.y),pr.x,pr.y,70,()=>{
-    const p=proj(pr.x,pr.y,0);
+    const p=proj(pr.x,pr.y,tierZAt(pr.x,pr.y));
     drawFigure(g,p[0],p[1],pr.angle-cam.rot,
       S.m.biome==='desert'
         ?{coat:'#a08a64',pants:'#7d6c4c',hat:'#6e5c40',hatKind:'cap',gun:'none',accent:'#7d6c4c',scarf:'#8a7350'}
@@ -9832,12 +10561,15 @@ function render(now){
     const carried=S.commandos.some(c=>c.carrying===e);
     if(carried) continue;   /* drawn on the carrier's shoulder */
     if(hiddenInside(e.x,e.y)) continue;   /* under the opaque shell */
+    /* floor interiors: no x-ray — enemies on a non-viewed floor are
+       hidden (their cone/hearing ring still show, like interiors) */
+    if(S.m.tiers&&e.alive&&e.stunned<=0&&floorOf(e.x,e.y)!==vf) continue;
     if(!e.alive||e.stunned>0)push(depthKey(e.x,e.y),e.x,e.y,70,()=>{
-      const p=proj(e.x,e.y,0);
+      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
       drawCorpse(g,p[0],p[1],screenAng(e.angle),e.alive,e.stunned,t);
     },{kind:'figure'});
     else push(depthKey(e.x,e.y),e.x,e.y,80,()=>{
-      const p=proj(e.x,e.y,0);
+      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
       const moving=e.state==='patrol'||e.state==='investigate'||e.state==='alert';
       drawFigure(g,p[0],p[1],e.angle-cam.rot,enemyPal(e),
         {moving:moving,walkPh:e.scanPh*4.4,flash:e.flash>0,seed:e.id*1.7,aiming:e.state==='alert',
@@ -9848,7 +10580,7 @@ function render(now){
   for(const c of S.commandos){
     if(c.aboard)continue;
     if(!c.alive){ push(depthKey(c.x,c.y),c.x,c.y,70,()=>{
-      const p=proj(c.x,c.y,0), cv=castVec(22);
+      const p=proj(c.x,c.y,tierZAt(c.x,c.y)), cv=castVec(22);
       shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],17,7,th.shadow);
       g.save(); g.translate(p[0],p[1]); g.rotate(screenAng(c.angle)+0.6);
       g.fillStyle=alpha('#94a4bc',0.42);
@@ -9861,10 +10593,12 @@ function render(now){
     const submerged=c.id==='fins'&&c.inWater&&c.crouched;
     const swimA=c.id==='fins'?(c.swim||0):0;
     const z=figureZ(c);
+    const otherFloor=S.m.tiers&&floorOf(c.x,c.y)!==vf;
     push(depthKey(c.x,c.y),c.x,c.y,110,()=>{
+      if(otherFloor)g.globalAlpha=0.5;
       const p=proj(c.x,c.y,z);
-      if(submerged){ drawSubmerged(g,c,t); return; }
-      if(swimA>=0.55){ drawSwimmer(g,c,t); return; }
+      if(submerged){ drawSubmerged(g,c,t); g.globalAlpha=1; return; }
+      if(swimA>=0.55){ drawSwimmer(g,c,t); g.globalAlpha=1; return; }
       if(swimA>0.04){
         /* wading in/out at the bank: upright but sinking, legs hidden
            below the waterline by a clip at the surface, leaning into
@@ -9885,7 +10619,7 @@ function render(now){
         g.strokeStyle='rgba(205,238,248,.5)'; g.lineWidth=1.8;
         const rr2=21+Math.sin(t*3.4)*2.4;
         g.beginPath(); g.ellipse(p[0],p[1]+3,rr2,rr2*clamp(TILT,0.16,1),0,0,7); g.stroke();
-        return;
+        g.globalAlpha=1; return;
       }
       drawFigure(g,p[0],p[1],c.angle-cam.rot,figurePal(c),
         {moving:c.queue.length>0||Math.hypot(c.vx||0,c.vy||0)>26,
@@ -9899,6 +10633,7 @@ function render(now){
         g.roundRect(p[0]-13,p[1]-46*FIGH,26,9,4.4); g.fill(); cut(g,1.3);
         g.fillStyle='#b89368'; g.beginPath(); g.arc(p[0]+15,p[1]-41.5*FIGH,4.4,0,7); g.fill(); cut(g,1.1);
       }
+      if(otherFloor)g.globalAlpha=1;
     },{kind:'figure',z:z});
   }
   sortDrawables(drawables);
@@ -9906,7 +10641,7 @@ function render(now){
   /* searchlight lamp card above its tower */
   for(const s of S.searchlights){
     if(!vis(s.x,s.y,80))continue;
-    const p=proj(s.x,s.y,48);
+    const p=proj(s.x,s.y,tierZAt(s.x,s.y)+(s.z||48));
     g.fillStyle='#f7efd2'; g.beginPath(); g.arc(p[0],p[1],8,0,7); g.fill(); cut(g,1.7);
     g.fillStyle='#f2c96e'; g.beginPath(); g.arc(p[0],p[1],4.6,0,7); g.fill();
     lipLine(g,p[0]-5,p[1]-5.6,p[0]+1,p[1]-7.4);
@@ -9992,7 +10727,7 @@ function render(now){
   /* objective items: standing document card on a glue tab */
   for(const it of S.items){
     if(it.taken||!vis(it.x,it.y,80))continue;
-    const bobY=Math.sin(t*3.4)*2.6, p=proj(it.x,it.y,0), cv=castVec(16);
+    const bobY=Math.sin(t*3.4)*2.6, p=proj(it.x,it.y,tierZAt(it.x,it.y)), cv=castVec(16);
     inkRing(g,p[0],p[1]+4,20,'rgba(146,205,112,.9)',t*0.8);
     shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],12,4.6,th.shadow);
     g.fillStyle=alpha('#94a4bc',0.45);
@@ -10024,7 +10759,7 @@ function render(now){
   /* demolition targets: dynamite bundle card + tag */
   for(const pl of S.plants){
     if(!vis(pl.x,pl.y,90))continue;
-    const p=proj(pl.x,pl.y,0);
+    const p=proj(pl.x,pl.y,tierZAt(pl.x,pl.y));
     inkRing(g,p[0],p[1]+6,23+Math.sin(t*4.5)*2,
       pl.exploded?'rgba(122,116,100,.7)':pl.planted?'rgba(217,110,52,.95)':'rgba(201,164,62,.9)',t*0.9);
     if(!pl.exploded){
@@ -10051,18 +10786,18 @@ function render(now){
   if(S.prison){
     for(const z of (S.m.zones||[])){
       if(!vis(z.x,z.y,160)) continue;
-      const p=proj(z.x,z.y,0);
+      const p=proj(z.x,z.y,56);
       paperTag(g,p[0],p[1],z.label,
         {size:15,weight:'900',stripe:'#c9862b',bg:'#f2d492'});
     }
     if(S.m.river&&vis(550,360,140)){
       const p=proj(550,360,0);
-      paperTag(g,p[0],p[1],'河道 · 兩區陸路不通',
+      paperTag(g,p[0],p[1],'中央天井水道 · 兩翼陸路不通',
         {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4'});
     }
     if(S.m.drain&&vis(557,439,120)){
       const p=proj(557,404,0);
-      paperTag(g,p[0],p[1],'排水道',
+      paperTag(g,p[0],p[1],'排水道（通東側排水口）',
         {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4'});
     }
     if(S.m.sluice&&!prisonGateOpen('rene')&&vis(S.m.sluice.x,S.m.sluice.y,120)){
@@ -10093,17 +10828,17 @@ function render(now){
     }
     if(S.m.rubbleBridge&&prisonGateOpen('crack')&&vis(550,509,120)){
       const p=proj(550,472,0);
-      paperTag(g,p[0],p[1],'碎石橋 · 兩區已打通',
+      paperTag(g,p[0],p[1],'碎石橋 · 兩翼已打通',
         {size:11.5,weight:'900',stripe:'#6da653',bg:'#e2ecd8'});
     }
     for(const f of (S.m.floors||[])){
       if(!f.label||!vis(f.lx,f.ly,110)) continue;
-      const p=proj(f.lx,f.ly,0);
+      const p=proj(f.lx,f.ly,tierZAt(f.lx,f.ly));
       paperTag(g,p[0],p[1],f.label,{size:11,stripe:'#5d7a94',bg:'#dfe6ea'});
     }
     for(const d of S.m.gates){
       if(!vis(d.x,d.y,100)) continue;
-      const p=proj(d.x,d.y,0);
+      const p=proj(d.x,d.y,tierZAt(d.x,d.y));
       const open=prisonGateOpen(d.id);
       paperTag(g,p[0],p[1]+26,open?d.label+'（已開啟）':d.label,
         {size:10.5,stripe:open?'#6da653':'#b03a28',
@@ -10119,10 +10854,10 @@ function render(now){
       g.beginPath(); g.moveTo(p[0]-13,p[1]-16); g.lineTo(p[0]+13,p[1]-4); g.stroke();
       g.setLineDash([]);
       g.fillStyle='#c9a43e'; g.fillRect(p[0]-5,p[1]-14,10,10); cut(g,1.3);
-      paperTag(g,p[0],p[1]+26,'A區水牢鎖鏈 · 狙擊手跨河打斷',
+      paperTag(g,p[0],p[1]+26,'A翼下層水牢鎖鏈 · 狙擊手跨天井打斷',
         {size:11.5,weight:'900',stripe:'#c9a43e',bg:'#f7e3c2'});
     }
-    { const ab=S.m.ammoBox, p=proj(ab.x,ab.y,0);
+    { const ab=S.m.ammoBox, p=proj(ab.x,ab.y,tierZAt(ab.x,ab.y));
       if(vis(ab.x,ab.y,90)){
         g.fillStyle='#4c5a3a'; g.fillRect(p[0]-13,p[1]-12,26,17); cut(g,1.5);
         g.fillStyle='#5d6e46'; g.fillRect(p[0]-13,p[1]-12,26,6); cut(g,1.2);
@@ -10137,13 +10872,13 @@ function render(now){
         (e.tag==='hancockKey'&&!S.prison.hasHancockKey&&
           commandoById('hancock').locked&&!commandoById('rene').locked);
       if(!relevant) continue;
-      const p=proj(e.x,e.y,0);
+      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
       paperTag(g,p[0],p[1]-66*FIGH,'鑰匙守衛',
         {size:11,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*5+e.id)*0.04});
     }
     const cur=currentPrisonTarget();
     if(cur&&vis(cur.x,cur.y,140)){
-      const p=proj(cur.x,cur.y,0);
+      const p=proj(cur.x,cur.y,tierZAt(cur.x,cur.y));
       inkRing(g,p[0],p[1]+3,34+Math.sin(t*5.5)*4,'rgba(240,192,64,.95)',-t*0.8);
       inkRing(g,p[0],p[1]+3,24+Math.sin(t*5.5+1.2)*3,'rgba(240,192,64,.55)',t*0.6);
       const bob=Math.sin(t*5.5)*3;
@@ -10153,6 +10888,43 @@ function render(now){
       g.closePath(); g.fill(); cut(g,1.4);
       paperTag(g,p[0],p[1]-72+bob,'當前目標：'+cur.label,
         {size:12.5,weight:'900',stripe:'#c9862b',bg:'#f2d492'});
+    }
+  }
+  if(S.prison&&S.m.tiers){
+    /* floor tier tags + outer channel labels + stair labels */
+    const tierTags=[
+      [180,620,0,'B1 下層 · 外圍海水道／碼頭'],
+      [250,430,28,'1F 中層 · 主牢房'],
+      [550,140,56,'2F 上層 · 中央塔樓'],
+      [330,672,0,'外圍海水道 · 巡邏艇掃描（潛水可躲）'],
+      [1076,300,0,'東水道'],
+      [24,470,0,'西水道']];
+    for(const tt of tierTags){
+      if(!vis(tt[0],tt[1],150)) continue;
+      const p=proj(tt[0],tt[1],tt[2]);
+      paperTag(g,p[0],p[1],tt[3],
+        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#dfe9ee'});
+    }
+    for(const st of (S.m.tiers.stairs||[])){
+      const cx=st.x+st.w/2, cy=st.y+st.h/2;
+      if(!vis(cx,cy,110)) continue;
+      const p=proj(cx,cy,tierZAt(cx,cy));
+      paperTag(g,p[0],p[1]+22,st.label,{size:10.5,stripe:'#8a7f6c',bg:'#e8e0cc'});
+    }
+    /* commandos on a non-viewed floor: position marker chip */
+    const vf2=viewFloor();
+    for(const c of S.commandos){
+      if(!c.alive||c.aboard) continue;
+      const cf=floorOf(c.x,c.y);
+      if(cf===vf2||!vis(c.x,c.y,90)) continue;
+      const p=proj(c.x,c.y,figureZ(c));
+      g.fillStyle=c.color;
+      g.beginPath(); g.arc(p[0],p[1]-30*FIGH,11,0,7); g.fill(); cut(g,1.6);
+      g.fillStyle='#fff6e0'; g.font='900 11px "Noto Sans TC"';
+      g.textAlign='center'; g.textBaseline='middle';
+      g.fillText(c.role[0],p[0],p[1]-30*FIGH+0.5);
+      paperTag(g,p[0],p[1]-52*FIGH,c.role+' · '+FLOOR_NAMES[cf],
+        {size:10.5,weight:'900',stripe:c.color,bg:'#f2e8d2'});
     }
   }
   /* ranged aiming state tag at the crosshair (upright, readable) */
@@ -10438,7 +11210,7 @@ function drawOffscreenArrows(g){
   if(S.prisoner&&!S.prisoner.freed) targets.push({x:S.prisoner.x,y:S.prisoner.y,label:'戰俘',color:'#6da653'});
   if(S.prison){ const cur=currentPrisonTarget();
     if(cur) targets.push({x:cur.x,y:cur.y,label:cur.label,color:'#c9862b'}); }
-  targets.push({x:S.m.extract.x+S.m.extract.w/2,y:S.m.extract.y+S.m.extract.h/2,label:S.mi===6?'直升機':S.mi===7?'快艇':'撤離',color:'#6da653'});
+  targets.push({x:S.m.extract.x+S.m.extract.w/2,y:S.m.extract.y+S.m.extract.h/2,label:S.mi===6?'直升機':S.mi===7?'潛水艇':'撤離',color:'#6da653'});
   for(const tg of targets){
     const s=worldToScreen(tg.x,tg.y);
     if(s.x>34&&s.x<view.w-34&&s.y>34&&s.y<view.h-34) continue;
@@ -11361,7 +12133,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
       return;
     }
     if(v.kind==='boat') {
-      setHint('<b>快艇駕駛座：</b>'+prisonStageHint()+'按 Z 可下船（開船後不行）。');
+      setHint('<b>潛水艇駕駛座：</b>'+prisonStageHint()+'按 Z 可下艇（下潛後不行）。');
       return;
     }
     if(Math.hypot(wx-v.x,wy-v.y)<44) return;
@@ -11670,7 +12442,49 @@ function cancelCamAnim(manualZoom){
   if(manualZoom&&indoorCam.active) indoorCam.manualZoom=true;
 }
 function updateInteriorTransition(rawDt){
-  if(!S||!S.m.interior) return;
+  if(!S) return;
+  if(S.m.tiers){
+    /* 海上監牢樓層室內 transition（沿用室內外切換）：檢視樓層以選取
+       隊員所在層為主（或手動 B1/1F/2F 覆寫）；上方樓板/屋頂以約
+       0.45 秒 ease 淡出露出該層內部，離開該層淡回；切層時鏡頭以
+       約 0.8 秒 ease 拉近並輕微跟隨隊員，手動縮放/平移隨時覆寫。
+       淡出只影響繪圖——LOS 高度判定照常（上層越低牆、下層被遮），
+       非檢視層敵人不繪製（不透視），隊員以樓層標記顯示位置。 */
+    const vf=viewFloor();
+    S.floorView=vf;
+    const targets={mid:vf===0?1:0,upper:vf<=1?1:0};
+    for(const k of ['mid','upper']){
+      if(S.slabFade[k]!==targets[k]){
+        const step=rawDt/0.45;
+        S.slabFade[k]=clamp(S.slabFade[k]+
+          (targets[k]>S.slabFade[k]?step:-step),0,1);
+      }
+    }
+    if(S.playing&&!S.over&&vf!==S.floorCamFloor){
+      const c=S.commandos[S.primary];
+      if(c&&c.alive&&!c.aboard&&!indoorCam.manualZoom){
+        camAnim={t:0,dur:0.8,fromScale:cam.scale,
+          /* zoom in once toward the floor, never accumulate per switch */
+          toScale:clamp(Math.max(cam.scale,cam.fit*1.55),cam.fit,2.6),
+          fromX:cam.x,fromY:cam.y,
+          toX:c.x*0.6+cam.x*0.4,toY:c.y*0.6+cam.y*0.4};
+      }
+      S.floorCamFloor=vf;
+    }
+    refreshFloorCtl();
+    if(camAnim){
+      camAnim.t+=rawDt/camAnim.dur;
+      const t=clamp(camAnim.t,0,1);
+      const k=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+      cam.scale=camAnim.fromScale+(camAnim.toScale-camAnim.fromScale)*k;
+      cam.x=camAnim.fromX+(camAnim.toX-camAnim.fromX)*k;
+      cam.y=camAnim.fromY+(camAnim.toY-camAnim.fromY)*k;
+      clampCam();
+      if(camAnim.t>=1) camAnim=null;
+    }
+    return;
+  }
+  if(!S.m.interior) return;
   const inn=S.m.interior;
   const insideC=S.commandos.find(c=>c.alive&&!c.aboard&&pointInInterior(c.x,c.y,S.m));
   const inside=!!insideC;
@@ -11994,6 +12808,38 @@ bindTap($('zoomOut'),()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale/1.3,cam.
 bindTap($('zoomFit'),()=>fitCamera(false));
 bindTap($('rotCCW'),()=>animateRot(Math.PI/4));
 bindTap($('rotCW'),()=>animateRot(-Math.PI/4));
+/* 樓層檢視 UI（海上監牢）：B1/1F/2F 手動覆寫、自動跟隨選取隊員 */
+let floorCtlSig='';
+function refreshFloorCtl(){
+  const ctl=$('floorCtl'); if(!ctl) return;
+  const on=!!(S&&S.m.tiers&&S.playing);
+  const vf=on?viewFloor():1;
+  const sig=(on?'1':'0')+'|'+vf+'|'+(S?S.floorManual:'x');
+  if(sig===floorCtlSig) return;
+  floorCtlSig=sig;
+  ctl.classList.toggle('on',on);
+  if(!on) return;
+  $('floorReadout').textContent=FLOOR_NAMES[vf]+
+    (S.floorManual===null?'（自動）':'（手動）');
+  $('floorB1').setAttribute('aria-pressed',String(S.floorManual===0));
+  $('floor1F').setAttribute('aria-pressed',String(S.floorManual===1));
+  $('floor2F').setAttribute('aria-pressed',String(S.floorManual===2));
+  $('floorAuto').setAttribute('aria-pressed',String(S.floorManual===null));
+}
+function setFloorManual(f){
+  if(!S||!S.m.tiers) return;
+  S.floorManual=f;
+  indoorCam.manualZoom=false;
+  floorCtlSig=''; refreshFloorCtl();
+  addLog('檢視樓層：'+(f===null?'自動跟隨選取隊員':FLOOR_NAMES[f])+
+    '——上方樓板淡出露出該層內部。');
+  sfx.click();
+  if(typeof queueSave==='function') queueSave();
+}
+bindTap($('floorB1'),()=>setFloorManual(0));
+bindTap($('floor1F'),()=>setFloorManual(1));
+bindTap($('floor2F'),()=>setFloorManual(2));
+bindTap($('floorAuto'),()=>setFloorManual(null));
 bindTap($('compassBtn'),animateDefault);
 bindTap($('pitchUp'),()=>animatePitch(Math.PI/12));
 bindTap($('pitchDown'),()=>animatePitch(-Math.PI/12));
@@ -12529,6 +13375,8 @@ function serializeSave(){
       chainShot:!!S.prison.chainShot,
       drainT:r1(S.prison.drainT||0)}:null,
     boat:S.boat?{phase:S.boat.phase,t:r1(S.boat.t||0)}:null,
+    patrol:S.patrol?{s:r1(S.patrol.s||0),detect:r1(S.patrol.detect||0)}:null,
+    floorManual:(S.floorManual===undefined?null:S.floorManual),
     footprints:S.footprints.filter(p=>S.time-p.t0<p.life).slice(-400)
       .map(p=>({x:r1(p.x),y:r1(p.y),ang:r1(p.ang),kind:p.kind,t0:r1(p.t0),
         life:p.life,owner:p.owner,depth:r1(p.depth||1),
@@ -12668,6 +13516,17 @@ function applySave(d){
     S.searchlights[i].angle=s.angle; S.searchlights[i].detect=s.detect||0; } });
   if(S.heli&&d.heli) Object.assign(S.heli,d.heli);
   if(S.boat&&d.boat) Object.assign(S.boat,d.boat);
+  if(S.patrol&&d.patrol){ S.patrol.s=d.patrol.s||0;
+    S.patrol.detect=d.patrol.detect||0;
+    const pp=patrolPosAt(S.patrol.s);
+    S.patrol.x=pp.x; S.patrol.y=pp.y; S.patrol.angle=pp.angle; }
+  if(S.m.tiers){
+    S.floorManual=(d.floorManual===0||d.floorManual===1||d.floorManual===2)
+      ?d.floorManual:null;
+    S.floorView=viewFloor(); S.floorCamFloor=S.floorView;
+    S.slabFade.mid=S.floorView===0?1:0;
+    S.slabFade.upper=S.floorView<=1?1:0;
+  }
   S.footprints=Array.isArray(d.footprints)?d.footprints:[];
   S.tracers=[]; S.particles=[]; S.floaters=[]; S.skids=[];
   S.soundRings=[]; S.routeMarks=[]; S.blockMarks=[]; S.shake=0;

@@ -24,7 +24,7 @@
             repeating-linear-gradient(3deg,rgba(0,0,0,.14) 0 1px,transparent 1px 7px);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  html,body{margin:0;padding:0;overscroll-behavior:none}
   body{
     font-family:"Noto Sans TC",system-ui,sans-serif; background:var(--bg); color:var(--ink);
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
@@ -328,6 +328,31 @@
     box-shadow:2.5px 2.5px 0 var(--shadow);padding:.6rem 1rem;min-width:6.5rem}
   #endStats b{display:block;font-size:1.3rem;font-family:"Black Ops One",sans-serif}
   #endStats span{font-size:.72rem;color:var(--muted);letter-spacing:.15em}
+  /* ---------- 誤觸上一頁防護：離開確認框＋續玩橫幅 ---------- */
+  #leaveOverlay{z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(6,12,20,.72);padding:1rem}
+  #leaveOverlay.on{display:flex}
+  #leaveOverlay .sheet{max-width:26rem;width:100%;text-align:center;margin:0}
+  #leaveOverlay h1{font-size:1.45rem;margin:.4rem 0 .2rem}
+  #leaveOverlay .lead{margin:0 auto}
+  #leaveStayBtn{font:inherit;font-weight:900;font-size:1.02rem;letter-spacing:.14em;cursor:pointer;
+    background:var(--red);color:#fff6e0;border:2px solid var(--ink);border-radius:3px;
+    padding:.75rem 1.9rem;box-shadow:3px 3px 0 var(--shadow);min-height:3rem}
+  #leaveStayBtn:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--shadow)}
+  #leaveGoBtn{min-height:3rem}
+  #resumeBanner{display:none;border:2px solid var(--amber);border-radius:3px;
+    background:rgba(224,168,62,.13);box-shadow:3px 3px 0 var(--shadow);
+    padding:.85rem 1rem;margin:0 0 1rem}
+  #resumeBanner.on{display:block}
+  #resumeBanner .rbTitle{font-family:"Noto Serif TC",serif;font-weight:900;
+    font-size:1.08rem;color:var(--amber);letter-spacing:.06em}
+  #resumeBanner .rbSub{font-size:.86rem;line-height:1.6;color:var(--ink);margin:.25rem 0 0}
+  #resumeBanner .briefRow{margin-top:.7rem}
+  #resumeBtn{font:inherit;font-weight:900;font-size:1rem;letter-spacing:.14em;cursor:pointer;
+    background:var(--red);color:#fff6e0;border:2px solid var(--ink);border-radius:3px;
+    padding:.7rem 1.8rem;box-shadow:3px 3px 0 var(--shadow);min-height:3rem}
+  #resumeBtn:active{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--shadow)}
+  #resumeDropBtn{min-height:3rem}
   /* ---------- responsive breakpoints ----------
      >1024 desktop: map + full side panel.
      769-1024 tablet: narrower side panel (landscape) / bottom drawer (portrait).
@@ -3784,6 +3809,7 @@ function detectRate(e,c){
 function damageCommando(c,dmg,src){
   if(!c.alive||c.aboard) return;
   c.hp-=dmg; c.flash=0.15;
+  if(typeof queueSave==='function') queueSave();
   if(c.hp<=0){ c.hp=0; c.alive=false; c.queue=[]; c.planQueue=[]; c._joyRun=false;
     addLog(c.role+' '+c.name+' 陣亡！','warn'); sfx.bad();
     endMission(false,c.role+'「'+c.name+'」陣亡，突擊隊無法承受這樣的損失。');
@@ -4563,7 +4589,8 @@ function inExtract(x,y){ return inRect(x,y,S.m.extract,0); }
 function checkObjectives(){
   const objs=S.objectives;
   const set=(id,v)=>{ const o=objs.find(q=>q.id===id); if(o&&v&&!o.done){ o.done=true; sfx.good();
-    addLog('目標完成：'+o.text,'good'); refreshObjectives(); } };
+    addLog('目標完成：'+o.text,'good'); refreshObjectives();
+    if(typeof queueSave==='function') queueSave(); } };
   if(S.mi===0){
     set('plant',S.plants[0].planted||S.plants[0].exploded);
     set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
@@ -4605,6 +4632,7 @@ function checkObjectives(){
 function endMission(win,reason){
   if(S.over) return;
   S.over=true; S.playing=false;
+  if(typeof onMissionOver==='function') onMissionOver();
   if(typeof cancelJoystick==='function') cancelJoystick();
   if(typeof setDetailOpen==='function') setDetailOpen(false);
   const stars=win?(S.alarm===0?3:S.alarm<=1?2:1):0;
@@ -10276,6 +10304,7 @@ function executePlan(){
 
 /* ---------- 任務載入 ---------- */
 function loadMission(mi,diff,autostart){
+  const prevActive=!!(S&&S.playing&&!S.over);
   cancelJoystick();
   setDetailOpen(false);
   S=newState(mi,diff);
@@ -10308,6 +10337,7 @@ function loadMission(mi,diff,autostart){
   }
   updateHeader(true);
   refreshTouchHud(true);
+  if(typeof onMissionLoaded==='function') onMissionLoaded(autostart,prevActive);
 }
 function updateHeader(force){
   if(!S) return;
@@ -11038,6 +11068,404 @@ new ResizeObserver(resize).observe($('stageWrap'));
 resize();
 loadMission(0,1,false);
 requestAnimationFrame(loop);
+</script>
+<script>
+/* ============================================================
+   誤觸上一頁防護（手機／平板雙重保險）
+   1) 任務進行中塞一個 history 哨兵：上一頁／返回手勢觸發
+      popstate 時不離開，重新塞哨兵＋自動暫停＋跳確認框；
+      選「離開」才真的往回走（連按兩次上一頁＝確認離開）。
+      作戰室不攔截；任務結束／主動回作戰室時哨兵自動回收，
+      不會讓使用者永遠離不開。
+   2) 自動存檔到 localStorage（每 5 秒＋目標完成／隊員受傷／
+      切換 app／pagehide）：誤關、當機、被系統回收後回來，
+      作戰室會跳「繼續上次任務」完整還原並暫停等玩家。
+      勝利／失敗／主動回作戰室清除存檔；版本不符或損壞直接
+      丟棄，不報錯。
+   ============================================================ */
+const SAVE_KEY='commandos-autosave';
+const SAVE_VER=1;
+let guardArmed=false;        /* history 哨兵是否在堆疊頂端 */
+let suppressPop=false;       /* 自己回收哨兵的 history.back() 不算誤觸 */
+let leaving=false;           /* 已確認離開：beforeunload 不再二次確認 */
+let keepSaveOnWarRoom=false; /* 無上一頁可回、退回作戰室時保留存檔 */
+let suppressSave=false;      /* 續玩載入途中不要用新狀態覆寫存檔 */
+let leaveDialogOpen=false;
+let wasPausedBeforeDialog=false;
+let saveQueued=false;
+
+function missionActive(){ return !!(S&&S.playing&&!S.over); }
+function syncPauseBtn(){
+  if(!S) return;
+  $('pauseBtn').textContent=S.paused?'繼續行動':'❚❚ 暫停';
+  $('pauseBtn').setAttribute('aria-pressed',String(!!S.paused));
+}
+function forcePause(){
+  if(missionActive()&&!S.paused){ S.paused=true; syncPauseBtn(); }
+}
+
+/* ---------- 1) history 哨兵 ---------- */
+function armGuard(force){
+  if(guardArmed&&!force) return;
+  try{ history.pushState({cmdGuard:1},''); guardArmed=true; }
+  catch(e){ guardArmed=false; }
+}
+function disarmGuard(){
+  if(!guardArmed) return;
+  guardArmed=false;
+  suppressPop=true;
+  try{ history.back(); }catch(e){ suppressPop=false; }
+  setTimeout(()=>{ suppressPop=false; },800);
+}
+window.addEventListener('popstate',()=>{
+  if(suppressPop){ suppressPop=false; return; }
+  if(leaving) return;
+  if(!missionActive()) return;   /* 作戰室／結算畫面：不攔截 */
+  armGuard(true);                /* 重新塞哨兵，留在原地 */
+  if(leaveDialogOpen) leaveNow();        /* 連按第二次上一頁＝確認離開 */
+  else showLeaveDialog();
+});
+function showLeaveDialog(){
+  saveGame();
+  wasPausedBeforeDialog=!!S.paused;
+  forcePause();
+  leaveDialogOpen=true;
+  $('leaveOverlay').classList.add('on');
+  const b=$('leaveStayBtn'); if(b) b.focus();
+}
+function hideLeaveDialog(restorePause){
+  leaveDialogOpen=false;
+  $('leaveOverlay').classList.remove('on');
+  if(restorePause&&missionActive()&&!wasPausedBeforeDialog){
+    S.paused=false; syncPauseBtn();
+  }
+}
+function leaveNow(){
+  saveGame();
+  leaving=true;
+  hideLeaveDialog(false);
+  /* 堆疊：[…, 上一頁, 本頁, 哨兵]，往回兩格才是真的離開 */
+  try{ history.go(-2); }catch(e){}
+  setTimeout(()=>{
+    if(!missionActive()) return;
+    /* 沒有上一頁可回（直接開啟本頁）：退回作戰室，存檔保留可續玩 */
+    leaving=false;
+    keepSaveOnWarRoom=true;
+    loadMission(S.mi,S.diff,false);
+    disarmGuard();
+    refreshResumeBanner();
+  },600);
+}
+
+/* ---------- 2) 自動存檔 ---------- */
+const r1=v=>Math.round(v*10)/10;
+function sanitizeOrders(list){
+  return (list||[]).filter(o=>o&&o.type&&o.type!=='direct').map(o=>{
+    const c={};
+    for(const k in o){
+      if(k==='path'||k==='pi'||k==='repath'||k==='preview'||k==='adjusted') continue;
+      const v=o[k];
+      if(v===null||typeof v==='number'||typeof v==='string'||typeof v==='boolean') c[k]=v;
+      else if(v&&typeof v==='object'&&typeof v.x==='number'&&typeof v.y==='number')
+        c[k]={x:r1(v.x),y:r1(v.y)};
+    }
+    return c;
+  });
+}
+function serializeSave(){
+  const pt=p=>p?{x:r1(p.x),y:r1(p.y)}:null;
+  return {
+    v:SAVE_VER, savedAt:Date.now(), mi:S.mi, diff:S.diff,
+    time:r1(S.time), alarm:S.alarm, alarmEvents:S.alarmEvents,
+    reinforced:!!S.reinforced, kills:S.kills, stuns:S.stuns, shots:S.shots,
+    boomTimer:r1(S.boomTimer), revealUntil:r1(S.revealUntil),
+    speed:S.speed, planning:!!S.planning,
+    roofFade:r1(S.roofFade||0), insideNow:!!S.insideNow,
+    enteredOnce:!!S.enteredOnce, hintStage:S.hintStage||0,
+    objectives:S.objectives.filter(o=>o.done).map(o=>o.id),
+    selected:[...S.selected], primary:S.primary,
+    cam:{x:r1(cam.x),y:r1(cam.y),scale:Math.round(cam.scale*1000)/1000,
+         rot:Math.round(cam.rot*10000)/10000,
+         pitch:Math.round(cam.pitch*10000)/10000},
+    commandos:S.commandos.map(c=>({
+      x:r1(c.x),y:r1(c.y),angle:r1(c.angle),hp:r1(c.hp),alive:!!c.alive,
+      crouched:!!c.crouched,disguised:!!c.disguised,running:!!c.running,
+      ammo:c.ammo,grenades:c.grenades,minesLeft:c.minesLeft,
+      aboard:!!c.aboard,inWater:!!c.inWater,swim:r1(c.swim||0),
+      carrying:c.carrying?c.carrying.id:null,
+      observeAt:c.observeAt||0,stoneAt:c.stoneAt||0,warned:!!c.warned,
+      queue:sanitizeOrders(c.queue),planQueue:sanitizeOrders(c.planQueue)
+    })),
+    enemies:S.enemies.map(e=>({
+      id:e.id,x:r1(e.x),y:r1(e.y),home:pt(e.home),
+      path:(e.path||[]).map(pt),wp:e.wp||0,type:e.type,
+      alive:!!e.alive,stunned:r1(e.stunned||0),hp:r1(e.hp),
+      angle:r1(e.angle),baseAngle:r1(e.baseAngle!==undefined?e.baseAngle:e.angle),
+      state:e.state,detect:Math.round((e.detect||0)*100)/100,
+      target:e.target?e.target.idx:null,
+      lastSeen:pt(e.lastSeen),stim:pt(e.stim),
+      stimDone:!!(e.stim&&e.stimDoneFor===e.stim),
+      trackStim:!!(e.stim&&e.trackStim===e.stim),
+      wait:r1(e.wait||0),cool:r1(e.cool||0),scanPh:r1(e.scanPh||0),
+      vision:e.vision,fov:e.fov,speed:e.speed,
+      bodyFound:!!e.bodyFound,suppressed:r1(e.suppressed||0),
+      heardT:r1(e.heardT||0),distractT:r1(e.distractT||0),
+      loseT:r1(e.loseT||0),faceTarget:(e.faceTarget!==undefined?r1(e.faceTarget):undefined),
+      trackOwner:e.trackOwner||null,trackT:e.trackT||0,
+      trackDoneOwner:e.trackDoneOwner||null,trackDoneT:e.trackDoneT||0
+    })),
+    items:S.items.map(it=>!!it.taken),
+    plants:S.plants.map(p=>({planted:!!p.planted,exploded:!!p.exploded})),
+    mines:S.mines.map(mn=>({id:mn.id,x:r1(mn.x),y:r1(mn.y),
+      active:!!mn.active,friendly:!!mn.friendly})),
+    barrels:S.barrels.map(b=>!!b.alive),
+    prisoner:S.prisoner?{x:r1(S.prisoner.x),y:r1(S.prisoner.y),
+      freed:!!S.prisoner.freed,hp:r1(S.prisoner.hp),alive:!!S.prisoner.alive,
+      aboard:!!S.prisoner.aboard,angle:r1(S.prisoner.angle||0),
+      follow:S.prisoner.follow?S.prisoner.follow.idx:null}:null,
+    vehicle:S.vehicle?{x:r1(S.vehicle.x),y:r1(S.vehicle.y),
+      angle:r1(S.vehicle.angle||0),hp:r1(S.vehicle.hp),z:r1(S.vehicle.z||0),
+      wrecked:!!S.vehicle.wrecked,
+      driver:S.vehicle.driver?S.vehicle.driver.idx:null,
+      queue:sanitizeOrders(S.vehicle.queue),
+      planQueue:sanitizeOrders(S.vehicle.planQueue)}:null,
+    searchlights:S.searchlights.map(s=>({angle:r1(s.angle),detect:r1(s.detect||0)})),
+    heli:S.heli?{phase:S.heli.phase,t:r1(S.heli.t||0),rotor:r1(S.heli.rotor||0)}:null,
+    footprints:S.footprints.filter(p=>S.time-p.t0<p.life).slice(-400)
+      .map(p=>({x:r1(p.x),y:r1(p.y),ang:r1(p.ang),kind:p.kind,t0:r1(p.t0),
+        life:p.life,owner:p.owner,depth:r1(p.depth||1),
+        friendly:!!p.friendly,seen:!!p.seen}))
+  };
+}
+function saveGame(){
+  if(!missionActive()||suppressSave) return;
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(serializeSave())); }
+  catch(e){ /* 儲存不可用（私密模式等）：哨兵攔截仍有效 */ }
+}
+function queueSave(){
+  if(saveQueued) return;
+  saveQueued=true;
+  setTimeout(()=>{ saveQueued=false; saveGame(); },350);
+}
+function clearSave(){
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+}
+function readSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d=JSON.parse(raw);
+    if(!d||d.v!==SAVE_VER||typeof d.mi!=='number'||
+       d.mi<0||d.mi>=MISSIONS.length||typeof d.diff!=='number'||
+       !Array.isArray(d.commandos)||d.commandos.length!==6||
+       !Array.isArray(d.enemies)||!d.cam) { clearSave(); return null; }
+    return d;
+  }catch(e){ clearSave(); return null; }
+}
+setInterval(()=>{ if(missionActive()) saveGame(); },5000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){ saveGame(); forcePause(); }
+});
+window.addEventListener('pagehide',()=>{ saveGame(); });
+window.addEventListener('pageshow',()=>{
+  leaving=false;
+  if(missionActive()) forcePause();   /* bfcache 回來：先暫停，不要被偷襲 */
+});
+window.addEventListener('beforeunload',e=>{
+  if(!missionActive()) return;
+  saveGame();
+  if(!leaving){ e.preventDefault(); e.returnValue=''; }
+});
+
+/* ---------- 續玩還原 ---------- */
+function applySave(d){
+  S.time=d.time||0; S.alarm=d.alarm||0; S.alarmEvents=d.alarmEvents||0;
+  S.reinforced=!!d.reinforced; S.kills=d.kills||0; S.stuns=d.stuns||0;
+  S.shots=d.shots||0; S.boomTimer=(d.boomTimer!==undefined?d.boomTimer:-1);
+  S.revealUntil=d.revealUntil||0; S.speed=d.speed===2?2:1;
+  S.planning=!!d.planning; S.roofFade=d.roofFade||0;
+  S.insideNow=!!d.insideNow; S.enteredOnce=!!d.enteredOnce;
+  S.hintStage=d.hintStage||0;
+  for(const o of S.objectives) o.done=(d.objectives||[]).indexOf(o.id)>=0;
+  /* 敵人（含增援）：以新狀態的同序敵人為底，逐欄覆寫 */
+  const freshEnemies=S.enemies;
+  S.enemies=d.enemies.map((se,i)=>{
+    const base=freshEnemies[i]||{id:se.id,home:se.home,path:[],wp:0,
+      type:se.type,alive:true,stunned:0,hp:40,maxHp:40,angle:0,baseAngle:0,
+      state:'patrol',detect:0,target:null,lastSeen:null,stim:null,wait:0,
+      cool:0,scanPh:0,flash:0,movePath:null,movePi:0,repath:0,vision:158,
+      fov:1.32,speed:44,bodyFound:false,suppressed:0,vx:0,vy:0};
+    const e=Object.assign({},base,se);
+    e.target=null; e.movePath=null; e.movePi=0; e.repath=0; e.flash=0;
+    e.vx=0; e.vy=0; e._movedTick=false;
+    e.stimDoneFor=se.stimDone?e.stim:null;
+    e.trackStim=se.trackStim?e.stim:null;
+    delete e.stimDone;
+    if(se.faceTarget===undefined||se.faceTarget===null) delete e.faceTarget;
+    if(e.state==='alert'&&se.target===null){
+      e.state=e.lastSeen?'investigate':'patrol';
+      if(e.state==='investigate'&&!e.stim) e.stim=e.lastSeen;
+      e.detect=Math.min(e.detect||0,0.6);
+    }
+    return e;
+  });
+  const enemyById={};
+  for(const e of S.enemies) enemyById[e.id]=e;
+  d.commandos.forEach((sc,i)=>{
+    const c=S.commandos[i]; if(!c) return;
+    Object.assign(c,{x:sc.x,y:sc.y,angle:sc.angle,hp:sc.hp,alive:sc.alive,
+      crouched:sc.crouched,disguised:sc.disguised,running:sc.running,
+      ammo:sc.ammo,grenades:sc.grenades,minesLeft:sc.minesLeft,
+      aboard:sc.aboard,inWater:sc.inWater,swim:sc.swim||0,
+      observeAt:sc.observeAt||0,stoneAt:sc.stoneAt||0,warned:!!sc.warned,
+      queue:sc.queue||[],planQueue:sc.planQueue||[],
+      cool:0,channel:0,flash:0,vx:0,vy:0,noiseR:0});
+    c.carrying=(sc.carrying!==null&&sc.carrying!==undefined&&
+      enemyById[sc.carrying])?enemyById[sc.carrying]:null;
+    if(c.carrying){ c.carrying.x=c.x; c.carrying.y=c.y; }
+  });
+  d.enemies.forEach((se,i)=>{
+    const e=S.enemies[i];
+    if(e&&se.target!==null&&se.target!==undefined&&S.commandos[se.target])
+      e.target=S.commandos[se.target];
+  });
+  (d.items||[]).forEach((taken,i)=>{ if(S.items[i]) S.items[i].taken=!!taken; });
+  (d.plants||[]).forEach((p,i)=>{ if(S.plants[i]){
+    S.plants[i].planted=!!p.planted; S.plants[i].exploded=!!p.exploded; } });
+  if(Array.isArray(d.mines)&&d.mines.length) S.mines=d.mines;
+  (d.barrels||[]).forEach((alive,i)=>{ if(S.barrels[i]) S.barrels[i].alive=!!alive; });
+  if(S.prisoner&&d.prisoner){
+    Object.assign(S.prisoner,{x:d.prisoner.x,y:d.prisoner.y,
+      freed:d.prisoner.freed,hp:d.prisoner.hp,alive:d.prisoner.alive,
+      aboard:d.prisoner.aboard,angle:d.prisoner.angle||0,path:null,pi:0});
+    S.prisoner.follow=(d.prisoner.follow!==null&&
+      d.prisoner.follow!==undefined&&S.commandos[d.prisoner.follow])
+      ?S.commandos[d.prisoner.follow]:null;
+  }
+  if(S.vehicle&&d.vehicle){
+    Object.assign(S.vehicle,{x:d.vehicle.x,y:d.vehicle.y,
+      angle:d.vehicle.angle||0,hp:d.vehicle.hp,z:d.vehicle.z||0,
+      wrecked:!!d.vehicle.wrecked,moving:false,
+      queue:d.vehicle.queue||[],planQueue:d.vehicle.planQueue||[]});
+    S.vehicle.driver=(d.vehicle.driver!==null&&
+      d.vehicle.driver!==undefined&&S.commandos[d.vehicle.driver])
+      ?S.commandos[d.vehicle.driver]:null;
+  }
+  (d.searchlights||[]).forEach((s,i)=>{ if(S.searchlights[i]){
+    S.searchlights[i].angle=s.angle; S.searchlights[i].detect=s.detect||0; } });
+  if(S.heli&&d.heli) Object.assign(S.heli,d.heli);
+  S.footprints=Array.isArray(d.footprints)?d.footprints:[];
+  S.tracers=[]; S.particles=[]; S.floaters=[]; S.skids=[];
+  S.soundRings=[]; S.routeMarks=[]; S.blockMarks=[]; S.shake=0;
+  S.selected=new Set((d.selected&&d.selected.length?d.selected:[0])
+    .filter(i=>S.commandos[i]));
+  if(!S.selected.size) S.selected=new Set([0]);
+  S.primary=(typeof d.primary==='number'&&S.commandos[d.primary])?d.primary:0;
+  S.pendingAbility=null;
+  /* 相機 */
+  cam.x=d.cam.x; cam.y=d.cam.y;
+  cam.rot=d.cam.rot; cam.pitch=clamp(d.cam.pitch,PITCH_MIN,PITCH_MAX);
+  applyPitch(); RC=Math.cos(cam.rot); RS=Math.sin(cam.rot);
+  cam.scale=clamp(d.cam.scale,cam.fit,2.6); clampCam(); updateCompass();
+  /* 暫停等玩家確認現場 */
+  S.paused=true; syncPauseBtn();
+  $('speedBtn').textContent=S.speed+'×';
+  $('speedBtn').setAttribute('aria-pressed',String(S.speed===2));
+  refreshObjectives(); refreshSquad(); selSig=''; refreshSelPanel(true);
+  refreshPlanUI(); updateHeader(true); refreshTouchHud(true);
+  addLog('已還原上次任務進度（第 '+(d.mi+1)+' 關 · 已進行 '+
+    fmtTime(d.time||0)+'），目前暫停中。','good');
+  setHint('<b>續玩還原完成，遊戲暫停中。</b>確認現場後按空白鍵或「繼續行動」恢復；'+
+    '進度會自動存檔，誤觸上一頁也會先跳確認，不會直接重玩。');
+}
+function resumeSave(){
+  const d=readSave();
+  if(!d){ refreshResumeBanner(); return; }
+  selectedMission=d.mi;
+  $('diffSel').value=String(d.diff);
+  suppressSave=true;
+  loadMission(d.mi,d.diff,true);
+  suppressSave=false;
+  try{ applySave(d); }
+  catch(e){ /* 還原失敗就當新任務打，不讓畫面卡死 */
+    clearSave();
+    S.paused=false; syncPauseBtn();
+    addLog('存檔還原失敗，已重新開始本關。','warn');
+  }
+  saveGame();
+}
+
+/* ---------- 任務生命週期 hook（loadMission／endMission 呼叫） ---------- */
+function onMissionLoaded(autostart,prevActive){
+  if(autostart){
+    armGuard();
+    if(!suppressSave) saveGame();
+  }else if(prevActive){
+    /* 主動回作戰室：清除存檔、回收哨兵（退回作戰室保留存檔的情況除外） */
+    if(!keepSaveOnWarRoom) clearSave();
+    keepSaveOnWarRoom=false;
+    hideLeaveDialog(false);
+    disarmGuard();
+    refreshResumeBanner();
+  }else{
+    refreshResumeBanner();
+  }
+}
+function onMissionOver(){
+  clearSave();
+  hideLeaveDialog(false);
+  disarmGuard();
+}
+
+/* ---------- UI：離開確認框＋作戰室續玩橫幅 ---------- */
+(function buildGuardUI(){
+  const stage=$('briefing').parentNode;
+  const ov=document.createElement('div');
+  ov.className='overlay'; ov.id='leaveOverlay';
+  ov.setAttribute('role','alertdialog');
+  ov.setAttribute('aria-label','離開任務確認');
+  ov.innerHTML='<div class="sheet">'+
+    '<span class="stamp">任務進行中</span>'+
+    '<h1>要離開任務嗎？</h1>'+
+    '<p class="lead">已自動存檔。下次回來可在作戰室按「繼續上次任務」'+
+    '接著打，不用重玩。</p>'+
+    '<div class="briefRow" style="justify-content:center">'+
+    '<button id="leaveStayBtn">繼續作戰</button>'+
+    '<button class="ghostBtn" id="leaveGoBtn">離開</button>'+
+    '</div></div>';
+  stage.appendChild(ov);
+  $('leaveStayBtn').addEventListener('click',()=>hideLeaveDialog(true));
+  $('leaveGoBtn').addEventListener('click',leaveNow);
+  document.addEventListener('keydown',e=>{
+    if(leaveDialogOpen&&e.key==='Escape'){ e.stopPropagation();
+      hideLeaveDialog(true); }
+  },true);
+
+  const sheet=$('briefing').querySelector('.sheet');
+  const banner=document.createElement('div');
+  banner.id='resumeBanner';
+  banner.innerHTML='<div class="rbTitle" id="resumeTitle"></div>'+
+    '<p class="rbSub">上次任務中斷時已自動存檔，隊員位置、目標與計時都還在。</p>'+
+    '<div class="briefRow">'+
+    '<button id="resumeBtn">繼續上次任務</button>'+
+    '<button class="ghostBtn" id="resumeDropBtn">放棄存檔</button>'+
+    '</div>';
+  sheet.insertBefore(banner,sheet.firstChild);
+  $('resumeBtn').addEventListener('click',()=>{ audio(); resumeSave(); });
+  $('resumeDropBtn').addEventListener('click',()=>{
+    clearSave(); refreshResumeBanner();
+  });
+  refreshResumeBanner();
+})();
+function refreshResumeBanner(){
+  const banner=$('resumeBanner'); if(!banner) return;
+  const d=missionActive()?null:readSave();
+  if(!d){ banner.classList.remove('on'); return; }
+  $('resumeTitle').textContent='繼續上次任務？（第 '+(d.mi+1)+' 關「'+
+    MISSIONS[d.mi].name+'」· '+DIFF[d.diff].label+' · 已進行 '+
+    fmtTime(d.time||0)+'）';
+  banner.classList.add('on');
+}
 </script>
 </body>
 </html>

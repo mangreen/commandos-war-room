@@ -1218,7 +1218,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-25 22:50';
+const BUILD_VERSION = '2026-12-25 23:08';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1813,7 +1813,27 @@ const MISSIONS = [
             {x:974,y:120,w:56,h:64,dir:'w',label:'東碼頭樓梯',f:[0,1]},
             {x:300,y:70,w:56,h:56,dir:'n',label:'A翼屋頂樓梯',f:[1,2]},
             {x:648,y:70,w:52,h:52,dir:'n',label:'B翼屋頂樓梯',f:[1,2]},
-            {x:318,y:286,w:52,h:56,dir:'w',label:'瞭望平台樓梯',f:[1,2]}]},
+            {x:318,y:286,w:52,h:56,dir:'w',label:'瞭望平台樓梯',f:[1,2]}],
+    /* 樓層邊界實體邊線（portal-only 跨層）：每段是兩層之間的平台
+       側面/落差邊，碰撞/尋路/路徑平滑都視為牆，只在樓梯與其他
+       portal 處留缺口。走近瞭望台塔基、屋頂邊、碼頭邊都不能直接
+       跨層——必須走樓梯缺口。缺口清單：西/東/南/碼頭樓梯（B1↔1F）、
+       A/B 翼屋頂樓梯＋瞭望平台樓梯東側（1F↔2F）、淹水牢東門
+       （x740 y422-456）、爆破棧道/碎石橋（x518 y490-528）、
+       水管橋跨天井（x518/x582 y<124，僅綠扁帽可攀）。 */
+    edges:[[98,48,98,380],[98,444,98,566],
+           [1002,48,1002,120],[1002,184,1002,500],
+           [98,566,150,566],[206,566,518,566],
+           [740,500,748,500],[804,500,1002,500],
+           [518,124,518,238],[518,356,518,490],[518,528,518,566],
+           [582,124,582,386],
+           [740,386,740,422],[740,456,740,500],
+           [98,98,300,98],[356,98,452,98],[700,98,1002,98],
+           [98,48,1002,48],
+           [452,98,452,124],[648,98,648,124],
+           [452,124,518,124],[582,124,648,124],
+           [226,256,318,256],[226,348,318,348],[226,256,226,348],
+           [318,256,318,286],[318,342,318,348]]},
   patrolBoat:{speed:52,range:230},
   river:{x:518,y:48,w:64,h:588},
   pipeBridge:{x:452,y:84,w:196,h:40},
@@ -1953,7 +1973,7 @@ const MISSIONS = [
     E(880,540,[],'mg',-Math.PI/2),
     E(760,72,[[660,72],[880,72]],'sniper')
   ],
-  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>，其他層完全隱藏（中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層）；檢視<b>預設自動跟隨</b>操控中隊員所在層，跨層自動切換顯示與標籤；右側垂直樓層鈕 <b>自動／2F／1F／B1</b> 只暫時檢視其他層，隊員再跨層或重新選取即回到自動（當前層高亮、有隊員的層有黃點），樓梯口標通往哪層。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵點<b>分隔裂牆</b>會照黃色引導虛線經碼頭樓梯下 B1、走<b>爆破檢修階梯</b>到裂牆旁放炸藥救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
+  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>，其他層完全隱藏（中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層）；檢視<b>預設自動跟隨</b>操控中隊員所在層，跨層自動切換顯示與標籤；右側垂直樓層鈕 <b>自動／2F／1F／B1</b> 只暫時檢視其他層，隊員再跨層或重新選取即回到自動（當前層高亮、有隊員的層有黃點），樓梯口標通往哪層；<b>樓層只能經樓梯切換</b>——走近瞭望台塔基或屋頂邊不會自動上樓，平台邊是落差、跨不過，必須走樓梯（點目標地面會自動規劃經樓梯的路線）。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵點<b>分隔裂牆</b>會照黃色引導虛線經碼頭樓梯下 B1、走<b>爆破檢修階梯</b>到裂牆旁放炸藥救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
 }
 ];
 
@@ -2027,7 +2047,8 @@ function newState(mi, diff){
     running:false, climbing:false, vx:0, vy:0,
     ammo:(c.ammo!==undefined?c.ammo:null), grenades:(c.id==='hancock'?3:0),
     minesLeft:(c.id==='hancock'?2:0), queue:[], planQueue:[], cool:0, channel:0,
-    carrying:null, aboard:false, inWater:false, swim:0, flash:0, aimT:0, walkPh:rnd()*6, locked:false
+    carrying:null, aboard:false, inWater:false, swim:0, flash:0, aimT:0, walkPh:rnd()*6, locked:false,
+    floor:floorOf(m.spawn[i][0],m.spawn[i][1],m)
   }));
   const enemies = m.enemies.map((e,i)=>{
     const type = e.type;
@@ -2036,7 +2057,8 @@ function newState(mi, diff){
       angle:e.facing, baseAngle:e.facing, state:'patrol', detect:0, target:null, lastSeen:null, stim:null,
       wait:rnd()*1.5, cool:rnd(), scanPh:rnd()*6, flash:0, movePath:null, movePi:0, repath:0,
       vision:(type==='sniper'?235:type==='mg'?175:158), fov:(type==='sniper'?0.85:1.32), vx:0, vy:0, tag:e.tag||null,
-      speed:(type==='officer'?46:44), bodyFound:false, suppressed:0 };
+      speed:(type==='officer'?46:44), bodyFound:false, suppressed:0,
+      floor:floorOf(e.x,e.y,m) };
   });
   const decor = makeDecor(mi,m);
   const lamps = makeLamps(m,decor);
@@ -2048,7 +2070,7 @@ function newState(mi, diff){
     plants:m.plantTargets.map(p=>({...p, planted:false, exploded:false})),
     mines:m.mines.map((mn,i)=>({id:i,x:mn.x,y:mn.y,active:true,friendly:false})),
     barrels:m.barrels.map(b=>({...b, alive:true})),
-    prisoner:m.prisoner?{x:m.prisoner.x,y:m.prisoner.y,freed:false,follow:null,hp:60,alive:true,aboard:false,angle:0,walkPh:0}:null,
+    prisoner:m.prisoner?{x:m.prisoner.x,y:m.prisoner.y,freed:false,follow:null,hp:60,alive:true,aboard:false,angle:0,walkPh:0,floor:floorOf(m.prisoner.x,m.prisoner.y,m)}:null,
     vehicle:m.vehicle?{...m.vehicle,hp:220,maxHp:220,driver:null,queue:[],planQueue:[],moving:false,z:0}:null,
     searchlights:m.searchlights.map(s=>({...s,angle:s.base,detect:0})),
     selected:new Set([0]), primary:0, pendingAbility:null,
@@ -2477,17 +2499,90 @@ function floorZ(f,m){
   if(!m||!m.tiers) return 0;
   return f>=2?m.tiers.top:f===1?m.tiers.mid:0;
 }
-/* 自動跟隨樓層（遲滯）：以平滑高度 tierZAt 判斷，跨過兩層中點
-   再加 4px 遲滯帶才切層。隊員沿樓層邊界走、站在樓梯中段時
-   高度在中點附近徘徊，不會反覆翻層造成畫面閃爍／鏡頭跳動；
-   真的上下樓（高度走完整段）才切一次。選取隊員時直接吸附到
-   該隊員所在層（selectCommando），不經遲滯。 */
+/* ---------- 人物樓層是自身狀態，只能經 portal 切換 ----------
+   根因（瞭望台 bug）：舊版人物樓層以所在區域多邊形判定
+   （floorOf(x,y)），瞭望平台 footprint（226,256,92×92）任何一邊
+   走進去就被判 2F、高度被 tierZAt 平滑抬升——沒走樓梯也自動
+   上 2F。修法採 Chen 建議的「其他樓層專屬觸發區」並強化：
+   1) 人物樓層 u.floor 是自身狀態，區域重疊（瞭望台下方地面、
+      屋頂下方、橋下水道）不改變樓層；
+   2) 樓層邊界是實體邊線 tiers.edges（平台側面），碰撞/尋路/
+      路徑平滑/搖桿/敵人巡邏追擊都跨不過，只在樓梯與下列
+      portal 處留缺口——跨層路徑必然經 portal；
+   3) 只有在 portal 觸發區內走到另一端（深入新層 >14px 或
+      走出 portal 落在新層）才切 u.floor，portal 內高度以
+      tierZAt 平滑插值。floorOf(x,y) 只剩靜態幾何用途
+      （平台/標籤/點擊目標層）。 */
+function floorPortals(m){
+  m=m||(S&&S.m);
+  if(!m||!m.tiers) return [];
+  if(m._floorPortals) return m._floorPortals;
+  const list=(m.tiers.stairs||[]).map(st=>({x:st.x,y:st.y,w:st.w,h:st.h,
+    f:st.f||[0,1],label:st.label}));
+  if(m.blastStair){
+    /* 淹水牢東門：B1 淹水牢房 ↔ 1F 走廊的門檻 */
+    list.push({x:718,y:414,w:38,h:50,f:[0,1],label:'淹水牢東門'});
+    /* 爆破檢修階梯/碎石橋：B1 碼頭 ↔ 1F 司機牢房側 */
+    if(m.rubbleBridge) list.push({x:m.rubbleBridge.x,y:m.rubbleBridge.y,
+      w:m.rubbleBridge.w+2,h:m.rubbleBridge.h+2,f:[0,1],
+      label:'爆破檢修階梯'});
+    /* 水管橋：2F↔2F（橋下是 B1 水道，橋上的人物樓層維持 2F） */
+    if(m.pipeBridge) list.push({x:m.pipeBridge.x,y:m.pipeBridge.y,
+      w:m.pipeBridge.w,h:m.pipeBridge.h,f:[2,2],label:'水管橋'});
+  }
+  m._floorPortals=list;
+  return list;
+}
+function floorPortalAt(x,y,m){
+  for(const pt of floorPortals(m)) if(inRect(x,y,pt,0)) return pt;
+  return null;
+}
+function unitFloor(u,m){
+  if(u&&typeof u.floor==='number') return u.floor;
+  return u?floorOf(u.x,u.y,m):0;
+}
+/* 人物高度：自身樓層高度；portal 內沿樓梯平滑插值（夾在兩層
+   之間）。站在平台旁的地面不會被 tierZAt 採樣抬升。 */
+function unitZ(u){
+  if(!u||!S||!S.m.tiers) return 0;
+  const pt=floorPortalAt(u.x,u.y);
+  if(pt&&pt.f[0]!==pt.f[1])
+    return clamp(tierZAt(u.x,u.y),
+      floorZ(Math.min(pt.f[0],pt.f[1])),
+      floorZ(Math.max(pt.f[0],pt.f[1])));
+  return floorZ(unitFloor(u));
+}
+function updateUnitFloor(u){
+  if(!u||!S||!S.m.tiers) return;
+  if(typeof u.floor!=='number') u.floor=floorOf(u.x,u.y);
+  const pt=floorPortalAt(u.x,u.y), rf=floorOf(u.x,u.y);
+  if(pt&&pt.f.indexOf(rf)>=0){
+    if(rf!==u.floor){
+      /* 走到 portal 另一端才切層：深入新層（四向 14px 都已不是
+         舊層）才採用，站在樓梯中段/邊界線上不翻層 */
+      const deep=[[14,0],[-14,0],[0,14],[0,-14]]
+        .every(o=>floorOf(u.x+o[0],u.y+o[1])!==u.floor);
+      if(deep) u.floor=rf;
+    }
+    u._portal=pt;
+  }else{
+    /* 走出 portal 落在新層（portal 另一端在觸發區外，如瞭望
+       平台本體）→ 切層；portal 外的區域重疊永不切層 */
+    if(u._portal&&rf!==u.floor&&u._portal.f.indexOf(rf)>=0)
+      u.floor=rf;
+    u._portal=null;
+  }
+}
+function updateAllUnitFloors(){
+  if(!S||!S.m.tiers) return;
+  for(const c of S.commandos) if(!c.aboard) updateUnitFloor(c);
+  for(const e of S.enemies) updateUnitFloor(e);
+  if(S.prisoner&&!S.prisoner.aboard) updateUnitFloor(S.prisoner);
+}
+/* 自動跟隨樓層＝操控隊員的自身樓層狀態（經 portal 才變，
+   天然不翻跳）；選取隊員時直接吸附到他的樓層 */
 function autoFloorFor(c,cur){
-  const m=S.m, z=tierZAt(c.x,c.y);
-  const lo=m.tiers.mid/2, hi=(m.tiers.mid+m.tiers.top)/2, HY=6.5;
-  if(cur===0) return z>hi+HY?2:z>lo+HY?1:0;
-  if(cur===2) return z<lo-HY?0:z<hi-HY?1:2;
-  return z>hi+HY?2:z<lo-HY?0:1;
+  return unitFloor(c);
 }
 /* 目前檢視樓層：手動覆寫優先，否則跟隨選取隊員（primary）的
    遲滯樓層 autoFloor（updateInteriorTransition 每幀更新） */
@@ -2496,7 +2591,7 @@ function viewFloor(){
   if(S.floorManual!==null&&S.floorManual!==undefined) return S.floorManual;
   if(S.autoFloor===0||S.autoFloor===1||S.autoFloor===2) return S.autoFloor;
   const c=S.commandos[S.primary];
-  if(c&&c.alive&&!c.aboard) return floorOf(c.x,c.y);
+  if(c&&c.alive&&!c.aboard) return unitFloor(c);
   return S.floorView||0;
 }
 /* ---------- 只顯示當前樓層（渲染過濾，邏輯不變） ----------
@@ -2537,15 +2632,22 @@ function stairFloors(st,m){
     }
   return [lo,hi];
 }
-function floorVisibleAt(x,y){
+function floorVisibleAt(x,y,fOverride){
   if(!S||!S.m.tiers) return true;
-  const vf=viewFloor(), f=floorOf(x,y);
+  const vf=viewFloor(),
+    f=(fOverride===undefined?floorOf(x,y):fOverride);
   if(f===vf) return true;
   if(f<vf&&openBelowAt(x,y)) return true;      /* atrium: look down */
   const st=stairAt(x,y);
   if(st){ const r=stairFloors(st);
     if(vf>=r[0]&&vf<=r[1]) return true; }       /* stairwell opening */
   return false;
+}
+/* 人物可見性以自身樓層狀態判定（不是所在區域）：站在瞭望台
+   下方地面的人是 1F，檢視 2F 時不畫；挑空/樓梯口例外同上 */
+function unitVisible(u){
+  if(!S||!S.m.tiers) return true;
+  return floorVisibleAt(u.x,u.y,unitFloor(u));
 }
 const FLOOR_SHORT=['B1','1F','2F'];
 /* signed depth into the water: positive = px inside the nearest water
@@ -2576,6 +2678,23 @@ function distToSeg(px,py,x1,y1,x2,y2){
   const dx=x2-x1, dy=y2-y1, len2=dx*dx+dy*dy;
   const t=len2?clamp(((px-x1)*dx+(py-y1)*dy)/len2,0,1):0;
   return Math.hypot(px-(x1+dx*t),py-(y1+dy*t));
+}
+/* segment-segment distance (floor-edge barrier check for smoothed
+   path legs: a leg may not cut across a floor boundary) */
+function segSegDist(ax,ay,bx,by,cx,cy,dx,dy){
+  const d1=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
+  const d2=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax);
+  const d3=(dx-cx)*(ay-cy)-(dy-cy)*(ax-cx);
+  const d4=(dx-cx)*(by-cy)-(dy-cy)*(bx-cx);
+  if(((d1>0)!==(d2>0))&&((d3>0)!==(d4>0))) return 0;
+  return Math.min(distToSeg(ax,ay,cx,cy,dx,dy),
+    distToSeg(bx,by,cx,cy,dx,dy),
+    distToSeg(cx,cy,ax,ay,bx,by),
+    distToSeg(dx,dy,ax,ay,bx,by));
+}
+function floorEdges(m){
+  m=m||(S&&S.m);
+  return (m&&m.tiers&&m.tiers.edges)||[];
 }
 
 /* ---------- 遮擋體：地面平面 footprint（視覺與邏輯同一份） ----------
@@ -3295,6 +3414,16 @@ function cellBlocked(x,y,mode,margin,state){
     if(Math.abs(x-o.cx)>o.boundR+R||Math.abs(y-o.cy)>o.boundR+R) continue;
     if(shapeDist(o,x,y)<R-0.001) return true;
   }
+  if(mode!=='vehicle'&&state.m.tiers){
+    /* floor boundary edges (platform sides / drops): solid to every
+       mover, gaps only at stairs/portals — nobody steps from the
+       yard onto the lookout platform or off a roof edge */
+    for(const e of floorEdges(state.m)){
+      if(x<Math.min(e[0],e[2])-R||x>Math.max(e[0],e[2])+R||
+         y<Math.min(e[1],e[3])-R||y>Math.max(e[1],e[3])+R) continue;
+      if(distToSeg(x,y,e[0],e[1],e[2],e[3])<R-0.001) return true;
+    }
+  }
   if(mode!=='fins'){
     /* body circle must not dip into water (bridges / Jack's pipe
        bridge / the rubble bridge excepted); the swimmer is the
@@ -3415,6 +3544,28 @@ function pushOut(u,mode,state){
   for(let iter=0;iter<8;iter++){
     let moved=false;
     u.x=clamp(u.x,13,W-13); u.y=clamp(u.y,13,H-13);
+    if(state.m.tiers){
+      /* floor boundary edges: push the body circle back to its own
+         side (joystick slide along a platform edge, separation
+         shoves) — crossing is only possible through portal gaps */
+      for(const e of floorEdges(state.m)){
+        const ex=e[2]-e[0], ey=e[3]-e[1], len2=ex*ex+ey*ey;
+        const t=len2?clamp(((u.x-e[0])*ex+(u.y-e[1])*ey)/len2,0,1):0;
+        const qx=e[0]+ex*t, qy=e[1]+ey*t;
+        let dx=u.x-qx, dy=u.y-qy, d=Math.hypot(dx,dy);
+        if(d>=CHAR_R) continue;
+        if(d<0.001){
+          /* centre exactly on the edge: push toward the side whose
+             region floor matches the unit's own floor state */
+          const len=Math.sqrt(len2)||1, nx=-ey/len, ny=ex/len;
+          const side=floorOf(u.x+nx*16,u.y+ny*16,state.m)===
+            unitFloor(u,state.m)?1:-1;
+          dx=nx*side; dy=ny*side; d=1;
+        }
+        u.x=qx+dx/d*(CHAR_R+0.02); u.y=qy+dy/d*(CHAR_R+0.02);
+        moved=true;
+      }
+    }
     for(const o of solidShapes(mode,state)){
       if(Math.abs(u.x-o.cx)>o.boundR+CHAR_R||Math.abs(u.y-o.cy)>o.boundR+CHAR_R) continue;
       const pen=circlePen(o,u.x,u.y,CHAR_R);
@@ -3518,6 +3669,12 @@ function segmentClear(ax,ay,bx,by,mode,extra){
     for(const o of cell) if(o._sm!==segMark){ o._sm=segMark; near.push(o); }
   }
   const bound=mode==='vehicle'?20:13;
+  /* floor edges: a smoothed leg may not cut across a floor boundary
+     (cross-floor routes must thread the stair/portal gaps) */
+  if(mode!=='vehicle'&&S.m.tiers)
+    for(const e of floorEdges())
+      if(segSegDist(ax,ay,bx,by,e[0],e[1],e[2],e[3])<R-0.001)
+        return false;
   /* mission 8 swimmer: a long smoothed leg must stay mostly in the
      water, or string-pulling cuts him across the dock/yard land
      instead of around the outer channel (short shore legs exempt) */
@@ -4552,6 +4709,7 @@ function raiseAlarm(level,reason){
         /* never spawn on a mine either */
         for(const mn of S.mines) if(mn.active&&Math.hypot(e.x-mn.x,e.y-mn.y)<22){
           e.x+=26; placeFree(e,'enemy'); break; }
+        e.floor=floorOf(e.x,e.y);
         S.enemies.push(e);
       }
       addLog('敵軍增援已抵達！','warn');
@@ -5423,8 +5581,8 @@ function updateVehicle(dt){
   if(S.prisoner&&S.prisoner.aboard){ S.prisoner.x=v.x; S.prisoner.y=v.y; }
   if(v.hp<=0&&!v.wrecked){
     v.wrecked=true; explode(v.x,v.y,80,40,'車輛被擊毀');
-    for(const c of aboard){ c.aboard=false; c.x=v.x+34; c.y=v.y+20; placeFree(c,c.id); damageCommando(c,26); }
-    if(S.prisoner&&S.prisoner.aboard){ S.prisoner.aboard=false; S.prisoner.x=v.x-34; S.prisoner.y=v.y+20; placeFree(S.prisoner,'prisoner'); }
+    for(const c of aboard){ c.aboard=false; c.x=v.x+34; c.y=v.y+20; placeFree(c,c.id); c.floor=floorOf(c.x,c.y); damageCommando(c,26); }
+    if(S.prisoner&&S.prisoner.aboard){ S.prisoner.aboard=false; S.prisoner.x=v.x-34; S.prisoner.y=v.y+20; placeFree(S.prisoner,'prisoner'); S.prisoner.floor=floorOf(S.prisoner.x,S.prisoner.y); }
     v.driver=null; v.queue=[];
     addLog(v.label+'被擊毀，乘員被迫下車！','warn');
   }
@@ -5450,6 +5608,7 @@ function exitVehicle(c){
     if(!cellBlocked(tx,ty,c.id)){ c.x=tx; c.y=ty; placed=true; break; }
   }
   if(!placed){ c.x=v.x+40; c.y=v.y+26; placeFree(c,c.id); }
+  c.floor=floorOf(c.x,c.y); c._portal=null;
   if(v.driver===c){ v.driver=null; v.queue=[]; }
   addLog(c.role+(v.kind==='boat'?' 已下艇。':' 已下車。')); sfx.click(); refreshSelPanel(); refreshSquad();
 }
@@ -5771,7 +5930,9 @@ function endMission(win,reason){
    projection: separation may never push anyone into a footprint */
 function figureZ(c){
   if(!c) return 0;
-  const base=tierZAt(c.x,c.y);
+  /* 高度讀人物自身樓層狀態（portal 內插值），不讀所在區域——
+     站在瞭望台旁地面的人不會被平台高度抬升 */
+  const base=unitZ(c);
   const cz=climbZoneAt(c.x,c.y);
   if(cz) return base+Math.sin(Math.PI*clamp((c.x-cz.x)/cz.w,0,1))*
     (S.m.tiers?10:30);
@@ -5779,7 +5940,7 @@ function figureZ(c){
   for(const o of S.m.obstacles){
     if(o.type!=='crate'&&o.type!=='low'&&o.type!=='climbwall'&&o.type!=='bank') continue;
     if(c.x>=o.x&&c.x<=o.x+o.w&&c.y>=o.y&&c.y<=o.y+o.h)
-      return tierZAt(o.x+o.w/2,o.y+o.h/2)+
+      return base+
         (o.type==='crate'?42:o.type==='climbwall'?44:o.type==='bank'?14:15);
   }
   return base;
@@ -5858,6 +6019,7 @@ function update(dt){
   if(S.skids.length) S.skids=S.skids.filter(k=>S.time-k.t0<4);
   if(S.soundRings.length) S.soundRings=S.soundRings.filter(k=>S.time-k.t0<0.9);
   separateCharacters();
+  updateAllUnitFloors();   /* 樓層狀態只經 portal 切換 */
   /* 敵兵踩友軍地雷 */
   for(const mn of S.mines) if(mn.active&&mn.friendly){
     for(const e of S.enemies) if(e.alive&&e.stunned<=0&&Math.hypot(e.x-mn.x,e.y-mn.y)<16){
@@ -10375,12 +10537,16 @@ function sliceDepth(o,u){
    隊員螢幕 u 處的 slice 深度比隊員更靠近鏡頭（物件畫在隊員
    之後蓋住他），且物件螢幕包圍盒與隊員身體重疊——任意方位/
    俯仰都成立。室內屋頂殼（shell）不淡化，避免透視室內敵人；
-   隊員站在箱上/爬牆時該物件不淡化。被遮擋時隊員 tag 隱藏。 */
+   隊員站在箱上/爬牆時該物件不淡化。被遮擋時隊員 tag 隱藏。
+   只淡化靜態物件（牆/箱/樹/建築）：人物（敵人/隊員/戰俘，
+   kind:'figure'）與載具/巡邏艇永遠不半透明——敵人遮住控制
+   隊員時敵人保持不透明（檢查結果：人物原本就不在 x-ray
+   名單內，載具/巡邏艇原本是 object 會被淡化，現一併排除）。 */
 function markXrayOccluders(list){
   S._primaryOccluded=false;
   const c=S.commandos[S.primary];
   if(!c||!c.alive||c.aboard||c.locked) return;
-  if(S.m.tiers&&!floorVisibleAt(c.x,c.y)) return;
+  if(S.m.tiers&&!unitVisible(c)) return;
   const z=figureZ(c);
   const submerged=c.id==='fins'&&c.inWater&&c.crouched;
   const swimming=c.id==='fins'&&!submerged&&(c.swim||0)>=0.55;
@@ -10392,7 +10558,8 @@ function markXrayOccluders(list){
   const H={tree:72,rock:18,bush:44,barrel:21,lamp:54,fire:20,
     vehicle:42,patrol:46,gate:44,roofshell:73,floorslab:28,door:44};
   for(const d of list){
-    if(d.kind!=='object'||!d.shapes||d.src==='shell') continue;
+    if(d.kind!=='object'||!d.shapes||d.src==='shell'||
+       d.src==='vehicle'||d.src==='patrol') continue;
     let slice=null, contains=false;
     let bx0=1e18,bx1=-1e18,by0=1e18,by1=-1e18;
     for(const sh of d.shapes){
@@ -10414,7 +10581,7 @@ function markXrayOccluders(list){
       }
     }
     if(slice===null||v>slice-1) continue;      /* figure in front */
-    if(contains&&z>tierZAt(c.x,c.y)+10) continue;  /* standing on it */
+    if(contains&&z>unitZ(c)+10) continue;  /* standing on it */
     if(bx1<figBox.x0||bx0>figBox.x1||by1<figBox.y0||by0>figBox.y1)
       continue;                                /* no screen overlap */
     d.xray=true;
@@ -10536,7 +10703,7 @@ function render(now){
   /* revealed patrol routes: ink dashes printed on the ground */
   if(S.time<S.revealUntil){
     g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=2.2; g.setLineDash([6,6]); g.lineDashOffset=-t*24;
-    for(const e of S.enemies) if(e.alive&&e.path.length>1&&floorVisibleAt(e.x,e.y)){
+    for(const e of S.enemies) if(e.alive&&e.path.length>1&&unitVisible(e)){
       g.beginPath(); g.moveTo(e.path[0].x,e.path[0].y);
       for(const p of e.path) g.lineTo(p.x,p.y);
       g.closePath(); g.stroke();
@@ -10551,11 +10718,11 @@ function render(now){
   if(showCones){
     for(const e of S.enemies){
       if(!e.alive||e.stunned>0) continue;
-      if(!floorVisibleAt(e.x,e.y)) continue;  /* other floor: no cone */
+      if(!unitVisible(e)) continue;  /* other floor: no cone */
       const range=e.vision*DIFF[S.diff].vision, d=e.detect;
       if(!vis(e.x,e.y,range+50)) continue;
       const alert=e.state==='alert';
-      groundShift(g,tierZAt(e.x,e.y));
+      groundShift(g,unitZ(e));
       drawCone(g,e.x,e.y,e.angle,e.fov,range,
         alert?'rgba(224,84,50,.44)':d>0.32?'rgba(240,158,62,.42)':'rgba(246,205,110,.38)',
         alert?'rgba(230,90,55,.9)':d>0.32?'rgba(230,150,60,.85)':'rgba(230,190,90,.8)',
@@ -10581,11 +10748,11 @@ function render(now){
     const hr=hearRadius();
     for(const e of S.enemies){
       if(!e.alive||e.stunned>0||!vis(e.x,e.y,hr+40)) continue;
-      if(!floorVisibleAt(e.x,e.y)) continue;
+      if(!unitVisible(e)) continue;
       if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m))
         continue;   /* no exact-position leak through the opaque roof */
       const heard=(e.heardT||0)>0;
-      groundShift(g,tierZAt(e.x,e.y));
+      groundShift(g,unitZ(e));
       g.beginPath(); g.arc(e.x,e.y,hr,0,7);
       g.fillStyle=heard?'rgba(120,170,225,.16)':'rgba(120,170,225,.06)';
       g.fill();
@@ -10622,7 +10789,7 @@ function render(now){
       drawNoise(S.vehicle.x,S.vehicle.y,S.vehicle.noiseR,false,true);
     for(const c of S.commandos){
       if(!c.alive||c.aboard||!vis(c.x,c.y,160)) continue;
-      if(!floorVisibleAt(c.x,c.y)) continue;
+      if(!unitVisible(c)) continue;
       if(c.noiseR>0) drawNoise(c.x,c.y,c.noiseR,false,true);
       else if((S.planning&&(c.planQueue.some(moveish)||
                 (joyPlanPreview&&joyPlanPreview.commando===c.idx)))||
@@ -11038,7 +11205,7 @@ function render(now){
   if(S.planning){
     const drawPlan=(unit,color)=>{
       if(!unit.planQueue.length) return;
-      if(!floorVisibleAt(unit.x,unit.y)) return;
+      if(!unitVisible(unit)) return;
       g.lineCap='round'; g.lineJoin='round';
       for(const o of unit.planQueue){
         const pts=o.preview||null;
@@ -11309,7 +11476,7 @@ function render(now){
   const screenAng=a=>Math.atan2(TILT*Math.sin(a-cam.rot),Math.cos(a-cam.rot));
   const pr=S.prisoner;
   if(pr&&pr.alive&&!pr.aboard&&!hiddenInside(pr.x,pr.y))push(depthKey(pr.x,pr.y),pr.x,pr.y,70,()=>{
-    const p=proj(pr.x,pr.y,tierZAt(pr.x,pr.y));
+    const p=proj(pr.x,pr.y,unitZ(pr));
     drawFigure(g,p[0],p[1],pr.angle-cam.rot,
       S.m.biome==='desert'
         ?{coat:'#a08a64',pants:'#7d6c4c',hat:'#6e5c40',hatKind:'cap',gun:'none',accent:'#7d6c4c',scarf:'#8a7350'}
@@ -11322,13 +11489,13 @@ function render(now){
     if(hiddenInside(e.x,e.y)) continue;   /* under the opaque shell */
     /* only the viewed floor: enemies elsewhere are fully hidden,
        cone and hearing ring included (atrium voids excepted) */
-    if(!floorVisibleAt(e.x,e.y)) continue;
+    if(!unitVisible(e)) continue;
     if(!e.alive||e.stunned>0)push(depthKey(e.x,e.y),e.x,e.y,70,()=>{
-      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
+      const p=proj(e.x,e.y,unitZ(e));
       drawCorpse(g,p[0],p[1],screenAng(e.angle),e.alive,e.stunned,t);
     },{kind:'figure'});
     else push(depthKey(e.x,e.y),e.x,e.y,80,()=>{
-      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
+      const p=proj(e.x,e.y,unitZ(e));
       const moving=e.state==='patrol'||e.state==='investigate'||e.state==='alert';
       drawFigure(g,p[0],p[1],e.angle-cam.rot,enemyPal(e),
         {moving:moving,walkPh:e.scanPh*4.4,flash:e.flash>0,seed:e.id*1.7,aiming:e.state==='alert',
@@ -11338,9 +11505,9 @@ function render(now){
   }
   for(const c of S.commandos){
     if(c.aboard)continue;
-    if(!floorVisibleAt(c.x,c.y))continue;  /* dot on floor button instead */
+    if(!unitVisible(c))continue;  /* dot on floor button instead */
     if(!c.alive){ push(depthKey(c.x,c.y),c.x,c.y,70,()=>{
-      const p=proj(c.x,c.y,tierZAt(c.x,c.y)), cv=castVec(22);
+      const p=proj(c.x,c.y,unitZ(c)), cv=castVec(22);
       shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],17,7,th.shadow);
       g.save(); g.translate(p[0],p[1]); g.rotate(screenAng(c.angle)+0.6);
       g.fillStyle=alpha('#94a4bc',0.42);
@@ -11399,7 +11566,7 @@ function render(now){
   markXrayOccluders(drawables);
   sortDrawables(drawables);
   for(const d of drawables){
-    if(d.xray){
+    if(d.xray&&d.kind==='object'){
       g.save(); g.globalAlpha=0.32; alphaCap=0.32;
       d.fn();
       alphaCap=1; g.restore();
@@ -11450,7 +11617,7 @@ function render(now){
   /* ===== readability pass: rings, tags, indicators (always upright) ===== */
   for(const c of S.commandos){
     if(!c.alive||c.aboard||!vis(c.x,c.y,80))continue;
-    if(!floorVisibleAt(c.x,c.y))continue;
+    if(!unitVisible(c))continue;
     if(S.selected.has(c.idx)){
       const p=proj(c.x,c.y,figureZ(c));
       inkRing(g,p[0],p[1]+2,c.idx===S.primary?20:17,
@@ -11469,7 +11636,7 @@ function render(now){
   /* sync-plan endpoint discs */
   if(S.planning){
     for(const c of S.commandos){
-      if(!c.planQueue.length||!floorVisibleAt(c.x,c.y)) continue;
+      if(!c.planQueue.length||!unitVisible(c)) continue;
       let last={x:c.x,y:c.y};
       for(const o of c.planQueue){ const p=orderPoint(o); if(p)last=p; }
       const p=proj(last.x,last.y,0), cv=castVec(14);
@@ -11484,7 +11651,7 @@ function render(now){
   /* move-target ink mark */
   for(const c of S.commandos){
     if(!S.selected.has(c.idx)||!c.queue.length) continue;
-    if(!floorVisibleAt(c.x,c.y)) continue;
+    if(!unitVisible(c)) continue;
     const o=c.queue[c.queue.length-1], wp=orderPoint(o);
     if(wp&&o.type==='move'){
       const p=proj(wp.x,wp.y,0);
@@ -11660,7 +11827,7 @@ function render(now){
         (e.tag==='hancockKey'&&!S.prison.hasHancockKey&&
           commandoById('hancock').locked&&!commandoById('rene').locked);
       if(!relevant) continue;
-      const p=proj(e.x,e.y,tierZAt(e.x,e.y));
+      const p=proj(e.x,e.y,unitZ(e));
       paperTag(g,p[0],p[1]-66*FIGH,'鑰匙守衛',
         {size:11,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*5+e.id)*0.04,
          prio:72,wx:e.x,wy:e.y});
@@ -11786,17 +11953,17 @@ function render(now){
   }
   /* prisoner tag */
   if(pr&&pr.alive&&!pr.aboard&&!pr.freed&&vis(pr.x,pr.y,80)){
-    const hd=personHead(pr.x,pr.y,tierZAt(pr.x,pr.y),'stand');
+    const hd=personHead(pr.x,pr.y,unitZ(pr),'stand');
     inkRing(g,hd[2][0],hd[2][1]+3,21,'rgba(146,205,112,.9)',t*0.8);
     paperTag(g,hd[0],hd[1]-13,'戰俘',{size:11.5,stripe:'#5c8a44',prio:64,cat:'interact',wx:pr.x,wy:pr.y});
   }
   /* enemy indicators: paper chips, never bare glyphs */
   for(const e of S.enemies){
     if(!e.alive||e.stunned>0||!vis(e.x,e.y,90))continue;
-    if(!floorVisibleAt(e.x,e.y))continue;
+    if(!unitVisible(e))continue;
     if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m)&&
        e.state!=='alert')continue;
-    const hd=personHead(e.x,e.y,tierZAt(e.x,e.y),'stand');
+    const hd=personHead(e.x,e.y,unitZ(e),'stand');
     const p=[hd[0],hd[1]];   /* head top: indicators stack above it */
     if(S.pendingAbility&&S.pendingAbility.kind==='stone'&&aimWorld&&
        stoneLures(clamp(aimWorld.x,10,W-10),clamp(aimWorld.y,10,H-10))
@@ -11859,7 +12026,7 @@ function render(now){
      the translucent object + selection ring already say where he is. */
   for(const c of S.commandos){
     if(c.aboard||!vis(c.x,c.y,90))continue;
-    if(!floorVisibleAt(c.x,c.y))continue;
+    if(!unitVisible(c))continue;
     const p=proj(c.x,c.y,figureZ(c));
     if(!c.alive){ paperTag(g,p[0],p[1]-26,'陣亡 · '+c.role,{size:11,bg:'#b6ae98',stripe:'#8c2b1d',prio:72,wx:c.x,wy:c.y}); continue; }
     const submerged=c.id==='fins'&&c.inWater&&c.crouched;
@@ -12120,7 +12287,7 @@ function selectCommando(i,add){
      immediately (no hysteresis wait — the player asked for him)
      and cancels any temporary manual floor view */
   if(S.m.tiers&&c.alive&&!c.aboard){
-    S.autoFloor=floorOf(c.x,c.y);
+    S.autoFloor=unitFloor(c);
     S.floorManual=null; S.floorManualBase=null;
   }
   const tips={
@@ -13144,7 +13311,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
        manually viewed other floor): the route already plans through
        the stairs — say so, so the detour reads as intended */
     if(groundMove&&S.m.tiers&&!primary.aboard){
-      const tf=floorOf(wx,wy), pf=floorOf(primary.x,primary.y);
+      const tf=floorOf(wx,wy), pf=unitFloor(primary);
       if(tf!==pf) setHint('<b>跨層移動：</b>'+primary.role+' 將經樓梯前往 '+
         FLOOR_NAMES[tf]+'（目前在 '+FLOOR_NAMES[pf]+
         '），檢視樓層會自動跟隨。');
@@ -13317,7 +13484,7 @@ function updateInteriorTransition(rawDt){
     if(pc&&pc.alive&&!pc.aboard){
       S.autoFloor=autoFloorFor(pc,
         (S.autoFloor===0||S.autoFloor===1||S.autoFloor===2)
-          ?S.autoFloor:floorOf(pc.x,pc.y));
+          ?S.autoFloor:unitFloor(pc));
       /* temporary manual peek ends the moment the controlled
          commando reaches another floor: snap back to auto-follow
          (tags/hiding all read viewFloor(), so they switch with it) */
@@ -13554,7 +13721,7 @@ function boxSelect(rect,add){
   const y0=Math.min(rect.y0,rect.y1), y1=Math.max(rect.y0,rect.y1);
   const found=S.commandos.filter(c=>{
     if(!c.alive||c.aboard||c.locked)return false;
-    if(S.m.tiers&&!floorVisibleAt(c.x,c.y))return false;
+    if(S.m.tiers&&!unitVisible(c))return false;
     const sc=worldToScreen(c.x,c.y);
     const cy=sc.y-18*FIGH*cam.scale;
     return sc.x>=x0&&sc.x<=x1&&cy>=y0&&cy<=y1;
@@ -13564,7 +13731,7 @@ function boxSelect(rect,add){
   else S.selected=new Set(found.map(c=>c.idx));
   if(S.primary!==found[0].idx)S.pendingAbility=null;
   S.primary=found[0].idx;
-  if(S.m.tiers){ S.autoFloor=floorOf(found[0].x,found[0].y);
+  if(S.m.tiers){ S.autoFloor=unitFloor(found[0]);
     S.floorManual=null; S.floorManualBase=null; }
   sfx.click(); refreshSquad(); refreshSelPanel(true);
   if(S.selected.size>1)
@@ -13736,7 +13903,7 @@ function refreshFloorCtl(){
      teammates are indicated here, not by markers on the map */
   const occ=[false,false,false];
   if(on) for(const c of S.commandos)
-    if(c.alive&&!c.aboard) occ[floorOf(c.x,c.y)]=true;
+    if(c.alive&&!c.aboard) occ[unitFloor(c)]=true;
   const sig=(on?'1':'0')+'|'+vf+'|'+(S?S.floorManual:'x')+'|'+
     occ.map(o=>o?'1':'0').join('');
   if(sig===floorCtlSig) return;
@@ -14286,6 +14453,7 @@ function serializeSave(){
       crouched:!!c.crouched,disguised:!!c.disguised,running:!!c.running,
       ammo:c.ammo,grenades:c.grenades,minesLeft:c.minesLeft,
       aboard:!!c.aboard,inWater:!!c.inWater,swim:r1(c.swim||0),locked:!!c.locked,
+      floor:(typeof c.floor==='number'?c.floor:floorOf(c.x,c.y)),
       carrying:c.carrying?c.carrying.id:null,
       observeAt:c.observeAt||0,stoneAt:c.stoneAt||0,warned:!!c.warned,
       queue:sanitizeOrders(c.queue),planQueue:sanitizeOrders(c.planQueue)
@@ -14303,6 +14471,7 @@ function serializeSave(){
       wait:r1(e.wait||0),cool:r1(e.cool||0),scanPh:r1(e.scanPh||0),
       vision:e.vision,fov:e.fov,speed:e.speed,
       bodyFound:!!e.bodyFound,suppressed:r1(e.suppressed||0),
+      floor:(typeof e.floor==='number'?e.floor:floorOf(e.x,e.y)),
       heardT:r1(e.heardT||0),distractT:r1(e.distractT||0),
       loseT:r1(e.loseT||0),faceTarget:(e.faceTarget!==undefined?r1(e.faceTarget):undefined),
       trackOwner:e.trackOwner||null,trackT:e.trackT||0,
@@ -14316,6 +14485,7 @@ function serializeSave(){
     prisoner:S.prisoner?{x:r1(S.prisoner.x),y:r1(S.prisoner.y),
       freed:!!S.prisoner.freed,hp:r1(S.prisoner.hp),alive:!!S.prisoner.alive,
       aboard:!!S.prisoner.aboard,angle:r1(S.prisoner.angle||0),
+      floor:(typeof S.prisoner.floor==='number'?S.prisoner.floor:floorOf(S.prisoner.x,S.prisoner.y)),
       follow:S.prisoner.follow?S.prisoner.follow.idx:null}:null,
     vehicle:S.vehicle?{x:r1(S.vehicle.x),y:r1(S.vehicle.y),
       angle:r1(S.vehicle.angle||0),hp:r1(S.vehicle.hp),z:r1(S.vehicle.z||0),
@@ -14415,6 +14585,8 @@ function applySave(d){
       cool:0,scanPh:0,flash:0,movePath:null,movePi:0,repath:0,vision:158,
       fov:1.32,speed:44,bodyFound:false,suppressed:0,vx:0,vy:0};
     const e=Object.assign({},base,se);
+    if(typeof e.floor!=='number') e.floor=floorOf(e.x,e.y);
+    e._portal=null;
     e.target=null; e.movePath=null; e.movePi=0; e.repath=0; e.flash=0;
     e.vx=0; e.vy=0; e._movedTick=false;
     e.stimDoneFor=se.stimDone?e.stim:null;
@@ -14438,7 +14610,9 @@ function applySave(d){
       aboard:sc.aboard,inWater:sc.inWater,swim:sc.swim||0,
       observeAt:sc.observeAt||0,stoneAt:sc.stoneAt||0,warned:!!sc.warned,
       queue:sc.queue||[],planQueue:sc.planQueue||[],
+      floor:(typeof sc.floor==='number'?sc.floor:floorOf(sc.x,sc.y)),
       cool:0,channel:0,flash:0,vx:0,vy:0,noiseR:0});
+    c._portal=null;
     c.carrying=(sc.carrying!==null&&sc.carrying!==undefined&&
       enemyById[sc.carrying])?enemyById[sc.carrying]:null;
     if(c.carrying){ c.carrying.x=c.x; c.carrying.y=c.y; }
@@ -14456,7 +14630,10 @@ function applySave(d){
   if(S.prisoner&&d.prisoner){
     Object.assign(S.prisoner,{x:d.prisoner.x,y:d.prisoner.y,
       freed:d.prisoner.freed,hp:d.prisoner.hp,alive:d.prisoner.alive,
-      aboard:d.prisoner.aboard,angle:d.prisoner.angle||0,path:null,pi:0});
+      aboard:d.prisoner.aboard,angle:d.prisoner.angle||0,path:null,pi:0,
+      floor:(typeof d.prisoner.floor==='number'?d.prisoner.floor
+        :floorOf(d.prisoner.x,d.prisoner.y))});
+    S.prisoner._portal=null;
     S.prisoner.follow=(d.prisoner.follow!==null&&
       d.prisoner.follow!==undefined&&S.commandos[d.prisoner.follow])
       ?S.commandos[d.prisoner.follow]:null;
@@ -14496,7 +14673,7 @@ function applySave(d){
     !S.commandos[d.primary].locked)?d.primary:[...S.selected][0];
   if(S.m.tiers){
     const pc=S.commandos[S.primary];
-    if(pc&&pc.alive&&!pc.aboard) S.autoFloor=floorOf(pc.x,pc.y);
+    if(pc&&pc.alive&&!pc.aboard) S.autoFloor=unitFloor(pc);
     S.floorView=viewFloor(); S.floorCamFloor=S.floorView;
     S.floorTransT=1;
   }

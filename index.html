@@ -527,11 +527,12 @@
 
           <h3>地圖情報與操作說明</h3>
           <ul class="howto">
-            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到建築內部／水中／不可達處會出現紅叉提示、不會默默改走別處；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
+            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4 關指揮部室內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
             <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右下角「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
             <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
             <li><b>視野錐：</b>黃色扇形是敵人視線，變紅代表正在察覺你。建築、牆、樹木、大型木箱與密集灌木叢都會完全擋下視線——扇形被截斷處後方的陰影楔形完全安全，站著蹲著都看不見，灌木叢是不可進入的實體，躲在它後方的陰影楔形內同樣安全。只有明顯矮的沙包、單個油桶與岩石是低掩體：後方深色影區蹲伏完全隱蔽，站著只會被很慢地察覺。物件底部深色接觸影的輪廓就是它實際的遮擋範圍，陰影楔形的邊緣與底面輪廓切齊——躲在輪廓後方、楔形之內就安全。</li>
-            <li><b>門與柵門：</b>建築不可進入，門一律是關閉齊平的門板（文件、情報與戰俘都在門口外取得），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
+            <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（文件、情報與戰俘都在門口外取得），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
+            <li><b>室內滲透（第 4 關）：</b>指揮部建築可以進入，室內外是同一張地圖、無載入切換。外牆與內牆的門洞都是真開口（門扇開啟平靠牆面），視線可穿門洞、牆段照常擋；任一隊員跨過門檻，屋頂與上層牆體自動淡出露出室內（保留淡淡輪廓）、鏡頭平滑拉近，全員離開建築後屋頂恢復、鏡頭拉遠回原本縮放，手動縮放/平移隨時可覆寫。室內高櫃完全擋視線，桌椅是低掩體（後方蹲伏隱蔽、站著只會被很慢察覺）；敵人會巡邏進出室內，你的技能（匕首、易容、搬屍）在室內照常可用。敵人在室內而你全在室外時屋頂不會淡出，不能透視——但他的視野錐從門洞漏出、警戒提示照常。</li>
             <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令，再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
             <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入、水中蹲伏潛入水下）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
@@ -736,7 +737,7 @@ const MISSIONS = [
     E(330,292,[[330,292],[410,292]]),
     E(560,498,[[560,498],[730,498],[730,445]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。黃色扇形是敵人視野，牆、建築、樹木、大型木箱與灌木叢後方的陰影楔形完全安全（灌木不可進入，躲在後方）；沙包後方蹲伏也能躲。建築不可進入、門為關閉狀態，文件在總部門口；南牆柵門是真開口可通行。先選狙擊手（2）觀測敵情，或讓間諜（6）易容混入哨站。按「同步計劃」可凍結時間下令。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。黃色扇形是敵人視野，牆、建築、樹木、大型木箱與灌木叢後方的陰影楔形完全安全（灌木不可進入，躲在後方）；沙包後方蹲伏也能躲。本關建築不可進入、門為關閉狀態，文件在總部門口；南牆柵門是真開口可通行。先選狙擊手（2）觀測敵情，或讓間諜（6）易容混入哨站。按「同步計劃」可凍結時間下令。'
 },
 { id:1, name:'油庫爆破', en:'OPERATION FUEL DEPOT', tag:'爆破 · 限時撤離',
   brief:'工兵必須在兩座主油槽安裝炸藥。引爆倒數開始後只有 25 秒——提前把全隊（或吉普）佈置在撤往東南碼頭的路上。東側運河可供水鬼潛泳，繞到油庫東側柵門潛入院區。',
@@ -830,7 +831,80 @@ const MISSIONS = [
     E(380,500,[[380,500],[520,500]]),
     E(264,318,[[262,318],[360,318]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。牢房建築不可進入、門為關閉狀態，戰俘就在牢房門外；接觸他即可救出，他會跟隨救援者。圍牆柵門是真開口可通行。探照燈塔的白色光錐同樣會暴露行蹤——算準掃描節奏通過。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。本關牢房建築不可進入、門為關閉狀態，戰俘就在牢房門外；接觸他即可救出，他會跟隨救援者。圍牆柵門是真開口可通行。探照燈塔的白色光錐同樣會暴露行蹤——算準掃描節奏通過。'
+},
+{ id:3, name:'室內滲透', en:'OPERATION HEADQUARTERS', tag:'室內滲透 · 竊取文件 · 刺殺軍官',
+  brief:'潛入敵軍指揮部建築：穿過庭院巡邏，從正門或西側門進入室內，在東北檔案室竊取機密文件、刺殺東南軍官室內的指揮官，再全員撤回西側公路。跨過門檻屋頂自動淡出、鏡頭拉近；高櫃擋視線、桌子後蹲伏可隱蔽，門洞視線可穿、牆段照常擋。',
+  theme:{ground:'#2c3a34',ground2:'#24322c',patch:'#3a4c42',dirt:'#4a4234',road:'#57503e',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#63402e',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e'},
+  /* deployment west of the fence: nearest patrols stay >=215px from every
+     spawn and the jeep (west courtyard patrol x400, in/out patrol x470),
+     beyond hard-difficulty vision range 180 — idle-safe indefinitely */
+  spawn:[[60,320],[60,375],[60,430],[110,345],[110,405],[150,375]],
+  vehicle:{x:185,y:470,angle:0,label:'吉普車',kind:'jeep'},
+  staging:{x:24,y:272,w:190,h:220}, camStart:[320,390],
+  extract:{x:14,y:120,w:92,h:96,label:'撤離點 · 西側公路'},
+  reinforce:{x:664,y:612},
+  roads:[{x:8,y:0,w:104,h:700},{x:0,y:596,w:1100,h:64}],
+  water:[], bridges:[],
+  /* enterable headquarters: exterior/interior walls are segments with real
+     door gaps (same footprint geometry for collision/pathing/LOS as the
+     fence gates); furniture footprints are the occluders — cabinets tall,
+     desks/chairs low cover. Interior and courtyard share one map/coordinate
+     system; the roof shell is a drawing layer that fades on entry. */
+  interior:{x:560,y:110,w:420,h:340,label:'敵軍指揮部',
+    rooms:[
+      {name:'辦公室',x:574,y:124,w:189,h:120,floor:'#57462f',label:[668,232]},
+      {name:'檔案室',x:777,y:124,w:189,h:120,floor:'#4e4030',label:[816,230]},
+      {name:'走廊',x:574,y:258,w:392,h:44,floor:'#4c3e2c',label:[770,280]},
+      {name:'門廳',x:574,y:316,w:189,h:120,floor:'#5a4832',label:[668,330]},
+      {name:'軍官室',x:777,y:316,w:189,h:120,floor:'#5c4030',label:[920,422]}],
+    lamps:[{x:668,y:376,r:95},{x:640,y:280,r:80},{x:900,y:280,r:80},
+           {x:668,y:184,r:90},{x:868,y:184,r:90},{x:872,y:376,r:95}]},
+  obstacles:[
+    /* 指揮部外牆（extwall）：南牆正門 gap 640-684、西牆側門 gap y262-298 */
+    O(560,110,420,14,'extwall'), O(560,436,80,14,'extwall'), O(684,436,296,14,'extwall'),
+    O(560,124,14,138,'extwall'), O(560,298,14,138,'extwall'), O(966,124,14,312,'extwall'),
+    /* 內牆（intwall）：走廊北牆門 640-676／850-886、南牆門 700-736／850-886、
+       北隔間門 y170-206、南隔間門 y360-396，皆為真開口 */
+    O(574,244,66,14,'intwall'), O(676,244,174,14,'intwall'), O(886,244,80,14,'intwall'),
+    O(574,302,126,14,'intwall'), O(736,302,114,14,'intwall'), O(886,302,80,14,'intwall'),
+    O(763,124,14,46,'intwall'), O(763,206,14,38,'intwall'),
+    O(763,316,14,44,'intwall'), O(763,396,14,40,'intwall'),
+    /* 家具：高櫃 tall 擋視線、桌椅 low cover 蹲伏隱蔽 */
+    O(578,332,26,68,'cabinet','書櫃'), O(618,366,80,30,'desk','接待櫃台'),
+    O(640,404,20,20,'chair'), O(668,404,20,20,'chair'),
+    O(584,128,100,24,'cabinet','書櫃'), O(700,150,56,28,'desk','辦公桌'),
+    O(600,188,84,30,'desk','會議桌'), O(724,186,20,20,'chair'),
+    O(796,128,124,24,'cabinet','檔案櫃'), O(796,182,124,24,'cabinet','檔案櫃'),
+    O(792,214,44,24,'desk','辦公桌'),
+    O(826,352,100,34,'desk','軍官辦公桌'), O(866,392,20,20,'chair'),
+    O(938,324,24,84,'cabinet','書櫃'), O(796,404,84,26,'desk','沙發'),
+    O(784,324,24,56,'cabinet','檔案櫃'),
+    /* 庭院圍牆：西牆柵門 gap y380-428、南牆柵門 gap 640-688（真開口） */
+    O(300,60,730,14,'wall'), O(1016,60,14,510,'wall'),
+    O(300,60,14,320,'wall'), O(300,428,14,142,'wall'),
+    O(300,556,340,14,'wall'), O(688,556,342,14,'wall'),
+    /* 庭院掩體 */
+    O(344,364,16,72,'low'), O(430,360,54,34,'crate'), O(430,150,54,34,'crate'),
+    O(760,458,56,30,'crate'), O(452,486,52,30,'crate')
+  ],
+  bushes:[{x:232,y:176,r:44},{x:238,y:556,r:50},{x:372,y:104,r:38},{x:468,y:532,r:38}],
+  mines:[{x:262,y:404},{x:664,y:584}],
+  barrels:[{x:486,y:452},{x:506,y:466},{x:998,y:500}],
+  items:[{id:'doc',type:'doc',x:940,y:167,label:'機密文件'}],
+  plantTargets:[], prisoner:null, searchlights:[],
+  enemies:[
+    E(400,320,[[400,140],[400,500]]),                 /* 西庭院巡邏 */
+    E(760,505,[[520,505],[940,505]]),                 /* 南庭院巡邏 */
+    E(664,520,[],'mg',Math.PI/2),                     /* 正門前機槍哨 */
+    E(500,280,[[470,280],[700,280]]),                 /* 巡邏進出西側門↔走廊 */
+    E(668,340,[[620,340],[720,340]]),                 /* 門廳巡邏 */
+    E(770,280,[[600,280],[940,280]]),                 /* 走廊巡邏 */
+    E(658,231,[],'guard',Math.PI/2),                  /* 辦公室守衛面對房門 */
+    E(868,225,[],'guard',Math.PI/2),                  /* 檔案室守衛面對房門 */
+    E(878,330,[[830,330],[922,330]],'officer')        /* 軍官室指揮官 */
+  ],
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。庭院西牆與南牆柵門是真開口；指揮部正門（南牆）與西側門可進入——任一隊員跨過門檻，屋頂與上層牆體自動淡出、鏡頭拉近，全員離開建築後恢復。室內高櫃完全擋視線，桌子是低掩體（蹲伏隱蔽），門洞視線可穿、牆段照常擋。機密文件在東北檔案室、指揮官在東南軍官室；間諜（6）易容混入室內最穩妥。'
 }];
 
 /* ---------- 全域狀態 ---------- */
@@ -918,6 +992,10 @@ function newState(mi, diff){
     routeMarks:[], blockMarks:[],
     alarm:0, alarmEvents:0, reinforced:false, kills:0, stuns:0, shots:0,
     revealUntil:0, boomTimer:-1, hintStage:0, logN:0,
+    /* interior transition (mission 4): roofFade 0=roof opaque, 1=faded to
+       a ghost outline; driven by "any commando inside" in the main loop,
+       drawing-only — LOS/collision never read it */
+    roofFade:0, insideNow:false, enteredOnce:false,
     objectives:[]
   };
   /* safety net: nobody starts inside a footprint (map points are
@@ -937,11 +1015,15 @@ function objectivesFor(mi){
     {id:'plantA', text:'在油槽 A 安裝炸藥（工兵）'},
     {id:'plantB', text:'在油槽 B 安裝炸藥（工兵）'},
     {id:'extract', text:'引爆前全員撤至東南碼頭'}];
-  return [
+  if(mi===2) return [
     {id:'intel', text:'竊取港口佈防圖'},
     {id:'rescue', text:'救出牢房門外的戰俘'},
     {id:'escort', text:'護送戰俘抵達碼頭小艇'},
     {id:'extract', text:'全員撤離港口'}];
+  return [
+    {id:'doc', text:'進入檔案室竊取機密文件'},
+    {id:'officer', text:'刺殺軍官室內的指揮官'},
+    {id:'extract', text:'全員撤回西側公路撤離點'}];
 }
 
 /* ---------- 幾何 / 碰撞 ---------- */
@@ -1002,7 +1084,10 @@ function distToSeg(px,py,x1,y1,x2,y2){
    不擋——路燈細桿（4.4 寬）、印刷小草/花、地雷、橋柱、文件：都畫得
    明顯不是掩體。高處觀察者（探照燈）可越過 low，仍被 tall 截斷。 */
 const OCC_TIER={building:'tall',cell:'tall',wall:'tall',climbwall:'tall',tank:'tall',
-  crate:'tall',tower:'low',aa:'low',low:'low'};
+  crate:'tall',tower:'low',aa:'low',low:'low',
+  /* enterable building (mission 4): exterior/interior wall segments and
+     tall cabinets block sight fully; desks/chairs are low cover */
+  extwall:'tall',intwall:'tall',cabinet:'tall',desk:'low',chair:'low'};
 function rectOcc(x,y,w,h,tier,src){
   return {shape:'rect',x:x,y:y,w:w,h:h,tier:tier,src:src,
     cx:x+w/2,cy:y+h/2,boundR:Math.hypot(w,h)/2};
@@ -1087,6 +1172,59 @@ function wallGates(m){
     }
   }
   return gates;
+}
+/* 可進入建築的門洞（第 4 關）：與圍牆柵門同一原則——外牆/內牆在地圖
+   資料裡拆成牆段，段與段之間的缺口就是門洞，footprint/碰撞/尋路/視線
+   共用同一份缺口幾何：門洞處沒有遮擋體，角色可走過、視線可穿門洞，
+   兩側牆段照常完全擋視線。繪圖層據此畫門檻與開啟平靠牆面的門扇，
+   不另存一份尺寸。inner = 朝向建築中心的方向（沿通道軸正負號）；
+   門扇平靠面：外牆門靠外牆面、內牆門靠朝中心側牆面，門扇 footprint
+   只供深度排序（薄矩形貼牆），不佔通道、不擋視線邏輯。 */
+function doorOpenings(m){
+  if(!m.interior) return [];
+  if(m._doors) return m._doors;
+  const inn=m.interior, cx=inn.x+inn.w/2, cy=inn.y+inn.h/2;
+  const groups=new Map();
+  for(const o of m.obstacles){
+    if(o.type!=='extwall'&&o.type!=='intwall') continue;
+    const horiz=o.w>=o.h;
+    const key=o.type+(horiz?'h'+o.y+'_'+o.h:'v'+o.x+'_'+o.w);
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(o);
+  }
+  const doors=[];
+  for(const segs of groups.values()){
+    const type=segs[0].type, horiz=segs[0].w>=segs[0].h;
+    const sorted=segs.slice().sort((a,b)=>horiz?a.x-b.x:a.y-b.y);
+    for(let i=0;i<sorted.length-1;i++){
+      const a=sorted[i], b=sorted[i+1];
+      const gapStart=horiz?a.x+a.w:a.y+a.h;
+      const gap=(horiz?b.x:b.y)-gapStart;
+      if(gap<28||gap>64) continue;
+      const d=horiz
+        ? {x:gapStart,y:a.y,w:gap,h:a.h,horiz:true,type:type,
+           inner:(a.y+a.h/2)<cy?1:-1}
+        : {x:a.x,y:gapStart,w:a.w,h:gap,horiz:false,type:type,
+           inner:(a.x+a.w/2)<cx?1:-1};
+      /* folded-open leaf flat against the wall face beside the gap */
+      const side=type==='extwall'?-d.inner:d.inner;
+      const len=gap-3, hv=Math.sin(d.x*127.1+d.y*311.7)*43758.5453;
+      const hingeStart=(hv-Math.floor(hv))<0.5;
+      if(horiz){
+        const ly=side>0?d.y+d.h+0.4:d.y-2.8;
+        d.leaf={x:hingeStart?d.x-len:d.x+d.w,y:ly,w:len,h:2.4};
+        d.hinge=[hingeStart?d.x:d.x+d.w,side>0?d.y+d.h:d.y];
+      }else{
+        const lx=side>0?d.x+d.w+0.4:d.x-2.8;
+        d.leaf={x:lx,y:hingeStart?d.y-len:d.y+d.h,w:2.4,h:len};
+        d.hinge=[side>0?d.x+d.w:d.x,hingeStart?d.y:d.y+d.h];
+      }
+      d.side=side;
+      doors.push(d);
+    }
+  }
+  m._doors=doors;
+  return doors;
 }
 function dynamicOccluders(){
   const list=[];
@@ -1325,6 +1463,7 @@ function makeDecor(mi,m){
   let placed=0, guard=0;
   while(placed<17&&guard++<30000){
     const x=36+rnd()*(W-72), y=40+rnd()*(H-80);
+    if(m.interior&&inRect(x,y,m.interior,14)) continue;  /* no trees indoors */
     if(inWaterAt(x,y,m)) continue;
     if(m.roads.some(r=>inRect(x,y,r,16))) continue;
     /* 46px clearance: a trunk must never seal a narrow corridor between
@@ -1370,6 +1509,7 @@ function makeDecor(mi,m){
   };
   const spotValid=(d,x,y)=>{
     if(x<30||y<34||x>W-30||y>H-34) return false;
+    if(m.interior&&inRect(x,y,m.interior,14)) return false;
     if(inWaterAt(x,y,m)) return false;
     if(m.roads.some(r=>inRect(x,y,r,16))) return false;
     if(m.obstacles.some(o=>inRect(x,y,o,46))) return false;
@@ -1437,6 +1577,7 @@ function makeLamps(m,decor){
     /* 30px from every footprint: the slot between a lamp post (r3) and
        a bush/crate must be clearly wider than the 22px body, never an
        ambiguous 17-27px throat the player misjudges */
+    if(m.interior&&inRect(x,y,m.interior,8)) return false;
     if(inWaterAt(x,y,m)||insideSolid(x,y,30)) return false;
     if(inRect(x,y,m.extract,15)) return false;
     if(m.spawn.some(p=>Math.hypot(x-p[0],y-p[1])<30)) return false;
@@ -1459,13 +1600,13 @@ function makeLamps(m,decor){
     if(o.type==='building'||o.type==='cell'){
       const x=o.x+o.w/2+40, y=o.y+o.h+24;
       if(clearPost(x,y)) spots.push({x:x,y:y,r:105,post:true});
-      else if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)) spots.push({x:x,y:y,r:105,post:false});
+      else if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)&&!(m.interior&&inRect(x,y,m.interior,8))) spots.push({x:x,y:y,r:105,post:false});
     }else if(o.type==='tower'||o.type==='aa'){
       const x=o.x+o.w/2, y=o.y+o.h+22;
-      if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)) spots.push({x:x,y:y,r:88,post:false});
+      if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)&&!(m.interior&&inRect(x,y,m.interior,8))) spots.push({x:x,y:y,r:88,post:false});
     }else if(o.type==='tank'){
       const x=o.x+o.w/2, y=o.y+o.h+30;
-      if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)) spots.push({x:x,y:y,r:80,post:false});
+      if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)&&!(m.interior&&inRect(x,y,m.interior,8))) spots.push({x:x,y:y,r:80,post:false});
     }
   }
   for(const r of m.roads){
@@ -1473,7 +1614,7 @@ function makeLamps(m,decor){
        light pool but loses the solid post */
     const roadLamp=(x,y)=>{
       if(clearPost(x,y)) spots.push({x:x,y:y,r:92,post:true});
-      else if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2))
+      else if(!inWaterAt(x,y,m)&&!insideSolid(x,y,2)&&!(m.interior&&inRect(x,y,m.interior,8)))
         spots.push({x:x,y:y,r:92,post:false});
     };
     if(r.w>r.h){ let k=0; for(let x=150;x<r.x+r.w-60;x+=300,k++)
@@ -2994,10 +3135,13 @@ function checkObjectives(){
   }else if(S.mi===1){
     set('plantA',S.plants[0].planted||S.plants[0].exploded);
     set('plantB',S.plants[1].planted||S.plants[1].exploded);
-  }else{
+  }else if(S.mi===2){
     set('intel',S.items[0].taken);
     set('rescue',S.prisoner.freed);
     set('escort',S.prisoner.freed&&inExtract(S.prisoner.x,S.prisoner.y));
+  }else{
+    set('doc',S.items[0].taken);
+    set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
   }
   const pre=objs.filter(o=>o.id!=='extract').every(o=>o.done);
   const allIn=S.commandos.every(c=>c.alive&&inExtract(c.x,c.y));
@@ -3024,7 +3168,7 @@ function endMission(win,reason){
     '<div><b>'+S.stuns+'</b><span>擊暈</span></div>'+
     '<div><b>'+['平靜','可疑','警戒','全面警報'][S.alarm]+'</b><span>最高警戒</span></div>'+
     '<div><b>'+DIFF[S.diff].label+'</b><span>難度</span></div>';
-  $('nextBtn').style.display=(win&&S.mi<2)?'':'none';
+  $('nextBtn').style.display=(win&&S.mi<MISSIONS.length-1)?'':'none';
   $('endOverlay').classList.add('on');
   if(win) sfx.good(); else sfx.bad();
   buildMissionCards();
@@ -3292,12 +3436,73 @@ function buildTerrain(){
                      :[[b.x-3,b.y+6],[b.x+b.w-3,b.y+6],[b.x-3,b.y+b.h-12],[b.x+b.w-3,b.y+b.h-12]];
     for(const p of posts){ g.fillRect(p[0],p[1],6,6); g.strokeStyle=INK; g.lineWidth=1.4; g.strokeRect(p[0],p[1],6,6); }
   }
+  /* enterable building interior floor (mission 4): printed wood planks per
+     room, rugs and a corridor runner, door thresholds with swing arcs.
+     Part of the ground sheet under the roof shell — hidden while the roof
+     is opaque, revealed by the roof fade; same world coordinates as the
+     logic footprints, so the floor plan the player reads is the real one */
+  if(m.interior){
+    const inn=m.interior;
+    g.fillStyle='#463723'; g.fillRect(inn.x,inn.y,inn.w,inn.h);
+    for(const rm of inn.rooms){
+      g.fillStyle=rm.floor; g.fillRect(rm.x,rm.y,rm.w,rm.h);
+      g.strokeStyle='rgba(20,14,8,.35)'; g.lineWidth=1.4; g.beginPath();
+      for(let py=rm.y+14;py<rm.y+rm.h;py+=14){ g.moveTo(rm.x,py); g.lineTo(rm.x+rm.w,py); }
+      g.stroke();
+      g.strokeStyle='rgba(198,222,246,.10)'; g.lineWidth=1; g.beginPath();
+      for(let py=rm.y+15.5;py<rm.y+rm.h;py+=14){ g.moveTo(rm.x,py); g.lineTo(rm.x+rm.w,py); }
+      g.stroke();
+      g.strokeStyle='rgba(20,14,8,.30)'; g.lineWidth=1.3; g.beginPath();
+      let row=0;
+      for(let py=rm.y;py<rm.y+rm.h;py+=14,row++)
+        for(let px=rm.x+((row%2)*46+30);px<rm.x+rm.w;px+=92){
+          g.moveTo(px,py); g.lineTo(px,Math.min(py+14,rm.y+rm.h)); }
+      g.stroke();
+    }
+    const rug=(x,y,w,h,base,border)=>{
+      g.fillStyle='rgba(10,16,28,.35)'; g.fillRect(x+3,y+4,w,h);
+      g.fillStyle=base; g.fillRect(x,y,w,h);
+      g.strokeStyle=border; g.lineWidth=3; g.strokeRect(x+3.5,y+3.5,w-7,h-7);
+      g.strokeStyle='rgba(226,215,186,.4)'; g.lineWidth=1.4;
+      g.setLineDash([7,6]); g.strokeRect(x+9,y+9,w-18,h-18); g.setLineDash([]);
+      g.strokeStyle=INK; g.lineWidth=1.6; g.strokeRect(x,y,w,h);
+    };
+    rug(584,266,372,28,'#6e3a30','#8a4a38');       /* corridor runner */
+    rug(606,326,128,100,'#3e4a5a','#54657a');      /* lobby */
+    rug(796,330,152,98,'#5a2e2e','#7a4040');       /* officer */
+    rug(596,140,150,84,'#44503c','#5a6a4e');       /* office */
+    rug(788,156,168,18,'#54402c','#6e5438');       /* archive aisle */
+    /* door thresholds + printed swing arcs, from the same wall-segment
+       gaps the logic uses (doorOpenings) */
+    for(const d of doorOpenings(m)){
+      const tx=d.horiz?d.x:d.x-9, ty=d.horiz?d.y-9:d.y;
+      const tw=d.horiz?d.w:d.w+18, th2=d.horiz?d.h+18:d.h;
+      g.fillStyle='#7a5c38'; g.fillRect(tx,ty,tw,th2);
+      g.strokeStyle='rgba(20,14,8,.55)'; g.lineWidth=1.5; g.beginPath();
+      if(d.horiz) for(let px=tx+8;px<tx+tw;px+=9){ g.moveTo(px,ty+1); g.lineTo(px,ty+th2-1); }
+      else for(let py=ty+8;py<ty+th2;py+=9){ g.moveTo(tx+1,py); g.lineTo(tx+tw-1,py); }
+      g.stroke();
+      g.strokeStyle='rgba(226,215,186,.65)'; g.lineWidth=1.6; g.setLineDash([6,5]);
+      g.strokeRect(tx+1,ty+1,tw-2,th2-2); g.setLineDash([]);
+      const len=(d.horiz?d.w:d.h)-3, hx=d.hinge[0], hy=d.hinge[1];
+      const dirC=d.horiz?(hx<=d.x?1:-1):(hy<=d.y?1:-1);
+      g.strokeStyle='rgba(226,215,186,.30)'; g.lineWidth=1.6; g.setLineDash([5,6]);
+      g.beginPath();
+      for(let i=0;i<=16;i++){
+        const t=i/16*Math.PI, c=Math.cos(t)*len*dirC, s=Math.sin(t)*len*d.side;
+        const px=d.horiz?hx+c:hx+s, py=d.horiz?hy+s:hy+c;
+        i?g.lineTo(px,py):g.moveTo(px,py);
+      }
+      g.stroke(); g.setLineDash([]);
+    }
+  }
   /* bush contact shadows are the occluder-circle union, drawn with the
      bush over the vision cone so they align with it at any azimuth */
   /* printed grass tufts and flower dots, kept off roads and water */
   for(let i=0;i<340;i++){
     const x=rnd()*W,y=rnd()*H;
     if(inWaterAt(x,y)) continue;
+    if(m.interior&&inRect(x,y,m.interior,4)) continue;  /* no grass indoors */
     if(m.roads.some(r=>inRect(x,y,r,2))) continue;
     const sd=i*1.31;
     g.strokeStyle=hash2(sd,1)<0.5?'rgba(52,86,58,.8)':'rgba(74,110,72,.8)';
@@ -3324,7 +3529,9 @@ function buildTerrain(){
   }
   lamps=S.lamps;
   g.globalCompositeOperation='lighter';
-  for(const lp of lamps){
+  /* outdoor lamp pools + interior ceiling-lamp pools (the interior pools
+     sit under the roof shell, so they only show once the roof fades) */
+  for(const lp of (m.interior?lamps.concat(m.interior.lamps):lamps)){
     const pg=g.createRadialGradient(lp.x,lp.y,4,lp.x,lp.y,lp.r);
     pg.addColorStop(0,'rgba(255,196,105,.40)');
     pg.addColorStop(0.45,'rgba(247,170,80,.20)');
@@ -3655,7 +3862,7 @@ function gableRoof(g,top,roofH,roofHex,gableHex){
     quadPath(g,quad); g.fillStyle=shade(roofHex,f); g.fill();
     const w=Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]);
     const h=Math.max(8,Math.hypot(quad[3][0]-quad[0][0],quad[3][1]-quad[0][1]));
-    facePrint(g,quad,w,h,shinglePrint(shade(roofHex,f)));
+    facePrint(g,quad,w,h,shinglePrint(roofHex,f));
     quadPath(g,quad); cut(g,1.8);
   };
   const gable=(tri,f)=>{
@@ -3694,11 +3901,11 @@ function windowsPrint(g,x,y,w,h,lit,sd,avoidCx){
     lipLine(g,wx+1,wy+1,wx+ww-1,wy+1);
   }
 }
-function shinglePrint(roof){ return (g,x,y,w,h)=>{
+function shinglePrint(roof,f0){ return (g,x,y,w,h)=>{
   const rows=Math.max(2,Math.floor(h/15));
   for(let r=0;r<rows;r++){
     const ry=y+r*h/rows;
-    g.fillStyle=shade(roof,r%2?-0.08:0.05); g.fillRect(x,ry,w,h/rows+1);
+    g.fillStyle=shade(roof,(f0||0)+(r%2?-0.08:0.05)); g.fillRect(x,ry,w,h/rows+1);
     g.strokeStyle='rgba(14,22,36,.45)'; g.lineWidth=1.6;
     g.beginPath(); g.moveTo(x,ry+h/rows);
     for(let cx=x;cx<x+w;cx+=22){ g.quadraticCurveTo(cx+11,ry+h/rows+4.5,cx+22,ry+h/rows); }
@@ -4044,7 +4251,234 @@ function drawObstacle(g,o){
       g.fillStyle='#3a4438'; g.beginPath(); g.arc(piv[0],piv[1],8.5,0,7); g.fill(); cut(g,1.6);
       if(o.label){ const lp=proj(occ.cx,occ.cy,legH+62); paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620'}); }
     }
+  }else if(o.type==='extwall'){
+    /* enterable building exterior wall, lower plinth band (z0-15) that
+       always stays solid; the upper band + roof are the fading shell
+       (drawShell). Plinth footprint = the wall segment footprint. */
+    const face='#6d5f4a';
+    contactRect(g,o,52);
+    extrudeQuad(g,baseQuadRect(o),15,face,
+      {front:brickPrint(face),east:brickPrint(face),
+       west:brickPrint(face),north:brickPrint(face)},
+      {topHex:shade(face,0.18)});
+  }else if(o.type==='intwall'){
+    /* interior partition (H26, below figure height so heads read over it):
+       plaster print with wainscot band; footprint = occluder, door gaps
+       are real openings with folded-open leaves (drawDoorLeaf) */
+    const face='#8a7a5c';
+    contactRect(g,o,26);
+    const plaster=(g2,x,y,w,h)=>{
+      brickPrint(face)(g2,x,y,w,h);
+      g2.fillStyle='rgba(74,58,38,.85)'; g2.fillRect(x,y+h*0.62,w,h*0.38);
+      g2.strokeStyle='rgba(20,14,8,.6)'; g2.lineWidth=1.5;
+      g2.beginPath(); g2.moveTo(x,y+h*0.62); g2.lineTo(x+w,y+h*0.62); g2.stroke();
+      g2.strokeStyle='rgba(198,222,246,.35)'; g2.lineWidth=1.2;
+      g2.beginPath(); g2.moveTo(x,y+h*0.62+1.6); g2.lineTo(x+w,y+h*0.62+1.6); g2.stroke();
+      /* framed picture print on long partitions */
+      if(w>90){ const px=x+w/2-13, py=y+h*0.14;
+        g2.fillStyle='#2c3844'; g2.fillRect(px,py,26,h*0.4);
+        g2.strokeStyle='#c9a43e'; g2.lineWidth=2; g2.strokeRect(px,py,26,h*0.4);
+        starPath(g2,px+13,py+h*0.2,5); g2.fillStyle='#d95434'; g2.fill(); }
+    };
+    extrudeQuad(g,baseQuadRect(o),26,face,
+      {front:plaster,east:plaster,west:plaster,north:plaster},
+      {topHex:shade(face,0.16)});
+  }else if(o.type==='cabinet'){
+    /* tall cabinet (H46, over a person): filing drawers or book shelves
+       printed on every face, footprint = the tall occluder */
+    const face='#5d4630', books=o.label==='書櫃';
+    contactRect(g,o,46);
+    const frontPrint=(g2,x,y,w,h)=>{
+      if(books){
+        const rows=3;
+        for(let r=0;r<rows;r++){
+          const ry=y+3+r*(h-6)/rows, rh=(h-6)/rows;
+          g2.fillStyle='rgba(20,14,8,.55)'; g2.fillRect(x+2,ry+rh-3,w-4,3);
+          let bx=x+3;
+          while(bx<x+w-6){
+            const bw=4+hash2(sd+r,bx)*4.5;
+            const cols=['#7a3a2e','#3e4a5a','#54603c','#8a6d3f','#5a3a4e','#74604a'];
+            g2.fillStyle=cols[Math.floor(hash2(bx,sd+r)*cols.length)];
+            g2.fillRect(bx,ry+1.5,Math.min(bw,x+w-3-bx),rh-5);
+            g2.strokeStyle='rgba(20,14,8,.6)'; g2.lineWidth=0.9;
+            g2.strokeRect(bx,ry+1.5,Math.min(bw,x+w-3-bx),rh-5);
+            bx+=bw+0.8;
+          }
+        }
+      }else{
+        const rows=4;
+        for(let r=0;r<rows;r++){
+          const ry=y+2.5+r*(h-5)/rows, rh=(h-5)/rows;
+          g2.fillStyle=r%2?'#66502f':'#715836';
+          g2.fillRect(x+2.5,ry,w-5,rh-2);
+          g2.strokeStyle='rgba(20,14,8,.65)'; g2.lineWidth=1.4;
+          g2.strokeRect(x+2.5,ry,w-5,rh-2);
+          g2.fillStyle='#e2d7ba'; g2.fillRect(x+w/2-7,ry+rh*0.22,14,4.6);
+          g2.strokeStyle=INK; g2.lineWidth=0.9;
+          g2.strokeRect(x+w/2-7,ry+rh*0.22,14,4.6);
+          g2.fillStyle='#2b3038'; g2.fillRect(x+w/2-6,ry+rh*0.62,12,2.6);
+        }
+      }
+    };
+    extrudeQuad(g,baseQuadRect(o),46,face,
+      {front:frontPrint,east:plankPrint(true),west:plankPrint(true),north:frontPrint,
+       top:(g2,x,y,w,h)=>{ plankPrint(false)(g2,x,y,w,h);
+         g2.fillStyle='#e6dab8'; g2.fillRect(x+w*0.18,y+h*0.2,w*0.3,h*0.55);
+         g2.strokeStyle=INK; g2.lineWidth=1.1;
+         g2.strokeRect(x+w*0.18,y+h*0.2,w*0.3,h*0.55);
+         g2.strokeStyle='rgba(14,22,36,.6)'; g2.lineWidth=1.2;
+         for(let i=0;i<3;i++){ g2.beginPath();
+           g2.moveTo(x+w*0.22,y+h*(0.32+i*0.16));
+           g2.lineTo(x+w*0.44,y+h*(0.32+i*0.16)); g2.stroke(); } }},
+      {topHex:shade(face,0.12)});
+  }else if(o.type==='desk'){
+    /* desk / counter / sofa (H16 low cover: crouch behind it to hide,
+       standing figure reads over it); footprint = the low occluder */
+    const sofa=o.label==='沙發';
+    const face=sofa?'#4a3f4e':'#6b4f30';
+    contactRect(g,o,sofa?30:16);
+    const frontPrint=(g2,x,y,w,h)=>{
+      if(sofa){
+        g2.strokeStyle='rgba(14,10,20,.6)'; g2.lineWidth=1.6;
+        for(let i=1;i<3;i++){ g2.beginPath();
+          g2.moveTo(x+w*i/3,y+1); g2.lineTo(x+w*i/3,y+h-1); g2.stroke(); }
+        g2.fillStyle='rgba(198,222,246,.22)'; g2.fillRect(x,y,w,2.4);
+      }else{
+        /* drawer pedestals + knee hole */
+        g2.fillStyle='rgba(20,14,8,.5)';
+        g2.fillRect(x+w*0.36,y+2,w*0.28,h-2);
+        for(const fx of [0.04,0.72]){
+          g2.strokeStyle='rgba(20,14,8,.65)'; g2.lineWidth=1.4;
+          g2.strokeRect(x+w*fx,y+2,w*0.24,h-4);
+          g2.beginPath(); g2.moveTo(x+w*fx,y+h/2);
+          g2.lineTo(x+w*(fx+0.24),y+h/2); g2.stroke();
+          g2.fillStyle='#2b3038';
+          g2.fillRect(x+w*(fx+0.09),y+h*0.3,7,2.2);
+          g2.fillRect(x+w*(fx+0.09),y+h*0.72,7,2.2);
+        }
+      }
+    };
+    const top=extrudeQuad(g,baseQuadRect(o),16,face,
+      {front:frontPrint,east:plankPrint(true),west:plankPrint(true),north:frontPrint,
+       top:(g2,x,y,w,h)=>{
+         if(sofa){
+           g2.strokeStyle='rgba(14,10,20,.55)'; g2.lineWidth=1.7;
+           for(let i=1;i<3;i++){ g2.beginPath();
+             g2.moveTo(x+w*i/3,y+2); g2.lineTo(x+w*i/3,y+h-2); g2.stroke(); }
+           g2.strokeStyle='rgba(198,222,246,.25)'; g2.lineWidth=1.3;
+           g2.strokeRect(x+2.5,y+2.5,w-5,h-5);
+         }else{
+           plankPrint(false)(g2,x,y,w,h);
+           /* papers + inkwell + lamp base printed on the desktop */
+           g2.fillStyle='#e6dab8';
+           g2.fillRect(x+w*0.14,y+h*0.18,w*0.26,h*0.6);
+           g2.strokeStyle=INK; g2.lineWidth=1.1;
+           g2.strokeRect(x+w*0.14,y+h*0.18,w*0.26,h*0.6);
+           g2.strokeStyle='rgba(14,22,36,.6)'; g2.lineWidth=1.2;
+           for(let i=0;i<3;i++){ g2.beginPath();
+             g2.moveTo(x+w*0.18,y+h*(0.32+i*0.17));
+             g2.lineTo(x+w*0.36,y+h*(0.32+i*0.17)); g2.stroke(); }
+           g2.fillStyle='#b03a28'; g2.beginPath();
+           g2.arc(x+w*0.36,y+h*0.68,2.6,0,7); g2.fill();
+           g2.fillStyle='#2c3844'; g2.beginPath();
+           g2.arc(x+w*0.82,y+h*0.4,3.6,0,7); g2.fill(); cut(g2,1);
+           g2.fillStyle='#f2c96e'; g2.beginPath();
+           g2.arc(x+w*0.82,y+h*0.4,1.8,0,7); g2.fill();
+         } }},
+      {topHex:shade(face,0.14)});
+    if(sofa){
+      /* backrest along the north edge, inside the same footprint */
+      extrudeQuad(g,baseQuadRect({x:o.x,y:o.y,w:o.w,h:8},16),14,shade(face,-0.06),
+        {front:(g2,x,y,w,h)=>{
+           g2.strokeStyle='rgba(14,10,20,.55)'; g2.lineWidth=1.6;
+           for(let i=1;i<3;i++){ g2.beginPath();
+             g2.moveTo(x+w*i/3,y+1); g2.lineTo(x+w*i/3,y+h-1); g2.stroke(); } }},
+        {topHex:shade(face,0.08)});
+    }
+  }else if(o.type==='chair'){
+    /* chair (seat H12 + backrest to H26, low cover); footprint = seat */
+    const face='#5d4630';
+    contactRect(g,o,26);
+    extrudeQuad(g,baseQuadRect(o),12,face,
+      {front:plankPrint(false),east:plankPrint(true),
+       west:plankPrint(true),north:plankPrint(false),
+       top:(g2,x,y,w,h)=>{ g2.fillStyle='#6e3a30';
+         g2.fillRect(x+2,y+2,w-4,h-4);
+         g2.strokeStyle='rgba(20,10,8,.6)'; g2.lineWidth=1.3;
+         g2.strokeRect(x+2,y+2,w-4,h-4); }},
+      {topHex:shade(face,0.12)});
+    extrudeQuad(g,baseQuadRect({x:o.x+2,y:o.y,w:o.w-4,h:5},12),14,face,
+      {front:(g2,x,y,w,h)=>{ g2.strokeStyle='rgba(20,14,8,.6)';
+         g2.lineWidth=1.5; g2.beginPath();
+         g2.moveTo(x+2,y+h*0.45); g2.lineTo(x+w-2,y+h*0.45); g2.stroke(); }},
+      {topHex:shade(face,0.1)});
   }
+}
+/* 屋頂殼層（第 4 關）：外牆上層牆帶（z15-52，含亮窗印刷）＋紙雕斜屋頂
+   ＋建築名牌，是一個獨立繪圖層。任一隊員進入建築 footprint 內時，
+   S.roofFade 由主迴圈以約 0.45 秒 ease 推向 1，殼層 alpha 淡到
+   屋頂 0.12／上層牆 0.16 的淡淡輪廓露出室內；全員離開後淡回不透明。
+   淡出只影響繪圖透明度——LOS/碰撞/尋路完全不讀 roofFade，牆照常擋
+   視線、視野錐陰影照常。敵人在室內而玩家全在室外時不淡出（不能透視），
+   但其視野錐與警戒提示照常顯示。 */
+function drawShell(g){
+  const inn=S.m.interior, th=S.m.theme;
+  if(!inn) return;
+  const f=clamp(S.roofFade||0,0,1), k=f*f*(3-2*f);   /* smoothstep ease */
+  const face='#87765a';
+  const upperPrint=sd=>(g2,x,y,w,h)=>{
+    brickPrint(face)(g2,x,y,w,h);
+    windowsPrint(g2,x,y,w,h,true,sd);
+  };
+  g.globalAlpha=1-(1-0.16)*k;
+  for(const o of S.m.obstacles){
+    if(o.type!=='extwall') continue;
+    const sd=o.x*0.37+o.y*0.73;
+    extrudeQuad(g,baseQuadRect(o,15),37,face,
+      {front:upperPrint(sd),east:upperPrint(sd+3),
+       west:upperPrint(sd+6),north:upperPrint(sd+9)},
+      {top:false});
+  }
+  g.globalAlpha=1-(1-0.12)*k;
+  const roofRect={x:inn.x-6,y:inn.y-6,w:inn.w+12,h:inn.h+12};
+  gableRoof(g,baseQuadRect(roofRect,52),20,th.roof,shade(face,-0.12));
+  g.globalAlpha=1-k*0.88;
+  const lp=proj(inn.x+inn.w*0.32,inn.y+inn.h*0.82,64);
+  paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof});
+  g.globalAlpha=1;
+}
+/* 開啟的門扇：平靠牆面（外牆門靠外牆面、內牆門靠朝中心側），門洞保持
+   完全暢通——所見開口寬度就是邏輯開口寬度。門扇幾何由 doorOpenings
+   從牆段缺口推導，與碰撞/視線共用同一份缺口。 */
+function drawDoorLeaf(g,d){
+  const leafH=34, L=d.leaf;
+  const horizLeaf=L.w>=L.h;
+  const pts=horizLeaf
+    ? [[L.x,L.y+L.h/2,0],[L.x+L.w,L.y+L.h/2,0],
+       [L.x+L.w,L.y+L.h/2,leafH],[L.x,L.y+L.h/2,leafH]]
+    : [[L.x+L.w/2,L.y,0],[L.x+L.w/2,L.y+L.h,0],
+       [L.x+L.w/2,L.y+L.h,leafH],[L.x+L.w/2,L.y,leafH]];
+  const quad=pts.map(p=>proj(p[0],p[1],p[2]));
+  const nx=d.horiz?0:d.side, ny=d.horiz?d.side:0;
+  quadPath(g,quad);
+  g.fillStyle=shade('#6e4c2c',faceShadeN(nx,ny)); g.fill();
+  const w=Math.max(6,Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]));
+  facePrint(g,quad,w,leafH,(g2,x,y,w2,h)=>{
+    g2.strokeStyle='rgba(20,14,8,.6)'; g2.lineWidth=1.5; g2.beginPath();
+    for(let i=1;i<4;i++){ g2.moveTo(x+w2*i/4,y+1); g2.lineTo(x+w2*i/4,y+h-1); }
+    g2.stroke();
+    g2.fillStyle='rgba(32,22,12,.55)';
+    g2.fillRect(x+1,y+4.5,w2-2,4.4);
+    g2.fillRect(x+1,y+h-9,w2-2,4.4);
+    g2.strokeStyle='rgba(32,22,12,.55)'; g2.lineWidth=4;
+    g2.beginPath(); g2.moveTo(x+3,y+h-6.5); g2.lineTo(x+w2-3,y+6.5); g2.stroke();
+    /* ring handle near the free edge */
+    g2.fillStyle='#2b3038'; g2.fillRect(x+w2-8,h/2-4.5,4.6,9);
+    g2.strokeStyle='#d9b45e'; g2.lineWidth=2;
+    g2.beginPath(); g2.arc(x+w2-5.7,h/2+2.6,3.4,0,7); g2.stroke();
+  });
+  quadPath(g,quad); cut(g,1.7);
+  lipLine(g,quad[3][0]+0.8,quad[3][1]+0.8,quad[2][0]-0.8,quad[2][1]+0.8);
 }
 /* A 類：圍牆柵門是真開口。門洞幾何由 wallGates 從牆段推導，與
    footprint/碰撞/尋路/視線共用同一份缺口：門洞處無遮擋體，角色可
@@ -5480,6 +5914,22 @@ function render(now){
       ()=>drawGate(g,gt,'upright'),
       {kind:'object',src:'gate',shapes:gateShapes(gt)});
   }
+  /* enterable building: roof shell (fades when a commando is inside) and
+     folded-open door leaves. The shell is an object whose footprint is the
+     whole building, so depth sorting hides interior figures under the
+     opaque roof and keeps exterior figures in front of the facade. */
+  if(S.m.interior){
+    const inn=S.m.interior;
+    push(rectKey(inn),inn.x+inn.w/2,inn.y+inn.h/2,
+      Math.hypot(inn.w,inn.h)/2+170,()=>drawShell(g),
+      {kind:'object',src:'shell',
+       shapes:[rectOcc(inn.x,inn.y,inn.w,inn.h,'tall','shell')]});
+    for(const d of doorOpenings(S.m))
+      push(rectKey(d.leaf)+0.01,d.leaf.x+d.leaf.w/2,d.leaf.y+d.leaf.h/2,110,
+        ()=>drawDoorLeaf(g,d),
+        {kind:'object',src:'door',
+         shapes:[rectOcc(d.leaf.x,d.leaf.y,d.leaf.w,d.leaf.h,'tall','door')]});
+  }
   for(const d of S.decor)
     push(depthKey(d.x,d.y)+decorRadius(d),d.x,d.y,120,
       ()=>d.kind==='rock'?drawRock(g,d):drawTree(g,d),
@@ -5691,6 +6141,34 @@ function render(now){
     if(pl.planted&&S.boomTimer>0)
       paperTag(g,p[0],p[1]-42,String(Math.ceil(S.boomTimer)),
         {size:17,weight:'900',bg:'#b03a28',fg:'#fff6e0',rot:Math.sin(t*10)*0.05});
+  }
+  /* interior room labels + hanging ceiling lamps, fading in with the
+     roof fade so the floor plan reads once the interior is revealed */
+  if(S.m.interior&&(S.roofFade||0)>0.04){
+    const f=clamp(S.roofFade,0,1), k=f*f*(3-2*f);
+    g.globalAlpha=k;
+    for(const rm of S.m.interior.rooms){
+      if(!vis(rm.label[0],rm.label[1],90)) continue;
+      const p=proj(rm.label[0],rm.label[1],0);
+      paperTag(g,p[0],p[1],rm.name,{size:12,stripe:'#8a6d3f',bg:'#e8dcbc'});
+    }
+    for(const lp of S.m.interior.lamps){
+      if(!vis(lp.x,lp.y,90)) continue;
+      const p=proj(lp.x,lp.y,46);
+      g.fillStyle='rgba(247,207,122,.26)';
+      g.beginPath(); g.arc(p[0],p[1],27,0,7); g.fill();
+      g.strokeStyle=INK; g.lineWidth=1.6;
+      g.beginPath(); g.moveTo(p[0],p[1]-16); g.lineTo(p[0],p[1]-5); g.stroke();
+      g.fillStyle='#3a4438';
+      g.beginPath(); g.moveTo(p[0]-9,p[1]+3); g.lineTo(p[0]+9,p[1]+3);
+      g.lineTo(p[0]+4,p[1]-5); g.lineTo(p[0]-4,p[1]-5); g.closePath();
+      g.fill(); cut(g,1.4);
+      g.fillStyle='#f7efd2';
+      g.beginPath(); g.ellipse(p[0],p[1]+3.6,6.4,2.8,0,0,7); g.fill(); cut(g,1.1);
+      g.fillStyle='#f2c96e';
+      g.beginPath(); g.arc(p[0],p[1]+3.6,2.4,0,7); g.fill();
+    }
+    g.globalAlpha=1;
   }
   /* prisoner tag */
   if(pr&&pr.alive&&!pr.aboard&&!pr.freed&&vis(pr.x,pr.y,80)){
@@ -5904,6 +6382,7 @@ function buildSquad(){
     });
     el.addEventListener('dblclick',()=>{
       const c=S.commandos[+el.dataset.idx];
+      cancelCamAnim(true);
       cam.x=c.x; cam.y=c.y; cam.scale=Math.max(cam.scale,cam.fit*1.7);
     });
   });
@@ -6379,11 +6858,70 @@ function fitScale(){
     view.h/(TILT*(W*s+H*c)+HF*55+25))*0.995;
 }
 let rotAnim=null;
+/* ---------- 室內外 Transition：屋頂淡出 + 鏡頭推拉（第 4 關） ----------
+   任一存活隊員跨過門檻進入建築 footprint 內（trigger）：
+   - 屋頂殼層 alpha 以約 0.45 秒 ease 淡出到淡淡輪廓（drawShell），
+     全員離開後平滑淡入；只影響繪圖，不影響 LOS/碰撞。
+   - 鏡頭以約 0.8 秒 ease-in-out 拉近（zoom ×1.35）並輕微跟隨進入的
+     隊員（中心移到隊員與建築中心之間）；全員離開後拉遠回玩家原本的
+     縮放。玩家手動縮放/平移隨時覆寫（cancelCamAnim），transition 只
+     觸發一次、不持續搶控制權；方位/俯仰不變，點擊反投影全程精確
+     （screenToWorld 只讀當下 cam 值）。 */
+let camAnim=null;   /* {t,dur,fromScale,toScale,fromX,fromY,toX,toY} */
+let indoorCam={active:false,savedScale:0,manualZoom:false};
+function cancelCamAnim(manualZoom){
+  camAnim=null;
+  if(manualZoom&&indoorCam.active) indoorCam.manualZoom=true;
+}
+function updateInteriorTransition(rawDt){
+  if(!S||!S.m.interior) return;
+  const inn=S.m.interior;
+  const insideC=S.commandos.find(c=>c.alive&&!c.aboard&&inRect(c.x,c.y,inn,-6));
+  const inside=!!insideC;
+  const target=inside?1:0;
+  if(S.roofFade!==target){
+    const step=rawDt/0.45;
+    S.roofFade=clamp(S.roofFade+(target>S.roofFade?step:-step),0,1);
+  }
+  if(S.playing&&!S.over){
+    if(inside&&!S.insideNow){
+      indoorCam={active:true,savedScale:cam.scale,manualZoom:false};
+      camAnim={t:0,dur:0.8,fromScale:cam.scale,
+        toScale:clamp(cam.scale*1.35,cam.fit,2.6),
+        fromX:cam.x,fromY:cam.y,
+        toX:insideC.x*0.55+(inn.x+inn.w/2)*0.45,
+        toY:insideC.y*0.55+(inn.y+inn.h/2)*0.45};
+      if(!S.enteredOnce){
+        S.enteredOnce=true;
+        addLog('進入指揮部——屋頂淡出，室內一覽無遺。','good');
+        setHint('<b>室內：</b>屋頂與上層牆體已淡出、鏡頭拉近。高櫃完全擋視線，桌子後方蹲伏隱蔽；門洞是真開口，視線可穿門洞、牆段照常擋。全員離開建築後屋頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
+      }
+    }else if(!inside&&S.insideNow){
+      if(indoorCam.active&&!indoorCam.manualZoom)
+        camAnim={t:0,dur:0.8,fromScale:cam.scale,
+          toScale:clamp(indoorCam.savedScale,cam.fit,2.6),
+          fromX:cam.x,fromY:cam.y,toX:cam.x,toY:cam.y};
+      indoorCam.active=false;
+    }
+  }
+  S.insideNow=inside;
+  if(camAnim){
+    camAnim.t+=rawDt/camAnim.dur;
+    const t=clamp(camAnim.t,0,1);
+    const k=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;   /* ease-in-out */
+    cam.scale=camAnim.fromScale+(camAnim.toScale-camAnim.fromScale)*k;
+    cam.x=camAnim.fromX+(camAnim.toX-camAnim.fromX)*k;
+    cam.y=camAnim.fromY+(camAnim.toY-camAnim.fromY)*k;
+    clampCam();
+    if(camAnim.t>=1) camAnim=null;
+  }
+}
 const rotKeys={q:false,e:false};
 const pitchKeys={up:false,down:false};
 const panKeys={left:false,right:false,up:false,down:false,fast:false};
 let ctrlHeld=false;
 function fitCamera(resetRot){
+  cancelCamAnim(true);
   if(resetRot){ cam.rot=DEFAULT_ROT; cam.pitch=DEFAULT_PITCH; applyPitch();
     RC=Math.cos(DEFAULT_ROT); RS=Math.sin(DEFAULT_ROT); rotAnim=null; updateCompass(); }
   cam.fit=fitScale(); cam.scale=cam.fit; cam.x=W/2; cam.y=H/2;
@@ -6392,6 +6930,7 @@ function fitCamera(resetRot){
    deployment zone with the first cover/entrance in view
    (全圖 button still fits the whole map, keeping the current angles) */
 function startCamera(){
+  camAnim=null; indoorCam={active:false,savedScale:0,manualZoom:false};
   cam.rot=DEFAULT_ROT; cam.pitch=DEFAULT_PITCH; applyPitch();
   RC=Math.cos(DEFAULT_ROT); RS=Math.sin(DEFAULT_ROT);
   rotAnim=null; updateCompass();
@@ -6406,7 +6945,7 @@ function resize(){
   view.dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(view.w*view.dpr);
   canvas.height=Math.round(view.h*view.dpr);
-  const wasFit=cam.scale<=cam.fit*1.03;
+  const wasFit=!camAnim&&cam.scale<=cam.fit*1.03;
   cam.fit=fitScale();
   if(wasFit){ cam.scale=cam.fit; cam.x=W/2; cam.y=H/2; }
   cam.scale=clamp(cam.scale,cam.fit,2.6);
@@ -6420,7 +6959,7 @@ function clampCam(){
   cam.y=clamp(cam.y,-140,H+140);
 }
 function setRot(r,keepScale){
-  const wasFit=cam.scale<=cam.fit*1.03;
+  const wasFit=!camAnim&&cam.scale<=cam.fit*1.03;
   cam.rot=Math.atan2(Math.sin(r),Math.cos(r));
   RC=Math.cos(cam.rot); RS=Math.sin(cam.rot);
   cam.fit=fitScale();
@@ -6429,7 +6968,7 @@ function setRot(r,keepScale){
   clampCam(); updateCompass();
 }
 function setPitch(p,keepScale){
-  const wasFit=cam.scale<=cam.fit*1.03;
+  const wasFit=!camAnim&&cam.scale<=cam.fit*1.03;
   cam.pitch=clamp(p,PITCH_MIN,PITCH_MAX);
   applyPitch();
   cam.fit=fitScale();
@@ -6523,6 +7062,7 @@ canvas.addEventListener('pointermove',ev=>{
     const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
     const ang=Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x);
     const cx=(pts[0].x+pts[1].x)/2, cy=(pts[0].y+pts[1].y)/2;
+    cancelCamAnim(true);
     cam.scale=clamp(pinchInfo.scale*d/Math.max(20,pinchInfo.d),0.05,2.6);
     setRot(pinchInfo.rot-angDiff(ang,pinchInfo.ang),true);
     /* keep the world point grabbed at pinch start under the fingers;
@@ -6542,6 +7082,7 @@ canvas.addEventListener('pointermove',ev=>{
         setRot(downInfo.rot-dx*0.006);
         setPitch(downInfo.pitch-dy*0.005);   /* drag up = more top-down */
       }else if(downInfo.mode==='pan'){
+        cancelCamAnim(false);
         const u=dx/cam.scale, v=dy/(cam.scale*TILT);
         cam.x=downInfo.camX-(u*RC-v*RS);
         cam.y=downInfo.camY-(u*RS+v*RC);
@@ -6582,14 +7123,15 @@ canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
 canvas.addEventListener('mousedown',ev=>{ if(ev.button===1)ev.preventDefault(); });
 canvas.addEventListener('wheel',ev=>{
   ev.preventDefault();
+  cancelCamAnim(true);
   const before=screenToWorld(ev.offsetX,ev.offsetY);
   cam.scale=clamp(cam.scale*(ev.deltaY<0?1.13:0.885),cam.fit,2.6);
   const after=screenToWorld(ev.offsetX,ev.offsetY);
   cam.x+=before.x-after.x; cam.y+=before.y-after.y;
   clampCam();
 },{passive:false});
-$('zoomIn').addEventListener('click',()=>{cam.scale=clamp(cam.scale*1.3,cam.fit,2.6);clampCam();});
-$('zoomOut').addEventListener('click',()=>{cam.scale=clamp(cam.scale/1.3,cam.fit,2.6);clampCam();});
+$('zoomIn').addEventListener('click',()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale*1.3,cam.fit,2.6);clampCam();});
+$('zoomOut').addEventListener('click',()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale/1.3,cam.fit,2.6);clampCam();});
 $('zoomFit').addEventListener('click',()=>fitCamera(false));
 $('rotCCW').addEventListener('click',()=>animateRot(Math.PI/4));
 $('rotCW').addEventListener('click',()=>animateRot(-Math.PI/4));
@@ -6616,6 +7158,7 @@ function abilityHotkey(i){
 }
 function focusPrimary(){
   if(!S)return;
+  cancelCamAnim(true);
   const c=S.commandos[S.primary];
   const t=c.aboard&&S.vehicle?S.vehicle:c;
   cam.x=t.x; cam.y=t.y;
@@ -6729,8 +7272,8 @@ document.addEventListener('keydown',ev=>{
   else if(k==='s'){ if(!ev.repeat)stopSelected(); }
   else if(ABILITY_KEYS.indexOf(k)>=0){ if(!ev.repeat)abilityHotkey(ABILITY_KEYS.indexOf(k)); }
   else if(k==='f'){ if(!ev.repeat)focusPrimary(); }
-  else if(k==='+'||k==='='){ cam.scale=clamp(cam.scale*1.2,cam.fit,2.6); clampCam(); }
-  else if(k==='-'||k==='_'){ cam.scale=clamp(cam.scale/1.2,cam.fit,2.6); clampCam(); }
+  else if(k==='+'||k==='='){ cancelCamAnim(true); cam.scale=clamp(cam.scale*1.2,cam.fit,2.6); clampCam(); }
+  else if(k==='-'||k==='_'){ cancelCamAnim(true); cam.scale=clamp(cam.scale/1.2,cam.fit,2.6); clampCam(); }
   else if(k==='home'||k==='0'){ animateDefault(); }
 });
 document.addEventListener('keyup',ev=>{
@@ -6803,7 +7346,7 @@ $('startBtn').addEventListener('click',()=>{
 });
 $('againBtn').addEventListener('click',()=>loadMission(S.mi,S.diff,true));
 $('nextBtn').addEventListener('click',()=>{
-  selectedMission=Math.min(2,S.mi+1);
+  selectedMission=Math.min(MISSIONS.length-1,S.mi+1);
   loadMission(selectedMission,S.diff,true);
 });
 $('endMenuBtn').addEventListener('click',()=>{
@@ -6836,6 +7379,7 @@ function loop(now){
      azimuth/pitch so the view glides the way the arrow points */
   if(S&&S.playing&&!keysOpen()&&
      (panKeys.left||panKeys.right||panKeys.up||panKeys.down)){
+    cancelCamAnim(false);
     const sp=(panKeys.fast?1450:640)*rawDt/cam.scale;
     const du=((panKeys.right?1:0)-(panKeys.left?1:0))*sp;
     const dv=((panKeys.down?1:0)-(panKeys.up?1:0))*sp/TILT;
@@ -6843,6 +7387,7 @@ function loop(now){
     cam.y+=du*RS+dv*RC;
     clampCam();
   }
+  updateInteriorTransition(rawDt);
   updateAimUI();
   if(S){
     const dt=rawDt*S.speed;

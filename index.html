@@ -17,7 +17,7 @@
      night infiltration: navy shadow pools, warm lamp light. Matte only. */
   :root{
     --bg:#10181d; --paper:#222d31; --paper2:#2a363b; --paper3:#35434a;
-    --ink:#ece2c4; --muted:#a8b294; --line:#4c5c60;
+    --ink:#ece2c4; --muted:#a8b294; --line:#2e3a3f;
     --olive:#8aa864; --olive2:#6e8f4e; --khaki:#c9b978; --red:#d94f33; --amber:#e0a83e;
     --shadow:rgba(2,8,14,.55); --stage:#10181d;
     --fibre:repeating-linear-gradient(97deg,rgba(220,235,250,.035) 0 1px,transparent 1px 5px),
@@ -461,7 +461,7 @@
      INFORMATION = dark muted border kept for structure, flat (no
      shadow, no highlight), stock blended into the background,
      no rotation — a printed label, never a button. */
-  :root{ --click-edge:#d8c690; --info-edge:#39464b; --info-bg:#1d272b; }
+  :root{ --click-edge:#d8c690; --info-edge:#1e282d; --info-bg:#182024; }
   button,select,summary{cursor:pointer}
   button:focus-visible,select:focus-visible,summary:focus-visible{
     outline:3px solid var(--amber);outline-offset:2px}
@@ -557,6 +557,23 @@
   #objectives li.done::before{content:"✓";background:none;box-shadow:none;
     color:#9ed06e;font-weight:900}
   aside h3,.overlay h3{color:var(--muted)}
+  /* every remaining information border sinks to near-background:
+     dossier sheet frame, header/aside seams, section rules, mission
+     tag chips, avatars, hp bars, squad number chips, banners, keycaps
+     in the help table — flat, no shadow, no highlight */
+  .sheet{border-color:var(--info-edge);outline-color:var(--info-edge)}
+  header{border-bottom-color:var(--info-edge)}
+  aside{border-color:var(--info-edge)}
+  aside h3,.overlay h3{border-bottom-color:var(--info-edge)}
+  .keysGrid h4{border-bottom-color:var(--info-edge)}
+  #hintHead{border-bottom-color:var(--info-edge)}
+  .mcard .tag{border-color:var(--info-edge);box-shadow:none;
+    background:transparent;color:var(--muted)}
+  .avatar{border-color:var(--info-edge);box-shadow:none}
+  .hpbar{border-color:var(--info-edge)}
+  .card .key{border-color:var(--info-edge);background:transparent;color:var(--muted)}
+  #planBanner,#aimBanner{border-color:var(--info-edge);box-shadow:none}
+  kbd.keycap{border-color:#7a6c4c}
   @media (prefers-reduced-motion:reduce){
     details.keysDetails summary::after{transition:none} }
 </style>
@@ -638,7 +655,7 @@
           <ul class="howto">
             <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4–7 關的室內／洞內／堡壘內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
             <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右下角「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
-            <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏、R 是奔跑切換（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
+            <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏、按住 Shift 奔跑（放開即停）、R 是奔跑切換（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
             <li><b>視野錐：</b>黃色扇形是敵人視線，變紅代表正在察覺你。建築、牆、樹木、大型木箱與密集灌木叢都會完全擋下視線——扇形被截斷處後方的陰影楔形完全安全，站著蹲著都看不見，灌木叢是不可進入的實體，躲在它後方的陰影楔形內同樣安全。只有明顯矮的沙包、單個油桶與岩石是低掩體：後方深色影區蹲伏完全隱蔽，站著只會被很慢地察覺。物件底部深色接觸影的輪廓就是它實際的遮擋範圍，陰影楔形的邊緣與底面輪廓切齊——躲在輪廓後方、楔形之內就安全。</li>
             <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（情報與戰俘都在門口外取得，第一關的無線電天線也在戶外），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
             <li><b>室內滲透（第 4 關）：</b>指揮部建築可以進入，室內外是同一張地圖、無載入切換。外牆與內牆的門洞都是真開口（門扇開啟平靠牆面），視線可穿門洞、牆段照常擋；任一隊員跨過門檻，屋頂與上層牆體自動淡出露出室內（保留淡淡輪廓）、鏡頭平滑拉近，全員離開建築後屋頂恢復、鏡頭拉遠回原本縮放，手動縮放/平移隨時可覆寫。室內高櫃完全擋視線，桌椅是低掩體（後方蹲伏隱蔽、站著只會被很慢察覺）；敵人會巡邏進出室內，你的技能（匕首、易容、搬屍）在室內照常可用。敵人在室內而你全在室外時屋頂不會淡出，不能透視——但他的視野錐從門洞漏出、警戒提示照常。</li>
@@ -647,8 +664,8 @@
             <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪與沙地都較小、室內地板中等、冰面較大、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。</li>
             <li><b>腳印追蹤（雪地／沙地）：</b>雪地與沙地腳步聲都小，但移動會留下左右交替的腳印，隨時間淡出消失——<b>雪地約 50 秒、沙地約 18 秒</b>，越新越深、蹲伏較淺。巡邏或站崗敵人看見<b>新鮮</b>腳印會循跡追蹤：頭上出現腳印圖示、被追的腳印串琥珀高亮，他沿腳印逐段追到盡頭環顧調查，無發現就返回崗位（不會直接全警戒，追蹤中看見你照常警戒）。難度越高能追越舊的腳印（簡單只追很新的、困難可追較舊的）。<b>冰面、室內、洞內、堡壘內、水中與沙漠公路不留腳印</b>——踩上這些地表就能斷跡；易容間諜的腳印被當作友軍巡邏、不會被追。</li>
             <li><b>山地（第 7 關）：</b>峭壁只有兩處繩索「攀爬點」能上高原——點高原地面，隊員自動走到攀爬點攀爬（全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小、被看見照常警戒，敵人不會攀爬追擊）。山洞西側入口是低矮岩縫：站姿進不去，必須按 C 蹲伏鑽過低矮隧道，進洞廳才能起身。直升機停在洞廳：點直升機全員上機、司機（5）駕駛，全員上機後自動起飛從東側洞口逃走。</li>
-            <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按 <b>R</b> 或「奔跑」按鈕切換奔跑：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
-            <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令（移動可按 R 指定奔跑段），再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
+            <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按住 <b>Shift</b> 奔跑（放開即停，Shift＋點擊下令以奔跑移動）、按 <b>R</b> 或「奔跑」按鈕切換奔跑（兩者並存，任一啟動即奔跑）：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
+            <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令（移動可按 R 或 Shift＋點擊指定奔跑段），再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
             <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。腳步聲同理——見上方「腳步聲與聽覺圈」，蹲伏移動是壓低噪音的主要手段；雪地與沙地則要留意腳印——見「腳印追蹤」。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入、水中蹲伏潛入水下）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
             <li><b>部署區：</b>藍色虛線框是起始部署區，六名隊員與載具的位置都在所有敵人視野之外——不操作也不會被發現或射擊。先在區內觀測巡邏與視野錐，再離開部署區行動；警戒升高後敵人仍可能搜索進來，部署區不是無敵區。</li>
@@ -711,7 +728,7 @@
         <div class="rowbtns">
           <button class="abtn" id="selectAllBtn">全隊選取<small>Ctrl+A</small></button>
           <button class="abtn" id="crouchBtn"><kbd class="keycap">C</kbd>蹲伏／起身</button>
-          <button class="abtn" id="runBtn" aria-pressed="false"><kbd class="keycap">R</kbd>奔跑<small>快 1.7 倍 · 噪音約 2.5 倍</small></button>
+          <button class="abtn" id="runBtn" aria-pressed="false" title="按住 Shift 奔跑（放開即停），或按 R／此按鈕切換奔跑"><kbd class="keycap">R</kbd>奔跑<small>Shift 按住 / R 切換 · 噪音約 2.5 倍</small></button>
           <button class="abtn" id="stopBtn"><kbd class="keycap">S</kbd>停止行動</button>
         </div>
       </section>
@@ -729,7 +746,7 @@
         <h3>同步行動 <span>SYNC PLAN</span></h3>
         <button class="abtn" id="planBtn">進入同步計劃（凍結時間）</button>
         <button class="abtn" id="execBtn">執行同步行動</button>
-        <p class="planNote" id="planNote">計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點），按下執行後全隊同時動作。</p>
+        <p class="planNote" id="planNote">計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點並指定奔跑段），按下執行後全隊同時動作。</p>
       </section>
       <section class="panelSec" id="secLog">
         <h3>戰況紀錄 <span>LOG</span></h3>
@@ -1201,10 +1218,10 @@ const MISSIONS = [
     E(300,140,[[300,140],[515,140]]),
     E(576,307,[[576,252],[576,368]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；冰面很滑：轉向遲緩、停下會滑行一段，奔跑（R）更滑，滑行時腳下有冰屑與滑痕。白色蓬鬆的粉雪區移動約 0.6 倍速、噪音更小、腳印更深。蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；冰面很滑：轉向遲緩、停下會滑行一段，奔跑（Shift 按住／R 切換）更滑，滑行時腳下有冰屑與滑痕。白色蓬鬆的粉雪區移動約 0.6 倍速、噪音更小、腳印更深。蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
 },
 { id:6, name:'山地', en:'OPERATION MOUNTAIN', tag:'攀爬峭壁 · 蹲伏鑽洞 · 偷直升機逃走', boomSecs:0,
-  brief:'山谷與高原之間橫著一道峭壁，只有兩處標示繩索的攀爬點能上高原——全員都能爬，綠扁帽爬得最快，攀爬中不能攻擊、噪音小，但被看見照常警戒。高原東北的山洞入口是一道低矮岩縫：站姿進不去，必須蹲伏（C）鑽過低矮隧道，進了洞廳才能站起。直升機停在洞廳停機坪：司機（5）駕駛、全員上機後自動起飛，從東側洞口飛出逃走。碎石坡移動較慢且腳步聲較大；奔跑（R）快但噪音圈約放大 2.5 倍。',
+  brief:'山谷與高原之間橫著一道峭壁，只有兩處標示繩索的攀爬點能上高原——全員都能爬，綠扁帽爬得最快，攀爬中不能攻擊、噪音小，但被看見照常警戒。高原東北的山洞入口是一道低矮岩縫：站姿進不去，必須蹲伏（C）鑽過低矮隧道，進了洞廳才能站起。直升機停在洞廳停機坪：司機（5）駕駛、全員上機後自動起飛，從東側洞口飛出逃走。碎石坡移動較慢且腳步聲較大；奔跑（Shift 按住／R 切換）快但噪音圈約放大 2.5 倍。',
   theme:{ground:'#2f3d36',ground2:'#27342e',patch:'#3d5044',dirt:'#4c4436',road:'#5a5342',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#5c3a30',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e',rock:'#6a6258',bank:'#7a7264',plateau:'#46503f',scree:'#77694f'},
   biome:'mountain', decorCount:15,
   spawn:[[60,470],[60,525],[60,580],[110,495],[110,555],[150,525]],
@@ -1292,7 +1309,7 @@ const MISSIONS = [
     E(900,118,[[852,116],[958,116]],'officer'),
     E(862,302,[[806,320],[962,320]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（R）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
+  hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（Shift 按住／R 切換）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
 }
 ];
 
@@ -1307,6 +1324,7 @@ let S = null;               // 遊戲狀態
 let selectedMission = 0;
 let cleared = {};           // 本次開啟期間的通關紀錄
 let showCones = true, showHearing = true, soundOn = true;
+let shiftHeld = false;      // Shift held = momentary run (R toggles c.running)
 const DEFAULT_ROT=Math.PI/4;   /* default camera azimuth: 45 degrees */
 const DEFAULT_PITCH=Math.asin(0.78); /* default pitch ~51.3deg: the original
    tactical-elevation look (ground foreshortening 0.78, full height) */
@@ -3193,7 +3211,8 @@ function predictedNoise(c){
   const spd=clamp(commandoSpeed(c)/85,0.65,1.15);
   return base*surfaceNoiseMul(c.x,c.y)*spd+(c.carrying?14:0);
 }
-/* running: R toggle / button. 1.7x speed, noise ring ~2.5x the walk
+/* running: hold Shift (momentary, release stops) or R / button toggle
+   (persistent); either one on means running. 1.7x speed, noise ring ~2.5x the walk
    radius, deeper and wider-spaced prints, easier to spot. Crouching
    cancels it, starting it stands the commando up; carrying a body or
    swimming prevents it. A move order captures the run flag at issue
@@ -3205,8 +3224,11 @@ function runNoiseR(c){
 function isRunning(c,order){
   if(!c||c.crouched||c.carrying||c.aboard) return false;
   if(c.id==='fins'&&c.inWater) return false;
-  if(order&&order.run!==undefined) return !!order.run;
-  return !!c.running;
+  if(order&&order.run) return true;      /* leg ordered to run (plan / Shift+click) */
+  if(c.running) return true;             /* R toggle */
+  /* Shift held: momentary run for the current selection; releasing
+     Shift stops it unless the R toggle above is also on */
+  return shiftHeld&&!!S&&S.selected.has(c.idx);
 }
 function hearCheck(x,y,noiseR,src,kind){
   if(noiseR<=0) return;
@@ -8831,13 +8853,13 @@ function selectCommando(i,add){
     brooklyn:'<b>司機：</b>機槍掃射與壓制射擊聲響巨大；點吉普／卡車上車後，點地面駕駛。',
     rene:'<b>間諜：</b>先易容再混入據點；套話可引開守衛並揭露巡邏路線；搬走屍體避免被發現。'
   };
-  if(S.playing&&!S.planning) setHint(tips[c.id]+' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，R 奔跑，S 停止。');
+  if(S.playing&&!S.planning) setHint(tips[c.id]+' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，Shift 按住／R 切換奔跑，S 停止。');
   refreshSquad(); refreshSelPanel();
 }
 function refreshSquad(){
   if(!S) return;
   const selC=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard);
-  const runOn=selC.length&&selC.every(c=>c.running);
+  const runOn=selC.length&&selC.every(c=>isRunning(c));
   const crouchOn=selC.length&&selC.every(c=>c.crouched);
   const rb=$('runBtn'), cb=$('crouchBtn');
   if(rb){ rb.classList.toggle('active',!!runOn);
@@ -8858,7 +8880,7 @@ function refreshSquad(){
     else if(c.id==='fins'&&c.inWater) st=c.crouched?'潛入水下':((c.swim||0)>=0.55?'游泳中':'涉水中');
     else if(c.climbing) st='攀爬中';
     else if(c.crouched) st='蹲伏潛行';
-    else if(c.running&&c.queue.length) st='奔跑中';
+    else if(isRunning(c)&&c.queue.length) st='奔跑中';
     else if(S.planning&&c.planQueue.length) st='計劃：'+c.planQueue.map(orderLabel).join('→');
     else if(c.queue.length) st=orderLabel(c.queue[0])+'中';
     else st='待命';
@@ -8923,8 +8945,8 @@ function refreshPlanUI(){
   pb.classList.toggle('planning',S.planning);
   pb.textContent=S.planning?'✕ 取消計劃（P，捨棄所有指令）':'進入同步計劃（P，凍結時間）';
   $('planNote').textContent=S.planning
-    ?'計劃模式：依序選取隊員（1–6／Tab）並在地圖下令，動作鍵 Z／X／V／B 也可排入計劃（Shift＋點擊串連路徑點）。按 Enter 或執行按鈕全隊同時開始。'
-    :'計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點），按下執行（Enter）後全隊同時動作。';
+    ?'計劃模式：依序選取隊員（1–6／Tab）並在地圖下令，動作鍵 Z／X／V／B 也可排入計劃（Shift＋點擊串連路徑點並指定奔跑段）。按 Enter 或執行按鈕全隊同時開始。'
+    :'計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點並指定奔跑段），按下執行（Enter）後全隊同時動作。';
   refreshSquad();
 }
 
@@ -9178,7 +9200,10 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     else if(prisonerHit) order={type:'rescue'};
     else if(vehicleHit) order={type:'board'};
     else order={type:'move',x:clamp(wx+off[0],16,W-16),y:clamp(wy+off[1],16,H-16),
-        run:!!(c.running&&!c.crouched)};
+        run:!!((c.running||shift)&&!c.crouched),
+        /* real-time Shift+click leg runs only while Shift stays held
+           (cleared on keyup); in a sync plan the leg keeps run=true */
+        runShift:!!(shift&&!c.running&&!S.planning)};
     if(groundMove&&order.type==='move'){
       if(c===primary&&primaryRoute){
         const endPt=primaryRoute[primaryRoute.length-1];
@@ -9658,7 +9683,8 @@ const KEY_HELP=[
    [K('Ctrl+A'),'全隊選取'],
    [K('Z')+K('X')+K('V')+K('B'),'目前隊員的動作（依按鈕順序，鍵帽標在按鈕上）；乘車時 Z 下車'],
    [K('C'),'蹲伏／起身（蹲伏取消奔跑；低矮隧道內無法起身）'],
-   [K('R'),'奔跑切換（1.7 倍速、噪音圈約 2.5 倍、腳印更深；同步計劃移動也可指定奔跑）'],
+   [K('Shift')+' 按住','奔跑（放開即停；Shift＋點擊下令以奔跑移動並串連路徑點）'],
+   [K('R'),'奔跑切換（再按一次停；與 Shift 並存、任一啟動即奔跑；1.7 倍速、噪音圈約 2.5 倍、腳印更深；同步計劃移動也可指定奔跑）'],
    [K('S'),'停止目前選取隊員的命令'],
    ['瞄準中','左鍵點目標執行；Esc／右鍵／再按一次動作鍵取消'],
  ]],
@@ -9725,7 +9751,7 @@ document.addEventListener('keydown',ev=>{
     panKeys[k.slice(5)]=true; panKeys.fast=ev.shiftKey;
     return;
   }
-  if(k==='shift'){ panKeys.fast=true; return; }
+  if(k==='shift'){ if(!ev.repeat)setShiftHeld(true); return; }
   if(k==='escape'){
     if(keysOpen())toggleKeys(false);
     else if(S&&S.pendingAbility){ S.pendingAbility=null; refreshSelPanel(true); setHint(S.m.hint); }
@@ -9755,12 +9781,13 @@ document.addEventListener('keyup',ev=>{
   if(k==='pageup'||k===']')pitchKeys.up=false;
   if(k==='pagedown'||k==='[')pitchKeys.down=false;
   if(k.indexOf('arrow')===0)panKeys[k.slice(5)]=false;
-  if(k==='shift')panKeys.fast=false;
+  if(k==='shift')setShiftHeld(false);
 });
 window.addEventListener('blur',()=>{
   rotKeys.q=rotKeys.e=false;
   pitchKeys.up=pitchKeys.down=false;
   panKeys.left=panKeys.right=panKeys.up=panKeys.down=panKeys.fast=false;
+  setShiftHeld(false);
   ctrlHeld=false; updateCursor();
 });
 function togglePause(){
@@ -9785,6 +9812,31 @@ function toggleCrouch(){
   }else{
     addLog(sel.map(c=>c.role).join('、')+(target?' 蹲伏潛行。':' 起身行動。'));
     sfx.click();
+  }
+  refreshSquad();
+}
+/* Shift = momentary run: press stands the selection up and runs,
+   release stops (unless the R toggle is on). Arrow-key map panning
+   keeps its Shift acceleration via panKeys.fast. */
+function setShiftHeld(on){
+  if(shiftHeld===on) return;
+  shiftHeld=on; panKeys.fast=on;
+  if(!S||!S.playing||S.over) return;
+  if(on&&!S.planning){
+    /* crouch/run mutual exclusion: running stands you up, except
+       where standing is impossible or running does not apply */
+    for(const i of S.selected){
+      const c=S.commandos[i];
+      if(c.alive&&!c.aboard&&c.crouched&&!c.carrying&&
+         !(c.id==='fins'&&c.inWater)&&!lowZoneAt(c.x,c.y))
+        c.crouched=false;
+    }
+  }
+  if(!on){
+    /* momentary run ends: clear run flags captured from Shift+click;
+       R-toggle running (c.running) is untouched and keeps going */
+    for(const c of S.commandos) for(const o of c.queue)
+      if(o.runShift){ o.run=false; o.runShift=false; }
   }
   refreshSquad();
 }

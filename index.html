@@ -4002,7 +4002,7 @@ function updateEnemy(e,dt){
       if(!stationary&&e.lastSeen&&enemyCanReach(e,e.lastSeen.x,e.lastSeen.y)){
         e.repath-=dt;
         if(!e.movePath||e.repath<=0){ e.movePath=findPath(e.x,e.y,e.lastSeen.x,e.lastSeen.y,'enemy'); e.movePi=0; e.repath=0.9; }
-        if(movePath){ const r=moveAlong(e,e.movePath,e.movePi,enemySpeed(e,74),dt,'enemy'); e.movePi=r.pi;
+        if(e.movePath){ const r=moveAlong(e,e.movePath,e.movePi,enemySpeed(e,74),dt,'enemy'); e.movePi=r.pi;
           if(r.done) e.movePath=null; }
       }
       if(e.loseT>4.5){ e.state='investigate'; e.stim=e.lastSeen; e.target=null; e.detect=0.55; e.movePath=null; e.loseT=0; }

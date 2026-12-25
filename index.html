@@ -1344,7 +1344,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 00:55';
+const BUILD_VERSION = '2026-12-26 01:16';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6796,6 +6796,198 @@ function inkRing(g,x,y,r,color,rot,t){
   }
   g.restore();
 }
+/* 魚叉勾繩造型（參考圖）：銀灰三爪鐵錨勾勾住頂緣、勾柄纏麻繩結、
+   粗麻繩沿壁面垂下（編織紋＋間隔繩結）、末端微彎落地。
+   grappleHook 畫在螢幕座標，+x 軸＝勾爪咬入方向（朝高處內側）；
+   hookRope 吃世界座標繩路徑（勾點→地面）與咬入方向，
+   任意鏡頭角度都貼合邊緣。 */
+function grappleHook(g,hx,hy,ang){
+  g.save(); g.translate(hx,hy); g.rotate(ang); g.scale(1.32,1.32);
+  g.lineJoin='round'; g.lineCap='round';
+  const steel='#b4bcc4', steelD='#7e8791', steelL='#e9eef3';
+  /* 兩側彎爪＋中央尖：爪尖朝繩索方向回勾咬住邊緣 */
+  const claw=(sgn)=>{
+    g.beginPath();
+    g.moveTo(14.5,sgn*1.5);
+    g.quadraticCurveTo(22,sgn*11,11.5,sgn*15.5);
+    g.quadraticCurveTo(8.6,sgn*16.4,8.8,sgn*12.6);
+    g.quadraticCurveTo(13.5,sgn*8,12.4,sgn*0.6);
+    g.closePath();
+    g.fillStyle=steel; g.fill(); cut(g,1.7);
+    g.strokeStyle=steelL; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(15.5,sgn*3.4);
+    g.quadraticCurveTo(19.5,sgn*9.5,12.6,sgn*13.4); g.stroke();
+  };
+  claw(-1); claw(1);
+  /* 中央尖喙越過邊緣 */
+  g.beginPath();
+  g.moveTo(15,-3.6);
+  g.quadraticCurveTo(25,-4.6,27.5,0.6);
+  g.quadraticCurveTo(21,2.6,15.4,2.2);
+  g.closePath();
+  g.fillStyle=steel; g.fill(); cut(g,1.7);
+  g.strokeStyle=steelL; g.lineWidth=1.5;
+  g.beginPath(); g.moveTo(17,-2.4);
+  g.quadraticCurveTo(23,-3,25.6,-0.4); g.stroke();
+  /* 勾柄 */
+  g.beginPath();
+  g.moveTo(0.5,-2.9); g.lineTo(16.5,-3.4);
+  g.lineTo(16.8,2.2); g.lineTo(0.8,2.9);
+  g.closePath();
+  g.fillStyle=steel; g.fill(); cut(g,1.7);
+  g.strokeStyle=steelL; g.lineWidth=1.6;
+  g.beginPath(); g.moveTo(2.4,-1.7); g.lineTo(15.4,-2.2); g.stroke();
+  g.strokeStyle=steelD; g.lineWidth=1.3;
+  g.beginPath(); g.moveTo(2.6,1.8); g.lineTo(15.2,1.3); g.stroke();
+  /* 柄端鐵環 */
+  g.strokeStyle=INK; g.lineWidth=4.6;
+  g.beginPath(); g.arc(-2.4,0,4.3,0,7); g.stroke();
+  g.strokeStyle=steel; g.lineWidth=2.7;
+  g.beginPath(); g.arc(-2.4,0,4.3,0,7); g.stroke();
+  /* 麻繩纏柄＋繩結 */
+  for(const bx of [3.4,6.6,9.8]){
+    g.strokeStyle=INK; g.lineWidth=4.4;
+    g.beginPath(); g.moveTo(bx,-3.6); g.lineTo(bx+1.6,3.6); g.stroke();
+    g.strokeStyle='#b99a63'; g.lineWidth=2.9;
+    g.beginPath(); g.moveTo(bx,-3.6); g.lineTo(bx+1.6,3.6); g.stroke();
+    g.strokeStyle='rgba(96,70,38,.8)'; g.lineWidth=1.1;
+    g.beginPath(); g.moveTo(bx+0.4,-1.6); g.lineTo(bx+1.9,1.4); g.stroke();
+  }
+  g.beginPath(); g.ellipse(0.6,4.6,4.6,3.4,0.5,0,7);
+  g.fillStyle='#a8895a'; g.fill(); cut(g,1.5);
+  g.strokeStyle='rgba(96,70,38,.85)'; g.lineWidth=1.2;
+  g.beginPath(); g.arc(0.6,4.6,2.5,0.4,3.6); g.stroke();
+  g.restore();
+}
+function hempRope(g,sp,knotFracs){
+  /* sp：螢幕座標繩路徑（勾點→末端），平滑曲線＋編織紋＋繩結 */
+  const path=()=>{
+    g.beginPath(); g.moveTo(sp[0][0],sp[0][1]);
+    for(let i=1;i<sp.length-1;i++){
+      const mx=(sp[i][0]+sp[i+1][0])/2, my=(sp[i][1]+sp[i+1][1])/2;
+      g.quadraticCurveTo(sp[i][0],sp[i][1],mx,my);
+    }
+    g.lineTo(sp[sp.length-1][0],sp[sp.length-1][1]);
+  };
+  g.lineCap='round'; g.lineJoin='round';
+  path(); g.strokeStyle=INK; g.lineWidth=7.6; g.stroke();
+  path(); g.strokeStyle='#b99a63'; g.lineWidth=5.1; g.stroke();
+  /* 編織紋：沿繩身交錯斜紋 */
+  let acc=0, flip=1;
+  g.strokeStyle='rgba(96,70,38,.78)'; g.lineWidth=1.45;
+  for(let i=1;i<sp.length;i++){
+    const dx=sp[i][0]-sp[i-1][0], dy=sp[i][1]-sp[i-1][1];
+    const len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+    for(let d=3;d<len;d+=6.4){
+      const px=sp[i-1][0]+ux*d, py=sp[i-1][1]+uy*d;
+      const tx=-uy*2.1+ux*1.7*flip, ty=ux*2.1+uy*1.7*flip;
+      g.beginPath(); g.moveTo(px-tx,py-ty); g.lineTo(px+tx,py+ty); g.stroke();
+      flip=-flip; acc+=6.4;
+    }
+  }
+  path(); g.strokeStyle='rgba(238,220,178,.5)'; g.lineWidth=1.25;
+  g.setLineDash([4,5]); g.stroke(); g.setLineDash([]);
+  /* 間隔繩結 */
+  const total=sp.reduce((s,p,i)=>i?s+Math.hypot(p[0]-sp[i-1][0],
+    p[1]-sp[i-1][1]):0,0);
+  for(const f of (knotFracs||[])){
+    let want=total*f, kp=sp[sp.length-1], ka=0;
+    for(let i=1;i<sp.length;i++){
+      const dx=sp[i][0]-sp[i-1][0], dy=sp[i][1]-sp[i-1][1];
+      const len=Math.hypot(dx,dy)||1;
+      if(want<=len){ kp=[sp[i-1][0]+dx*want/len,sp[i-1][1]+dy*want/len];
+        ka=Math.atan2(dy,dx); break; }
+      want-=len;
+    }
+    g.save(); g.translate(kp[0],kp[1]); g.rotate(ka);
+    g.beginPath(); g.ellipse(0,0,5.4,4,0,0,7);
+    g.fillStyle='#a8895a'; g.fill(); cut(g,1.5);
+    g.strokeStyle='rgba(96,70,38,.85)'; g.lineWidth=1.25;
+    g.beginPath(); g.moveTo(-3.4,-2.6); g.quadraticCurveTo(0,0.6,3.4,-2.4);
+    g.stroke();
+    g.beginPath(); g.moveTo(-3.2,2.8); g.quadraticCurveTo(0,0.2,3.2,2.6);
+    g.stroke();
+    g.restore();
+  }
+}
+/* 勾點實體（參考圖）：金屬固定板（四角螺栓）＋粗鐵環裝在邊緣，
+   未勾前就看得見；魚叉三爪勾穿過鐵環扣住。plate={x,y,z} 板心 */
+function anchorPlate(g,plate,grip){
+  const px=-grip[1], py=grip[0];
+  const corner=(a,b)=>proj(plate.x+grip[0]*a+px*b,
+    plate.y+grip[1]*a+py*b,plate.z);
+  const cs=[corner(-14,-11),corner(16,-11),corner(16,11),corner(-14,11)];
+  /* 板厚側面 */
+  g.beginPath();
+  cs.forEach((c,i)=>i?g.lineTo(c[0],c[1]+3.4):g.moveTo(c[0],c[1]+3.4));
+  g.closePath(); g.fillStyle='#454d55'; g.fill(); cut(g,1.5);
+  /* 板面 */
+  g.beginPath();
+  cs.forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));
+  g.closePath(); g.fillStyle='#78828c'; g.fill(); cut(g,1.7);
+  const ic=[corner(-11,-8),corner(13,-8),corner(13,8),corner(-11,8)];
+  g.beginPath();
+  ic.forEach((c,i)=>i?g.lineTo(c[0],c[1]):g.moveTo(c[0],c[1]));
+  g.closePath();
+  g.strokeStyle='rgba(233,238,243,.45)'; g.lineWidth=1.2; g.stroke();
+  /* 四角螺栓 */
+  for(const a of [-9.5,11.5]) for(const b of [-6.8,6.8]){
+    const c=corner(a,b);
+    g.beginPath(); g.arc(c[0],c[1],2.9,0,7);
+    g.fillStyle='#39414a'; g.fill(); cut(g,1.2);
+    g.beginPath(); g.arc(c[0]-0.8,c[1]-0.9,1.1,0,7);
+    g.fillStyle='#c8d2da'; g.fill();
+  }
+  /* 鐵環座耳＋粗鐵環（直立吊環，任意角度可辨識） */
+  const rc=proj(plate.x+grip[0]*1,plate.y+grip[1]*1,plate.z+11);
+  for(const b of [-4.5,4.5]){
+    const c=corner(1,b);
+    g.beginPath(); g.ellipse(c[0],c[1]-1.5,3.4,4.4,0,0,7);
+    g.fillStyle='#59616a'; g.fill(); cut(g,1.3);
+  }
+  g.lineCap='round';
+  g.strokeStyle=INK; g.lineWidth=8.6;
+  g.beginPath(); g.ellipse(rc[0],rc[1],10,12.6,-0.14,0,7); g.stroke();
+  g.strokeStyle='#9aa4ae'; g.lineWidth=5.6;
+  g.beginPath(); g.ellipse(rc[0],rc[1],10,12.6,-0.14,0,7); g.stroke();
+  g.strokeStyle='rgba(240,246,250,.8)'; g.lineWidth=1.8;
+  g.beginPath(); g.ellipse(rc[0],rc[1],10,12.6,-0.14,Math.PI*1.05,
+    Math.PI*1.62); g.stroke();
+  return rc;
+}
+function ringFront(g,rc){
+  /* 鐵環下半弧重描在鐵勾之上＝勾穿過環的穿插感 */
+  g.lineCap='round';
+  g.strokeStyle=INK; g.lineWidth=8.6;
+  g.beginPath(); g.ellipse(rc[0],rc[1],10,12.6,-0.14,Math.PI*0.08,
+    Math.PI*0.92); g.stroke();
+  g.strokeStyle='#9aa4ae'; g.lineWidth=5.6;
+  g.beginPath(); g.ellipse(rc[0],rc[1],10,12.6,-0.14,Math.PI*0.08,
+    Math.PI*0.92); g.stroke();
+}
+function hookRope(g,wpts,grip,plate){
+  /* wpts：[{x,y,z}...] 勾點→地面；grip：勾爪咬入的世界方向；
+     plate：固定板＋鐵環（鐵勾穿環扣住） */
+  const rc=plate?anchorPlate(g,plate,grip):null;
+  const sp=wpts.map(p=>proj(p.x,p.y,p.z));
+  hempRope(g,sp,[0.38,0.72]);
+  const a=sp[0], b=proj(wpts[0].x+grip[0]*10,wpts[0].y+grip[1]*10,
+    wpts[0].z);
+  grappleHook(g,a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0]));
+  if(rc) ringFront(g,rc);
+}
+/* 峭壁勾點固定板位置（勾前勾後同一實體，不跳位） */
+function cliffPlate(o){
+  return {x:o.x+o.w+2,y:o.y+o.h/2-17,z:40};
+}
+/* 峭壁勾繩路徑：鐵勾穿過頂緣鐵環，麻繩沿峭壁面垂到谷底微彎落地 */
+function cliffHookRope(g,o){
+  const cy=o.y+o.h/2, ry=cy-17, ex=o.x+o.w-6;
+  hookRope(g,[
+    {x:ex,y:ry,z:39},{x:ex-7,y:ry,z:28},{x:ex-16,y:ry,z:17},
+    {x:ex-26,y:ry,z:6},{x:ex-36,y:ry+2,z:0.5},
+    {x:ex-46,y:ry+5,z:0}], [1,0], cliffPlate(o));
+}
 function starPath(g,x,y,r,rot){
   g.beginPath();
   for(let i=0;i<10;i++){ const a=(rot||-Math.PI/2)+i*Math.PI/5, rr=i%2?r*0.45:r;
@@ -8340,19 +8532,18 @@ function drawObstacle(g,o){
     paperTag(g,lp[0],lp[1],'水管橋 · 綠扁帽攀爬',
       {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='climbgate'&&o.mechGate&&!mechOpen(o.mechGate)){
-    /* 勾索建立前：缺口是封閉峭壁面，只有勾點錨環標記 */
+    /* 勾索建立前：缺口是封閉峭壁面，頂緣裝著勾點實體——
+       金屬固定板（四角螺栓）＋粗鐵環，等水鬼魚叉勾住 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
-    extrudeQuad(g,baseQuad(o),56,th.rock||'#6a6258',
+    extrudeQuad(g,baseQuad(o),42,th.rock||'#6a6258',
       {front:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
          g2.fillRect(x,y+h*0.4,w,h*0.18);
          g2.fillStyle='rgba(240,248,255,.4)'; g2.fillRect(x,y,w,2.4); },
        east:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
          g2.fillRect(x,y+h*0.4,w,h*0.18); }},
       {topHex:'#646c66'});
-    const ap=proj(o.x+o.w-6,cy,40);
-    g.strokeStyle=INK; g.lineWidth=5; g.beginPath(); g.arc(ap[0],ap[1],8,0,7); g.stroke();
-    g.strokeStyle='#f0c040'; g.lineWidth=3; g.beginPath(); g.arc(ap[0],ap[1],8,0,7); g.stroke();
-    const lp=proj(cx,cy,72);
+    anchorPlate(g,cliffPlate(o),[1,0]);
+    const lp=proj(cx-16,cy+34,46);
     paperTag(g,lp[0],lp[1],'峭壁勾點 · 水鬼勾索',
       {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:60,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='climbgate'&&o.mechGate&&S.mech&&S.mech.ladderDown){
@@ -8377,7 +8568,9 @@ function drawObstacle(g,o){
       g.strokeStyle='#6e5232'; g.lineWidth=2.4;
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
     }
-    const lp=proj(cx,cy,70);
+    /* 魚叉勾繩仍掛在樓梯旁（鐵勾＋麻繩，位置不跳） */
+    cliffHookRope(g,o);
+    const lp=proj(cx-16,cy+34,46);
     paperTag(g,lp[0],lp[1],'樓梯 · 全員上高原',
       {size:11.5,bg:'#cfe3b8',stripe:'#5c8a44',prio:58,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='mechdoor'){
@@ -8404,37 +8597,16 @@ function drawObstacle(g,o){
         {size:11.5,bg:'#cfe3b8',stripe:'#5c8a44',prio:50,cat:'interact',wx:cx,wy:cy});
     }
   }else if(o.type==='climbgate'){
-    /* roped climb point: rope ladder sloping up the cliff face
-       (west low, east high), pitons and anchor posts, dashed ground
-       extent = the judged climb zone */
+    /* 魚叉勾繩已建立：三爪鐵勾咬住高原頂緣、粗麻繩沿峭壁面垂下
+       （參考圖造型）；虛線範圍＝判定攀爬區 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
     const quad=baseQuadRect(o,0);
     quadPath(g,quad);
     g.fillStyle='rgba(240,210,122,.14)'; g.fill();
     g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=1.2;
     g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
-    const rope=(yOff)=>{
-      const a=proj(o.x+3,cy+yOff,3), b=proj(o.x+o.w-3,cy+yOff,34);
-      g.strokeStyle=INK; g.lineWidth=4.6; g.lineCap='round';
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-      g.strokeStyle='#c9a86a'; g.lineWidth=2.8;
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-    };
-    rope(-13); rope(13);
-    for(let i=0;i<=6;i++){
-      const f=i/6, x=o.x+5+f*(o.w-10), z=4+f*29;
-      const a=proj(x,cy-13,z), b=proj(x,cy+13,z);
-      g.strokeStyle=INK; g.lineWidth=4.2; g.lineCap='round';
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-      g.strokeStyle='#8a6d42'; g.lineWidth=2.6;
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
-      const pp=proj(x,cy-17,z+2);
-      g.fillStyle='#d9d3c2'; g.beginPath(); g.arc(pp[0],pp[1],2.4,0,7);
-      g.fill(); cut(g,1);
-    }
-    for(const px of [o.x+2,o.x+o.w-2])
-      facetPost(g,px,cy-16,3.2,px<o.x+o.w/2?12:38,'#4c3620');
-    const lp=proj(cx,cy,68);
+    cliffHookRope(g,o);
+    const lp=proj(cx-16,cy+34,46);
     paperTag(g,lp[0],lp[1],o.mechGate?'勾索繩 · 綠扁帽爬上':(o.label||'攀爬點').split(' · ')[0],{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='lowgate'){
     /* low crawl tunnel: dashed judged extent, low rock arch at the
@@ -12437,10 +12609,33 @@ function render(now){
       const rp=S.m.ropePull;
       const p=pulse(rp.x,rp.y,0,'rgba(126,200,220,.95)');
       const pb=proj(rp.below.x,rp.below.y,0);
-      g.strokeStyle='rgba(126,200,220,.75)'; g.lineWidth=1.2;
-      g.setLineDash([4,4]); g.lineDashOffset=-t*18;
-      g.beginPath(); g.moveTo(p[0],p[1]-8); g.lineTo(pb[0],pb[1]-8); g.stroke();
-      g.setLineDash([]);
+      const finsU=commandoById('fins');
+      const liftRope=S.mech.lift&&S.mech.lift.kind==='rope'
+        ?S.commandos[S.mech.lift.idx]:null;
+      const roofPlate={x:rp.x,y:rp.y+30,z:19};
+      if(liftRope||(finsU&&onRoofDeck(finsU))){
+        /* 水鬼已在屋頂放索：同造型鐵勾穿過女兒牆固定板鐵環、
+           麻繩垂到下方（拉人途中繩尾接在乘員身上） */
+        const edge={x:rp.x,y:rp.y+38,z:21};
+        if(liftRope)
+          hookRope(g,[edge,
+            {x:(edge.x+liftRope.x)/2,y:(edge.y+liftRope.y)/2,
+             z:Math.max(14,(liftRope.liftZ||0)+16)},
+            {x:liftRope.x,y:liftRope.y,z:(liftRope.liftZ||0)+30}],
+            [0,-1],roofPlate);
+        else
+          hookRope(g,[edge,
+            {x:rp.x,y:rp.y+56,z:12},
+            {x:rp.below.x,y:rp.below.y-6,z:2},
+            {x:rp.below.x+7,y:rp.below.y+3,z:0}],[0,-1],roofPlate);
+      }else{
+        /* 未放索：女兒牆上先看得見固定板＋鐵環實體 */
+        anchorPlate(g,roofPlate,[0,-1]);
+        g.strokeStyle='rgba(126,200,220,.75)'; g.lineWidth=1.2;
+        g.setLineDash([4,4]); g.lineDashOffset=-t*18;
+        g.beginPath(); g.moveTo(p[0],p[1]-8); g.lineTo(pb[0],pb[1]-8); g.stroke();
+        g.setLineDash([]);
+      }
       inkRing(g,pb[0],pb[1],14+Math.sin(t*5)*2,'rgba(126,200,220,.8)',t);
       paperTag(g,p[0],p[1]-30,'屋頂勾索點 · 水鬼放索拉人',
         {size:11.5,bg:'#cfe6ee',stripe:'#2e7a8a',prio:60,cat:'interact',wx:rp.x,wy:rp.y});

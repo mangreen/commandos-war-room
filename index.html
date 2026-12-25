@@ -1344,7 +1344,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 04:15';
+const BUILD_VERSION = '2026-12-26 07:01';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -8496,7 +8496,7 @@ function drawPrisonGate(g,o){
       for(let i=0;i<7;i++){
         const rx=o.x+6+hash2(i*3.1,o.x)*(o.w-12);
         const ry=o.y+o.h/2+(hash2(i*5.3,o.y)-0.5)*22;
-        const p=proj(rx,ry,0);
+        const p=proj(rx,ry,tierZAt(rx,ry));
         g.fillStyle=i%2?'#6a6258':'#575046';
         g.beginPath(); g.ellipse(p[0],p[1],7+hash2(i,2)*6,4.5+hash2(i,3)*3,
           hash2(i,4)*3,0,7); g.fill(); cut(g,1.3);
@@ -8763,7 +8763,7 @@ function drawObstacle(g,o){
     const occ=obstacleOccluder(o), H=54, body=th.tank||'#5e6258';
     contactCircle(g,occ.cx,occ.cy,occ.r,H);
     const lid=facetCylinder(g,occ.cx,occ.cy,occ.r,H,body,{
-      bands:[0.25,0.5,0.75],
+      seg:14,z0:tierZAt(occ.cx,occ.cy),bands:[0.25,0.5,0.75],
       lidPrint:(g2,tx,ty,rx,ry)=>{
         for(const f of [0.74,0.48]){
           g2.strokeStyle='rgba(14,22,36,.45)'; g2.lineWidth=1.8;
@@ -8782,7 +8782,7 @@ function drawObstacle(g,o){
       }});
     /* rust streaks + ladder on the south-east surface, drawn only while
        that side faces the camera (occluded by the tank from behind) */
-    const surf=(phi,z)=>proj(occ.cx+occ.r*Math.cos(phi),occ.cy+occ.r*Math.sin(phi),z);
+    const surf=(phi,z)=>proj(occ.cx+occ.r*Math.cos(phi),occ.cy+occ.r*Math.sin(phi),tierZAt(occ.cx,occ.cy)+z);
     for(let i=0;i<6;i++){
       const phi=0.35+hash2(sd,i)*2.3;
       if(Math.sin(phi-cam.rot)<0.15)continue;
@@ -8953,7 +8953,8 @@ function drawObstacle(g,o){
       {front:brickPrint('#6d6858'),east:brickPrint('#6d6858'),
        west:brickPrint('#6d6858'),north:brickPrint('#6d6858')},
       {topHex:'#7d7766'});
-    const legPt=(lx,ly,z)=>proj(cx+lx,cy+ly,z);
+    const agz=tierZAt(cx,cy);
+    const legPt=(lx,ly,z)=>proj(cx+lx,cy+ly,agz+z);
     if(wreck){
       /* fallen mast across the pad, snapped dish, scorch print */
       const a=legPt(-16,10,9), b=legPt(20,-14,13);
@@ -8971,7 +8972,7 @@ function drawObstacle(g,o){
       g.ellipse(dp[0],dp[1],11,6,0.5,0,7); g.fill(); cut(g,1.4);
       g.fillStyle='rgba(16,14,12,.5)';
       g.beginPath(); g.ellipse(cx?legPt(0,0,8)[0]:0,legPt(0,0,8)[1],17,8,0.2,0,7); g.fill();
-      if(o.label){ const lp=proj(cx,cy,30);
+      if(o.label){ const lp=proj(cx,cy,agz+30);
         paperTag(g,lp[0],lp[1],'無線電天線（已摧毀）',{size:11.5,stripe:'#8c2b1d',prio:40,wx:cx,wy:cy}); }
     }else{
       const topZ=88, baseHalf=15, topHalf=4.5;
@@ -9022,7 +9023,7 @@ function drawObstacle(g,o){
       g.beginPath(); g.arc(tp[0],tp[1]-4,3.6,0,7); g.fill(); cut(g,1.2);
       if(blink){ g.fillStyle='rgba(229,72,46,.28)';
         g.beginPath(); g.arc(tp[0],tp[1]-4,8.5,0,7); g.fill(); }
-      if(o.label){ const lp=proj(cx,cy,104);
+      if(o.label){ const lp=proj(cx,cy,agz+104);
         paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#b03a28',prio:40,wx:cx,wy:cy}); }
     }
   }else if(o.type==='bank'){
@@ -9349,7 +9350,7 @@ function drawObstacle(g,o){
       {topHex:shade(face,0.14)});
     if(sofa){
       /* backrest along the north edge, inside the same footprint */
-      extrudeQuad(g,baseQuadRect({x:o.x,y:o.y,w:o.w,h:8},16),14,shade(face,-0.06),
+      extrudeQuad(g,baseQuadRect({x:o.x,y:o.y,w:o.w,h:8},tierZAt(o.x+o.w/2,o.y+o.h/2)+16),14,shade(face,-0.06),
         {front:(g2,x,y,w,h)=>{
            g2.strokeStyle='rgba(14,10,20,.55)'; g2.lineWidth=1.6;
            for(let i=1;i<3;i++){ g2.beginPath();
@@ -9368,7 +9369,7 @@ function drawObstacle(g,o){
          g2.strokeStyle='rgba(20,10,8,.6)'; g2.lineWidth=1.3;
          g2.strokeRect(x+2,y+2,w-4,h-4); }},
       {topHex:shade(face,0.12)});
-    extrudeQuad(g,baseQuadRect({x:o.x+2,y:o.y,w:o.w-4,h:5},12),14,face,
+    extrudeQuad(g,baseQuadRect({x:o.x+2,y:o.y,w:o.w-4,h:5},tierZAt(o.x+o.w/2,o.y+o.h/2)+12),14,face,
       {front:(g2,x,y,w,h)=>{ g2.strokeStyle='rgba(20,14,8,.6)';
          g2.lineWidth=1.5; g2.beginPath();
          g2.moveTo(x+2,y+h*0.45); g2.lineTo(x+w-2,y+h*0.45); g2.stroke(); }},
@@ -9542,6 +9543,9 @@ function drawShell(g){
     const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.9,70);
     paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:'#5d7a94',prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
     g.globalAlpha=(1)*alphaCap;
+    g.restore();   /* MUST undo shellGz translate: leaking it lifted
+                      every later drawable by plateau height (floating
+                      objects) while picking stayed unshifted (選A得B) */
     return;
   }
   if(kind==='fort'){
@@ -9612,6 +9616,7 @@ function drawShell(g){
     const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.9,66);
     paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof,prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
     g.globalAlpha=(1)*alphaCap;
+    g.restore();   /* undo save (see cave branch) */
     return;
   }
   const face='#87765a';
@@ -9658,8 +9663,9 @@ function drawDoorLeaf(g,d){
   const hx=d.cx+ux*hingeSign*d.len/2+nx*off;
   const hy=d.cy+uy*hingeSign*d.len/2+ny*off;
   const ex=hx+ux*hingeSign*len, ey=hy+uy*hingeSign*len;
+  const dgz=tierZAt(d.cx,d.cy);
   const quad=[[hx,hy,0],[ex,ey,0],[ex,ey,leafH],[hx,hy,leafH]]
-    .map(p=>proj(p[0],p[1],p[2]));
+    .map(p=>proj(p[0],p[1],dgz+p[2]));
   quadPath(g,quad);
   g.fillStyle=shade('#6e4c2c',faceShadeN(nx,ny)); g.fill();
   const w=Math.max(6,Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]));
@@ -9709,8 +9715,9 @@ function drawGate(g,gt,part){
     g2.fillRect(hx,y+h-8,10,2.7);
   };
   /* leaf quad from world points [BL,BR,TR,TL]; shade by its world normal */
+  const ggz=tierZAt(gt.x+gt.w/2,gt.y+gt.h/2);
   const leaf=(pts,nx,ny,hingeLeft)=>{
-    const quad=pts.map(p=>proj(p[0],p[1],p[2]));
+    const quad=pts.map(p=>proj(p[0],p[1],ggz+p[2]));
     quadPath(g,quad);
     g.fillStyle=shade('#6b4f30',faceShadeN(nx,ny)); g.fill();
     const w=Math.max(6,Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]));
@@ -9727,16 +9734,16 @@ function drawGate(g,gt,part){
     extrudeQuad(g,capBase,6,'#574c3c',{},{topHex:'#665a48'});
   };
   const threshold=(x,y,w,h)=>{
-    const quad=baseQuadRect({x:x,y:y,w:w,h:h},0);
+    const quad=baseQuadRect({x:x,y:y,w:w,h:h},ggz);
     quadPath(g,quad);
     g.fillStyle='rgba(90,76,54,.92)'; g.fill();
     g.strokeStyle='rgba(20,14,8,.55)'; g.lineWidth=1.6;
     g.beginPath();
     if(gt.horiz)for(let py=y;py<=y+h;py+=9){
-      const a=proj(x+1,py,0), b=proj(x+w-1,py,0);
+      const a=proj(x+1,py,ggz), b=proj(x+w-1,py,ggz);
       g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
     }else for(let px=x;px<=x+w;px+=9){
-      const a=proj(px,y+1,0), b=proj(px,y+h-1,0);
+      const a=proj(px,y+1,ggz), b=proj(px,y+h-1,ggz);
       g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]);
     }
     g.stroke();
@@ -9879,7 +9886,7 @@ function drawTree(g,d){
   }else if(d.kind==='deadwood'){
     /* dead tree (low cover): bare branching trunk, sight passes
        between the branches — drawn sparse on purpose */
-    const base=proj(d.x,d.y,0);
+    const base=proj(d.x,d.y,dz);
     const branch=(x,y,z,ang,len,w,depth)=>{
       const p0=proj(x,y,z);
       const nx=x+Math.cos(ang)*len*0.4, ny=y+Math.sin(ang)*len*0.4;
@@ -9892,12 +9899,12 @@ function drawTree(g,d){
       branch(nx,ny,z+len,ang+0.7+hash2(sd,depth)*0.5,len*0.62,w*0.66,depth-1);
       branch(nx,ny,z+len,ang-0.8-hash2(sd,depth+4)*0.5,len*0.58,w*0.66,depth-1);
     };
-    branch(d.x,d.y,0,hash2(sd,1)*6.28,20*s,5.4*s,3);
+    branch(d.x,d.y,dz,hash2(sd,1)*6.28,20*s,5.4*s,3);
     g.fillStyle='rgba(30,22,40,.3)';
     g.beginPath(); g.ellipse(base[0]+6*s,base[1]+3,12*s,4.4*s,0,0,7); g.fill();
   }else{
-    facetPost(g,d.x,d.y,5.4*s,24*s,'#4c3620');
-    facetDome(g,d.x,d.y,r,46*s,th.bush,sd,{z0:20*s,leaf:th.bushLeaf,berry:true});
+    facetPost(g,d.x,d.y,5.4*s,24*s,'#4c3620',{z0:dz});
+    facetDome(g,d.x,d.y,r,46*s,th.bush,sd,{z0:dz+20*s,leaf:th.bushLeaf,berry:true});
   }
 }
 function drawRock(g,d){
@@ -9953,7 +9960,7 @@ function drawLamp(g,lp){
   g.beginPath(); g.arc(hp[0],hp[1],17,0,7); g.fill();
   g.fillStyle='rgba(247,207,122,.20)';
   g.beginPath(); g.arc(hp[0],hp[1],11.5,0,7); g.fill();
-  facetPost(g,lp.x,lp.y,2.7,40,'#232b33');
+  facetPost(g,lp.x,lp.y,2.7,40,'#232b33',{z0:lgz});
   facetDome(g,lp.x,lp.y,7,13,'#d9a84e',lp.x,{z0:lgz+38});
   g.fillStyle='#fff0c0'; g.beginPath(); g.arc(hp[0]-1.8,hp[1]-2,2.6,0,7); g.fill();
   facetCone(g,lp.x,lp.y,9.5,8,'#2c353f',lp.y,{z0:lgz+50});
@@ -10645,11 +10652,11 @@ function drawBarrel(g,b){
    （vehHalf 44x20），旋翼半徑只是視覺。 */
 function drawHeli(g,v){
   const A=v.angle, ca=Math.cos(A), sa=Math.sin(A);
-  const z0=v.z||0, t=performance.now()/1000;
+  const z0=tierZAt(v.x,v.y)+(v.z||0), t=performance.now()/1000;
   const rotor=S.heli?S.heli.rotor:0;
   const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, (z||0)+z0);
   /* ground shadow stays on the pad while the body lifts */
-  const gp=proj(v.x,v.y,0), cv=castVec(30);
+  const gp=proj(v.x,v.y,tierZAt(v.x,v.y)), cv=castVec(30);
   shadowEllipse(g,gp[0]+cv[0]*(1+z0/160),gp[1]+cv[1]*(1+z0/160),
     46+z0*0.1,17+z0*0.04,S.m.theme.shadow);
   const body=v.wrecked?'#3c3a34':'#46523c';
@@ -13122,11 +13129,13 @@ function render(now){
   markXrayOccluders(drawables);
   sortDrawables(drawables);
   for(const d of drawables){
-    if(d.xray&&d.kind==='object'){
-      g.save(); g.globalAlpha=0.32; alphaCap=0.32;
-      d.fn();
-      alphaCap=1; g.restore();
-    }else d.fn();
+    /* isolate every piece: a leaked save/translate inside one
+       drawable (the drawShell plateau bug) must never shift or
+       fade everything drawn after it */
+    g.save();
+    if(d.xray&&d.kind==='object'){ g.globalAlpha=0.32; alphaCap=0.32; }
+    d.fn();
+    alphaCap=1; g.restore();
   }
   /* searchlight lamp on its mount post (deck / tower top) */
   for(const s of S.searchlights){
@@ -13174,7 +13183,7 @@ function render(now){
   }
   for(const r of (S.m.scree||[])){
     if(!vis(r.x+r.w/2,r.y+r.h/2,130)) continue;
-    const p=proj(r.x+r.w/2,r.y+16,0);
+    const p=proj(r.x+r.w/2,r.y+16,tierZAt(r.x+r.w/2,r.y+r.h/2));
     paperTag(g,p[0],p[1],'碎石坡 · 慢 · 吵',
       {size:11.5,stripe:'#8a6d42',bg:'#e8dcbc',prio:44,wx:r.x+r.w/2,wy:r.y+r.h/2});
   }
@@ -13203,7 +13212,7 @@ function render(now){
       if(!c.planQueue.length||!unitVisible(c)) continue;
       let last={x:c.x,y:c.y};
       for(const o of c.planQueue){ const p=orderPoint(o); if(p)last=p; }
-      const p=proj(last.x,last.y,0), cv=castVec(14);
+      const p=proj(last.x,last.y,tierZAt(last.x,last.y)), cv=castVec(14);
       g.fillStyle='rgba(14,22,36,.35)';
       g.beginPath(); g.ellipse(p[0]+cv[0],p[1]+cv[1],11,5,0,0,7); g.fill();
       g.fillStyle=c.color; g.beginPath(); g.arc(p[0],p[1]-4,11,0,7); g.fill(); cut(g,1.7);
@@ -13218,7 +13227,7 @@ function render(now){
     if(!unitVisible(c)) continue;
     const o=c.queue[c.queue.length-1], wp=orderPoint(o);
     if(wp&&o.type==='move'){
-      const p=proj(wp.x,wp.y,0);
+      const p=proj(wp.x,wp.y,tierZAt(wp.x,wp.y));
       inkRing(g,p[0],p[1],11+Math.sin(t*6)*1.6,'rgba(146,205,112,.95)',hash2(wp.x,wp.y)*3);
       g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=1.2; g.lineCap='round';
       g.beginPath(); g.moveTo(p[0]-3.6,p[1]); g.lineTo(p[0]+3.6,p[1]);
@@ -14227,7 +14236,7 @@ function render(now){
         if(AIM_RANGES[kind]||o.type==='snipeTarget'){
           const e=o.type==='attack'?S.enemies[o.enemyId]:null;
           const tg=e||(o.type==='snipeTarget'?S.m.chainTarget:null);
-          if(tg){ const q=proj(tg.x,tg.y,0);
+          if(tg){ const q=proj(tg.x,tg.y,unitZ(tg));
             g.strokeStyle='rgba(176,58,40,.85)'; g.lineWidth=1.0;
             g.setLineDash([4,4]); g.lineDashOffset=-t*26;
             g.beginPath(); g.moveTo(p[0],p[1]-20*FIGH);
@@ -14365,11 +14374,11 @@ function orderPoint(o){
     return {x:S.m.chainTarget.x,y:S.m.chainTarget.y};
   return null;
 }
-function worldToScreen(x,y){
+function worldToScreen(x,y,z){
   /* include the floor height: figures/objects on 1F/2F are drawn
      lifted by tierZAt, so picking must project the same point —
      z=0 here put the pick centre ~28-56px below the drawn figure */
-  const p=proj(x,y,tierZAt(x,y));
+  const p=proj(x,y,z===undefined?tierZAt(x,y):z);
   return {x:p[0]*cam.scale+view.w/2, y:p[1]*cam.scale+view.h/2};
 }
 function drawOffscreenArrows(g){
@@ -15325,7 +15334,7 @@ function resolvePending(wx,wy,shift,sx,sy){
     if(p.stage==='corpse'){
       const corpses=S.enemies.filter(e=>(!e.alive||e.stunned>0)&&
         !S.commandos.some(o=>o.carrying===e));
-      const hit=pickAt(sx,sy,corpses,42,-8);
+      const hit=pickAt(sx,sy,corpses,38,-6);
       if(!hit){ setHint('<b>搬屍（1/2）：</b>未點中屍體——點高亮的屍體選定要搬的那一具。（Esc 取消）');
         sfx.bad(); return; }
       p.stage='place'; p.corpseId=hit.id; sfx.click();
@@ -15361,7 +15370,14 @@ function resolvePending(wx,wy,shift,sx,sy){
   }
   if(kind==='grapple'){
     S.pendingAbility=null; refreshSelPanel(true);
-    const anc=pickAt(sx,sy,S.m.anchors||[],52,-16);
+    const ancH=pickHitAt(sx,sy,S.m.anchors||[],46,-18);
+    const mateH=pickHitAt(sx,sy,
+      S.commandos.filter(cc=>cc.alive&&!cc.aboard&&cc.idx!==c.idx),
+      34,-18*FIGH);
+    const itH=pickHitAt(sx,sy,S.items.filter(q=>!q.taken),38,-10);
+    const gBest=[['anc',ancH],['mate',mateH],['item',itH]]
+      .filter(q=>q[1]).sort((a,b)=>a[1].score-b[1].score)[0];
+    const anc=(gBest&&gBest[0]==='anc')?ancH.o:null;
     if(anc){
       const g=anc.guardTag?keyGuard(anc.guardTag):null;
       if(g&&g.alive&&g.stunned<=0){
@@ -15372,7 +15388,7 @@ function resolvePending(wx,wy,shift,sx,sy){
       setHint('<b>魚叉勾索：</b>水鬼前往峭壁腳下勾住勾點建立攀爬繩。');
       sfx.order(); return;
     }
-    const mate=pickCommandoAt(sx,sy);
+    const mate=(gBest&&gBest[0]==='mate')?mateH.o:null;
     if(mate&&mate.idx!==c.idx){
       if(!onRoofDeck(c)){
         setHint('<b>勾索拉人：</b>水鬼要先在高處（屋頂勾索點）才能放索拉隊友上來。先用堆高機送水鬼上屋頂。');
@@ -15381,14 +15397,14 @@ function resolvePending(wx,wy,shift,sx,sy){
       setHint('<b>勾索拉人：</b>水鬼到屋頂勾索點放索，把'+mate.role+'拉上來（'+mate.role+'先走到牆下方勾索點）。');
       sfx.order(); return;
     }
-    const it=pickAt(sx,sy,S.items.filter(q=>!q.taken),44,-8);
+    const it=(gBest&&gBest[0]==='item')?itH.o:null;
     if(it){ giveOrder(c,{type:'grappleItem',itemId:it.id},shift);
       setHint('<b>魚叉勾索：</b>水鬼勾取'+it.label+'拉回入手。'); sfx.order(); return; }
     setHint('<b>魚叉勾索：</b>未點中目標——點勾點標記／物品／下方隊友。'); sfx.bad(); return;
   }
   if(kind==='console'){
     S.pendingAbility=null; refreshSelPanel(true);
-    const con=pickAt(sx,sy,S.m.consoles||[],52,-12);
+    const con=pickAt(sx,sy,S.m.consoles||[],46,-16);
     if(!con){ setHint('<b>操作機關：</b>未點中機關台——點機關台／電腦標記。'); sfx.bad(); return; }
     if(S.mech.consoles[con.id]){ setHint('機關已操作完成，大門已開啟。'); return; }
     giveOrder(c,{type:'console',consoleId:con.id},shift);
@@ -15398,7 +15414,7 @@ function resolvePending(wx,wy,shift,sx,sy){
   S.pendingAbility=null; refreshSelPanel(true);
   const enemy=pickEnemyAt(sx,sy);
   if(kind==='snipe'&&S.prison&&!prisonGateOpen('fins')&&
-     pickAt(sx,sy,[S.m.chainTarget],46,-10)){
+     pickAt(sx,sy,[S.m.chainTarget],42,-12)){
     giveOrder(c,{type:'snipeTarget'},shift); sfx.order(); return;
   }
   if(['knife','punch','syringe','snipe','harpoon','mg'].includes(kind)){
@@ -15413,7 +15429,7 @@ function resolvePending(wx,wy,shift,sx,sy){
     giveOrder(c,{type:'distract',enemyId:enemy.id},shift); sfx.order(); return;
   }
   if(kind==='plant'){
-    const best=pickAt(sx,sy,S.plants,96,-6);
+    const best=pickAt(sx,sy,S.plants,64,-10);
     if(!best){ setHint(S.prison
       ?'請點選<b>分隔裂牆</b>（天井水道西岸、司機牢房東牆）——工兵會走碼頭樓梯＋爆破檢修階梯到裂牆旁放炸藥。'
       :'請點選油槽上的爆破標記。'); return; }
@@ -15421,7 +15437,7 @@ function resolvePending(wx,wy,shift,sx,sy){
     giveOrder(c,{type:'plant',targetId:best.id},shift); sfx.order(); return;
   }
   if(kind==='disarm'){
-    const best=pickAt(sx,sy,S.mines.filter(mn=>mn.active&&!mn.friendly),64,0);
+    const best=pickAt(sx,sy,S.mines.filter(mn=>mn.active&&!mn.friendly),40,0);
     if(!best){ setHint('請點選一枚地雷（選取工兵時地雷會標示出來）。'); return; }
     giveOrder(c,{type:'disarm',mineId:best.id},shift); sfx.order(); return;
   }
@@ -15445,26 +15461,48 @@ function resolvePending(wx,wy,shift,sx,sy){
 /* ---------- 點選判定 / 下令 ---------- */
 /* picking is done in screen space against the projected body centre,
    so a click on a figure/object lands at any azimuth and zoom */
-function pickAt(sx,sy,list,radiusPx,yOffView){
-  let best=null,bd=radiusPx;
+/* Picking shares the drawing projection exactly: the hit centre is
+   the object's drawn base (figureZ for commandos incl. lift/roof,
+   unitZ for enemies/prisoner, tierZAt ground for props) lifted by
+   yOffView, and the hit radius is in WORLD units scaled by
+   cam.scale — the old fixed screen-pixel radius (36px at any zoom)
+   covered several figures at fit-zoom, so clicking A selected B.
+   Score is elliptical (figures are taller than wide); cross-category
+   callers compare scores so the visually closest target wins.
+   Undrawn targets (hidden floor, under the opaque shell) never pick. */
+function pickHitAt(sx,sy,list,radiusWorld,yOffView){
+  let best=null,bs=1;
   for(const o of list){
-    /* hidden-floor figures/objects/gates are not drawn, so they
-       must not hijack a ground click on the viewed floor: a roof
-       click above a 1F cell door moves on the roof; peek that
-       floor (or let auto-follow bring you there) to click the door.
-       Atrium-void targets (chain, sluice) stay visible/pickable. */
+    if(!o||o.x===undefined) continue;
     if(S.m.tiers&&!floorVisibleAt(o.x,o.y)) continue;
-    const sc=worldToScreen(o.x,o.y);
-    const d=Math.hypot(sc.x-sx,sc.y+(yOffView||0)*cam.scale-sy);
-    if(d<bd){bd=d;best=o;}
+    if(shellCovered(o.x,o.y)) continue;
+    let z;
+    if(S.commandos.indexOf(o)>=0){
+      z=figureZ(o);
+      if(o.onFork) z=tierZAt(o.x,o.y)+26;          /* seated in forklift */
+      else if(o.forkReady||(S.mech&&S.mech.fork&&
+        S.mech.fork.passengerIdx===o.idx)) z+=10;  /* standing on pallet */
+    }else if(S.enemies.indexOf(o)>=0||o===S.prisoner) z=unitZ(o);
+    else z=tierZAt(o.x,o.y);
+    const pp=proj(o.x,o.y,z);
+    const cx=pp[0]*cam.scale+view.w/2;
+    const cy=pp[1]*cam.scale+view.h/2+(yOffView||0)*cam.scale;
+    const ry=Math.max(13,radiusWorld*cam.scale);
+    const rx=Math.max(10,ry*0.72);
+    const score=Math.hypot((sx-cx)/rx,(sy-cy)/ry);
+    if(score<bs){ bs=score; best=o; }
   }
-  return best;
+  return best?{o:best,score:bs}:null;
+}
+function pickAt(sx,sy,list,radiusWorld,yOffView){
+  const h=pickHitAt(sx,sy,list,radiusWorld,yOffView);
+  return h?h.o:null;
 }
 function pickEnemyAt(sx,sy){
-  return pickAt(sx,sy,S.enemies.filter(e=>e.alive&&e.stunned<=0),36,-18*FIGH);
+  return pickAt(sx,sy,S.enemies.filter(e=>e.alive&&e.stunned<=0),34,-18*FIGH);
 }
 function pickCommandoAt(sx,sy){
-  return pickAt(sx,sy,S.commandos.filter(c=>c.alive&&!c.aboard),36,-18*FIGH);
+  return pickAt(sx,sy,S.commandos.filter(c=>c.alive&&!c.aboard),34,-18*FIGH);
 }
 const FORMATION=[[0,0],[-38,20],[38,20],[-38,-24],[38,-24],[0,44]];
 function handleTap(wx,wy,shift,rightBtn,sx,sy){
@@ -15472,7 +15510,29 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
   audio();
   if(S.pendingAbility&&!rightBtn){ resolvePending(wx,wy,shift,sx,sy); return; }
   if(rightBtn&&S.pendingAbility){ S.pendingAbility=null; refreshSelPanel(true); return; }
-  const clickedC=pickCommandoAt(sx,sy);
+  const cHit=rightBtn?null:pickHitAt(sx,sy,
+    S.commandos.filter(c=>c.alive&&!c.aboard),34,-18*FIGH);
+  const enemyHit=rightBtn?null:pickHitAt(sx,sy,
+    S.enemies.filter(e=>e.alive&&e.stunned<=0),34,-18*FIGH);
+  const itemHit=rightBtn?null:pickHitAt(sx,sy,
+    S.items.filter(it=>!it.taken),34,-10);
+  const plantHit=rightBtn?null:pickHitAt(sx,sy,
+    S.plants.filter(pl=>!pl.planted&&!pl.exploded),40,-8);
+  const mineHit=rightBtn?null:pickHitAt(sx,sy,
+    S.mines.filter(mn=>mn.active&&!mn.friendly),26,0);
+  const barrelHit=rightBtn?null:pickHitAt(sx,sy,
+    S.barrels.filter(b=>b.alive),28,-10);
+  const prisonerPick=(!rightBtn&&S.prisoner&&!S.prisoner.freed)
+    ?pickHitAt(sx,sy,[S.prisoner],34,-18*FIGH):null;
+  const vehiclePick=(!rightBtn&&S.vehicle&&!S.vehicle.wrecked)
+    ?pickHitAt(sx,sy,[S.vehicle],S.vehicle.kind==='heli'?62:52,-14):null;
+  const otherScore=Math.min.apply(null,
+    [enemyHit,itemHit,plantHit,mineHit,barrelHit,prisonerPick,vehiclePick]
+      .map(h=>h?h.score:99));
+  /* a commando only wins the click if no enemy/object is clearly
+     closer to the cursor — clicking the enemy in front of a
+     commando attacks the enemy, not re-selects the commando */
+  const clickedC=(cHit&&cHit.score<=otherScore*1.15)?cHit.o:null;
   if(clickedC&&clickedC.locked&&!rightBtn){
     const gate=S.m.gates?S.m.gates.find(g=>g.rescues===clickedC.id):null;
     if(gate&&gate.id==='fins'&&!commandoById('duke').locked){
@@ -15545,20 +15605,26 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
       : '<b>駕駛中：</b>點地面行駛，按 Z 或「下車」離開載具。行駛噪音會引來巡邏。');
     return;
   }
-  const enemy=rightBtn?null:pickEnemyAt(sx,sy);
-  const item=rightBtn?null:pickAt(sx,sy,S.items.filter(it=>!it.taken),38,-8);
-  const plant=rightBtn?null:pickAt(sx,sy,
-    S.plants.filter(p=>!p.planted&&!p.exploded),44,-6);
-  const mine=rightBtn?null:pickAt(sx,sy,
-    S.mines.filter(mn=>mn.active&&!mn.friendly),28,0);
-  const barrel=rightBtn?null:pickAt(sx,sy,S.barrels.filter(b=>b.alive),30,-10);
-  const prisonerHit=!rightBtn&&S.prisoner&&!S.prisoner.freed&&
-    pickAt(sx,sy,[S.prisoner],38,-18*FIGH);
-  const vehicleHit=!rightBtn&&S.vehicle&&!S.vehicle.wrecked&&
-    pickAt(sx,sy,[S.vehicle],S.vehicle.kind==='heli'?88:62,-14);
+  const enemy=enemyHit?enemyHit.o:null;
+  const item=itemHit?itemHit.o:null;
+  const plant=plantHit?plantHit.o:null;
+  const mine=mineHit?mineHit.o:null;
+  const barrel=barrelHit?barrelHit.o:null;
+  const prisonerHit=prisonerPick?prisonerPick.o:null;
+  const vehicleHit=vehiclePick?vehiclePick.o:null;
   /* 通用機關標記智能下令：點標記自動選指定隊員執行（同監牢門） */
-  if(!rightBtn&&S.mech&&(S.m.anchors||S.m.consoles||S.m.forklifts)){
-    const ancHit=pickAt(sx,sy,S.m.anchors||[],46,-16);
+  const mechHits=(!rightBtn&&S.mech)?[
+    pickHitAt(sx,sy,S.m.anchors||[],42,-18),
+    (S.m.ladderWinch&&!S.mech.ladderDown)
+      ?pickHitAt(sx,sy,[S.m.ladderWinch],42,-16):null,
+    pickHitAt(sx,sy,S.m.consoles||[],42,-16),
+    pickHitAt(sx,sy,S.m.forklifts||[],50,-18),
+    S.m.ropePull?pickHitAt(sx,sy,[S.m.ropePull],40,-14):null
+  ]:[];
+  const mechScore=Math.min.apply(null,mechHits.map(h=>h?h.score:99));
+  if(!rightBtn&&S.mech&&(S.m.anchors||S.m.consoles||S.m.forklifts)&&
+     mechScore<=otherScore*1.15&&mechScore<=(cHit?cHit.score:99)*1.15){
+    const ancHit=mechHits[0]?mechHits[0].o:null;
     if(ancHit){
       const fins=commandoById('fins');
       const g=ancHit.guardTag?keyGuard(ancHit.guardTag):null;
@@ -15574,15 +15640,14 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
       setHint('<b>魚叉勾索：</b>水鬼前往勾住'+ancHit.label+'建立攀爬繩。');
       sfx.order(); return;
     }
-    if(S.m.ladderWinch&&!S.mech.ladderDown&&
-       pickAt(sx,sy,[S.m.ladderWinch],44,-12)){
+    if(S.m.ladderWinch&&!S.mech.ladderDown&&mechHits[1]){
       const jack=commandoById('jack');
       selectCommando(jack.idx,false);
       giveOrder(jack,{type:'ladder'},shift);
       setHint('<b>放下樓梯：</b>綠扁帽沿勾索繩爬上高原後到絞盤放下樓梯，全員走樓梯上。');
       sfx.order(); return;
     }
-    const conHit=pickAt(sx,sy,S.m.consoles||[],46,-12);
+    const conHit=mechHits[2]?mechHits[2].o:null;
     if(conHit){
       if(S.mech.consoles[conHit.id]){ setHint('機關已操作，大門已開啟。'); return; }
       const han=commandoById('hancock');
@@ -15591,7 +15656,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
       setHint('<b>操作機關：</b>工兵前往機關台（先蹲伏 C 鑽低矮岩縫進機庫，虛線是路線）。');
       sfx.order(); return;
     }
-    const fkHit=pickAt(sx,sy,S.m.forklifts||[],52,-14);
+    const fkHit=mechHits[3]?mechHits[3].o:null;
     if(fkHit){
       const drv=commandoById('brooklyn');
       const standClick=Math.hypot(wx-fkHit.stand.x,wy-fkHit.stand.y)<=34;
@@ -15613,7 +15678,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
         :'<b>上堆高機：</b>司機走過去上車坐進駕駛座（上車後「堆高機升降」才啟用）；隊員站上貨叉腳印站位，就緒後按升降送上屋頂。');
       sfx.order(); return;
     }
-    if(S.m.ropePull&&pickAt(sx,sy,[S.m.ropePull],44,-12)){
+    if(S.m.ropePull&&mechHits[4]){
       const fins=commandoById('fins');
       if(onRoofDeck(fins)){
         selectCommando(fins.idx,false);
@@ -15635,14 +15700,14 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     }
   }
   if(!enemy&&!rightBtn&&S.prison&&!primary.aboard){
-    const gateHit=pickAt(sx,sy,S.m.gates.filter(g=>!prisonGateOpen(g.id)),48,-12);
+    const gateHit=pickAt(sx,sy,S.m.gates.filter(g=>!prisonGateOpen(g.id)),44,-14);
     const chainHit=!gateHit&&!prisonGateOpen('fins')
-      ?pickAt(sx,sy,[S.m.chainTarget],46,-10):null;
+      ?pickAt(sx,sy,[S.m.chainTarget],42,-12):null;
     const ammoHit=!gateHit&&!chainHit
-      ?pickAt(sx,sy,[S.m.ammoBox],44,-10):null;
+      ?pickAt(sx,sy,[S.m.ammoBox],40,-12):null;
     const sluiceHit=!gateHit&&!chainHit&&!ammoHit&&
       !prisonGateOpen('rene')&&S.m.sluice
-      ?pickAt(sx,sy,[S.m.sluice],52,-14):null;
+      ?pickAt(sx,sy,[S.m.sluice],46,-16):null;
     if(sluiceHit){
       const fins=commandoById('fins');
       if(fins.locked){ setHint('<b>水閘輪盤：</b>'+prisonStageHint()); sfx.bad(); return; }
@@ -16102,7 +16167,8 @@ function screenToWorld(sx,sy,planeOnly){
        spot under the cursor, not 38px of parallax away */
     const pl=S.m.plateau;
     let pp=screenToWorldAtZ(sx,sy,pl.z||38);
-    if(pp.x<pl.x-56) return screenToWorldAtZ(sx,sy,0);
+    if(pp.x<pl.x-56||pp.x>pl.x+pl.w||pp.y<pl.y||pp.y>pl.y+pl.h)
+      return screenToWorldAtZ(sx,sy,0);
     /* on the plateau or the climb ramp: iterate the height plane
        until it matches the ground height at the picked point, so
        clicking the ladder / rope slope lands on the slope itself */
@@ -16193,7 +16259,7 @@ function boxSelect(rect,add){
   const found=S.commandos.filter(c=>{
     if(!c.alive||c.aboard||c.locked)return false;
     if(S.m.tiers&&!unitVisible(c))return false;
-    const sc=worldToScreen(c.x,c.y);
+    const sc=worldToScreen(c.x,c.y,figureZ(c));
     const cy=sc.y-18*FIGH*cam.scale;
     return sc.x>=x0&&sc.x<=x1&&cy>=y0&&cy<=y1;
   });

@@ -349,10 +349,9 @@
     header{row-gap:.35rem;
       padding:.35rem max(.55rem,env(safe-area-inset-right,0px)) .35rem max(.55rem,env(safe-area-inset-left,0px))}
     #missionTitle{flex:1 1 auto}
-    .hgroup{order:3;flex:1 1 100%;margin-left:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
-      padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-    .hgroup::-webkit-scrollbar{display:none}
-    .hgroup>*{flex:none}
+    .hgroup{order:3;flex:1 1 100%;margin-left:0;flex-wrap:wrap;overflow:visible;
+      padding-bottom:2px}
+    .hgroup>*{flex:1 1 auto;text-align:center}
     .missions{grid-template-columns:1fr}
     .howto{grid-template-columns:1fr}
     .sheet{padding:1.15rem 1rem 1.35rem}
@@ -464,6 +463,7 @@
       <button class="hbtn" id="pauseBtn" aria-pressed="false" title="暫停（空白鍵）">❚❚ 暫停</button>
       <button class="hbtn" id="speedBtn" aria-pressed="false" title="遊戲速度">1×</button>
       <button class="hbtn" id="coneBtn" aria-pressed="true" title="顯示敵方視野">視野</button>
+      <button class="hbtn" id="hearBtn" aria-pressed="true" title="顯示敵人聽覺圈與隊員噪音圈（N）">聽覺</button>
       <button class="hbtn" id="soundBtn" aria-pressed="true" title="音效">音效</button>
       <button class="hbtn" id="restartBtn" title="重新開始本任務">重啟</button>
       <button class="hbtn" id="hintBtn" aria-pressed="true" title="顯示／隱藏提示框">提示</button>
@@ -531,12 +531,13 @@
             <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右下角「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
             <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
             <li><b>視野錐：</b>黃色扇形是敵人視線，變紅代表正在察覺你。建築、牆、樹木、大型木箱與密集灌木叢都會完全擋下視線——扇形被截斷處後方的陰影楔形完全安全，站著蹲著都看不見，灌木叢是不可進入的實體，躲在它後方的陰影楔形內同樣安全。只有明顯矮的沙包、單個油桶與岩石是低掩體：後方深色影區蹲伏完全隱蔽，站著只會被很慢地察覺。物件底部深色接觸影的輪廓就是它實際的遮擋範圍，陰影楔形的邊緣與底面輪廓切齊——躲在輪廓後方、楔形之內就安全。</li>
-            <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（文件、情報與戰俘都在門口外取得），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
+            <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（情報與戰俘都在門口外取得，第一關的無線電天線也在戶外），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
             <li><b>室內滲透（第 4 關）：</b>指揮部建築可以進入，室內外是同一張地圖、無載入切換。外牆與內牆的門洞都是真開口（門扇開啟平靠牆面），視線可穿門洞、牆段照常擋；任一隊員跨過門檻，屋頂與上層牆體自動淡出露出室內（保留淡淡輪廓）、鏡頭平滑拉近，全員離開建築後屋頂恢復、鏡頭拉遠回原本縮放，手動縮放/平移隨時可覆寫。室內高櫃完全擋視線，桌椅是低掩體（後方蹲伏隱蔽、站著只會被很慢察覺）；敵人會巡邏進出室內，你的技能（匕首、易容、搬屍）在室內照常可用。敵人在室內而你全在室外時屋頂不會淡出，不能透視——但他的視野錐從門洞漏出、警戒提示照常。</li>
-            <li><b>雪地山洞（第 5 關）：</b>雪夜紙雕雪原＋飄雪，淺藍色結冰河面是實心冰、全員可直接走過（有標籤標示，不是水）。東北山壁洞窟可進入：南側洞口與西側岩縫都是真開口，洞內分入口隧道、主洞廳、彈藥洞與深處洞室，岩柱與岩隔完全擋視線、雪堆是低掩體（蹲伏隱蔽、綠扁帽可攀爬）。任一隊員進洞，岩頂與上層岩壁自動淡出露出洞內、鏡頭拉近，全員離開後恢復；敵人在洞內而你全在洞外時岩頂不淡出，不能透視。工兵在彈藥洞安裝炸藥後有 40 秒引爆倒數。</li>
-            <li><b>沙漠堡壘（第 6 關）：</b>沙漠黃昏紙雕，沙丘是低緩隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體。土黃色堡壘可進入：南牆正門與西牆側門都是真開口，內有內院、兵營、指揮室與牢房，厚牆完全擋視線、床鋪桌子蹲伏隱蔽。任一隊員進堡壘，屋頂自動淡出、鏡頭拉近，全員離開後恢復。東南綠洲只有水鬼能下水潛泳；角樓探照燈掃著正門前的路。</li>
+            <li><b>沙漠堡壘（第 5 關）：</b>沙漠黃昏紙雕，沙丘是低緩隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體。土黃色八角形堡壘可進入：南牆正門與西牆側門都是真開口，角樓立在轉角，內有內院、兵營、指揮室與牢房，厚牆完全擋視線、床鋪桌子蹲伏隱蔽。任一隊員進堡壘，屋頂自動淡出、鏡頭拉近，全員離開後恢復。東南綠洲只有水鬼能下水潛泳；東南角樓探照燈掃著正門前的路。隊員換上沙黃色服裝、風鏡與頭巾，敵人是較深的橄欖沙色。</li>
+            <li><b>雪地山洞（第 6 關）：</b>雪夜紙雕雪原＋飄雪，淺藍色結冰河面是實心冰、全員可直接走過（有標籤標示，不是水）。東北不規則山體內的洞窟可進入：南側洞口與西側岩縫都是真開口，洞內是大小不一的洞室與彎曲隧道，斜切岩壁、岩柱與岩隔完全擋視線、雪堆是低掩體（蹲伏隱蔽、綠扁帽可攀爬）。任一隊員進洞，岩頂與上層岩壁自動淡出露出洞內、鏡頭拉近，全員離開後恢復；敵人在洞內而你全在洞外時岩頂不淡出，不能透視。工兵在彈藥洞安裝炸藥後有 40 秒引爆倒數。隊員換上白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。</li>
+            <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪聲較大、沙地較小、室內地板中等、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。</li>
             <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令，再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
-            <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。</li>
+            <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。腳步聲同理——見上方「腳步聲與聽覺圈」，蹲伏移動是壓低噪音的主要手段。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入、水中蹲伏潛入水下）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
             <li><b>部署區：</b>藍色虛線框是起始部署區，六名隊員與載具的位置都在所有敵人視野之外——不操作也不會被發現或射擊。先在區內觀測巡邏與視野錐，再離開部署區行動；警戒升高後敵人仍可能搜索進來，部署區不是無敵區。</li>
             <li><b>提示與面板：</b>提示框右上角「—」收合、「×」關閉；收合後點地圖左下「提示」展開，關閉後點上方工具列「提示」重新開啟。直式螢幕上任務目標與突擊隊在下方抽屜，點抽屜標題列展開技能與同步計劃。</li>
@@ -550,9 +551,9 @@
           <div class="briefRow">
             <label for="diffSel">難度</label>
             <select id="diffSel">
-              <option value="0">簡單 — 敵人反應遲鈍</option>
-              <option value="1" selected>普通 — 標準巡邏強度</option>
-              <option value="2">困難 — 視野敏銳、火力兇猛</option>
+              <option value="0">簡單 — 敵人反應遲鈍、聽覺範圍小</option>
+              <option value="1" selected>普通 — 標準巡邏強度與聽覺</option>
+              <option value="2">困難 — 視野敏銳、聽覺敏銳、火力兇猛</option>
             </select>
             <button id="startBtn">開始任務</button>
           </div>
@@ -692,12 +693,28 @@ const ABILITIES = {
 
 /* ---------- 地圖資料 ---------- */
 const O=(x,y,w,h,type,label)=>({x,y,w,h,type,label:label||''});
+/* slanted wall segment: footprint is the rotated rectangle (OBB) from
+   (x1,y1) to (x2,y2) with the given thickness — collision, pathfinding,
+   LOS and the extruded drawing all read this one footprint, so an
+   irregular cave wall or an octagon fort wall is judged exactly as seen.
+   x/y/w/h hold the bounding box for coarse culling only. */
+const SEG=(x1,y1,x2,y2,thick,type,label)=>{
+  const pad=thick/2+2;
+  return {x:Math.min(x1,x2)-pad,y:Math.min(y1,y2)-pad,
+    w:Math.abs(x2-x1)+pad*2,h:Math.abs(y2-y1)+pad*2,
+    type:type,label:label||'',seg:[x1,y1,x2,y2,thick]};
+};
+/* explicit door/passage in a slanted wall: centre, wall direction angle,
+   clear opening length, wall type and the side the leaf folds to.
+   The gap itself is left empty in the segment list — a real opening. */
+const DR=(cx,cy,ang,len,type,side,thick)=>({cx:cx,cy:cy,ang:ang,len:len,
+  type:type||'intwall',side:side||1,thick:thick||14,explicit:true});
 const E=(x,y,path,type,facing)=>({x,y,path:path||[],type:type||'guard',facing:(facing===undefined?Math.PI/2:facing)});
 /* 遮擋等級見下方 OCC_TIER：tall（建築/牆/樹/木箱/灌木/油槽）完全擋視線，
    low（沙包/油桶/岩石/塔架）只擋蹲姿/屍體 */
 const MISSIONS = [
-{ id:0, name:'夜襲哨站', en:'OPERATION NIGHT POST', tag:'刺殺 · 竊取文件',
-  brief:'潛入哨站院區，在總部門口竊取作戰文件，刺殺哨站指揮官，再全員撤往東側公路。南側河流是水鬼的專屬通道，北側低牆只有綠扁帽爬得過去。',
+{ id:0, name:'夜襲哨站', en:'OPERATION NIGHT POST', tag:'破壞無線電 · 刺殺指揮官', boomSecs:0,
+  brief:'潛入哨站院區，工兵炸毀總部東側戶外的無線電天線、刺殺在院區巡邏的哨站指揮官，再全員撤往東側公路。天線一毀，哨站就無法呼叫增援；南側河流是水鬼的專屬通道，北側低牆只有綠扁帽爬得過去。',
   theme:{ground:'#2e4038',ground2:'#26362f',patch:'#3d564c',dirt:'#4a4234',road:'#57503e',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#5c3a30',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e'},
   /* deployment zone: every spawn + the jeep sit beyond hard-difficulty
      vision range of the nearest patrol (330,292: >=207px vs range 180)
@@ -720,14 +737,16 @@ const MISSIONS = [
     /* 檢查哨與掩體 */
     O(842,298,86,16,'low'), O(842,368,86,16,'low'), O(300,330,54,34,'crate'), O(640,420,60,36,'crate'),
     O(180,470,70,40,'crate'), O(760,470,64,38,'crate'), O(120,120,56,36,'crate'),
-    O(500,470,90,16,'low'), O(880,470,90,16,'low')
+    O(500,470,90,16,'low'), O(880,470,90,16,'low'),
+    /* 無線電天線：戶外高塔，工兵爆破目標（footprint 完全擋視線） */
+    O(730,210,42,42,'antenna','無線電天線')
   ],
   bushes:[{x:90,y:180,r:52},{x:200,y:540,r:58},{x:420,y:540,r:54},{x:700,y:540,r:60},{x:940,y:540,r:52},
           {x:340,y:250,r:40},{x:905,y:245,r:38},{x:150,y:440,r:44}],
   mines:[{x:688,y:300},{x:724,y:336},{x:806,y:332}],
   barrels:[{x:742,y:238},{x:762,y:252},{x:418,y:330}],
-  items:[{id:'doc',type:'doc',x:590,y:232,label:'作戰文件'}],
-  plantTargets:[], prisoner:null, searchlights:[],
+  items:[],
+  plantTargets:[{id:'antenna',x:751,y:262,label:'無線電天線'}], prisoner:null, searchlights:[],
   enemies:[
     E(560,238,[[500,238],[680,238]],'officer'),
     E(640,238,[[716,238],[640,238]]),
@@ -739,7 +758,7 @@ const MISSIONS = [
     E(330,292,[[330,292],[410,292]]),
     E(560,498,[[560,498],[730,498],[730,445]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。黃色扇形是敵人視野，牆、建築、樹木、大型木箱與灌木叢後方的陰影楔形完全安全（灌木不可進入，躲在後方）；沙包後方蹲伏也能躲。本關建築不可進入、門為關閉狀態，文件在總部門口；南牆柵門是真開口可通行。先選狙擊手（2）觀測敵情，或讓間諜（6）易容混入哨站。按「同步計劃」可凍結時間下令。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。黃色扇形是敵人視野，牆、建築、樹木、大型木箱與灌木叢後方的陰影楔形完全安全（灌木不可進入，躲在後方）；沙包後方蹲伏也能躲。本關建築不可進入、門為關閉狀態；無線電天線在總部東側戶外，由工兵（4）安裝炸藥炸毀（立即引爆、聲響會引來附近巡邏，先把其他人佈置好），指揮官在總部南側院區巡邏。南牆柵門是真開口可通行。移動時注意腳下琥珀色噪音圈與敵人藍灰色聽覺圈——兩圈重疊就會被聽見，蹲伏移動噪音小很多。先選狙擊手（2）觀測敵情，或讓間諜（6）易容混入哨站。按「同步計劃」可凍結時間下令。'
 },
 { id:1, name:'油庫爆破', en:'OPERATION FUEL DEPOT', tag:'爆破 · 限時撤離',
   brief:'工兵必須在兩座主油槽安裝炸藥。引爆倒數開始後只有 25 秒——提前把全隊（或吉普）佈置在撤往東南碼頭的路上。東側運河可供水鬼潛泳，繞到油庫東側柵門潛入院區。',
@@ -908,13 +927,88 @@ const MISSIONS = [
   ],
   hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。庭院西牆與南牆柵門是真開口；指揮部正門（南牆）與西側門可進入——任一隊員跨過門檻，屋頂與上層牆體自動淡出、鏡頭拉近，全員離開建築後恢復。室內高櫃完全擋視線，桌子是低掩體（蹲伏隱蔽），門洞視線可穿、牆段照常擋。機密文件在東北檔案室、指揮官在東南軍官室；間諜（6）易容混入室內最穩妥。'
 },
-{ id:4, name:'雪地山洞', en:'OPERATION SNOW CAVE', tag:'雪地潛入 · 洞內爆破 · 刺殺軍官',
-  brief:'雪夜穿越結冰河面，潛入東北山壁內的洞窟：工兵在東北彈藥洞安裝炸藥、刺殺西北深處洞室的軍官，引爆前全員撤回西北雪原公路。洞口在南側岩壁、西側還有一道岩縫；進洞岩頂自動淡出、鏡頭拉近，岩柱與岩壁照常擋視線。',
+{ id:4, name:'沙漠堡壘', en:'OPERATION DESERT FORT', tag:'沙漠滲透 · 竊取佈防圖 · 救援戰俘',
+  brief:'黃昏後的沙漠堡壘是一座八角形要塞：穿過沙丘與仙人掌，從南牆正門或西牆側門潛入，在東北指揮室竊取佈防圖、救出東南牢房的戰俘，護送他離開堡壘撤往西側公路。進堡壘屋頂自動淡出、鏡頭拉近；東南綠洲是水鬼的通道，東南角樓探照燈掃著正門前的路。沙地腳步聲較小，但困難難度下敵人聽覺敏銳。',
+  theme:{ground:'#8a6f47',ground2:'#7a6140',patch:'#9c7f52',dirt:'#6e5638',road:'#93764e',water:'#17333a',water2:'#25606e',floor:'#7d6440',shadow:'rgba(24,16,30,.5)',roof:'#7a5a34',tank:'#6a5c48',bush:'#5c5a34',bushLeaf:'#77713e',rock:'#7a6248',bank:'#a8845a',extFace:'#9a7a4e',shellFace:'#a8845a',intFace:'#8f7350'},
+  biome:'desert', decorCount:16,
+  spawn:[[60,450],[60,505],[60,560],[110,475],[110,535],[150,505]],
+  vehicle:{x:185,y:592,angle:0,label:'卡車',kind:'truck'},
+  staging:{x:24,y:418,w:200,h:196}, camStart:[300,500],
+  extract:{x:14,y:250,w:96,h:100,label:'撤離點 · 沙漠公路'},
+  reinforce:{x:816,y:560},
+  roads:[{x:8,y:0,w:104,h:700},{x:0,y:596,w:1100,h:64},{x:784,y:450,w:64,h:210}],
+  water:[{x:884,y:528,w:176,h:118}], bridges:[],
+  dunes:[{x:300,y:180,r:120},{x:520,y:120,r:100},{x:240,y:648,r:105},
+         {x:640,y:648,r:88},{x:420,y:330,r:80}],
+  fixedDecor:[{x:862,y:540,kind:'palm',s:1.1},{x:1072,y:518,kind:'palm',s:1.0},
+              {x:880,y:664,kind:'palm',s:0.95}],
+  /* enterable octagonal fort: eight thick wall segments (SEG footprints)
+     around an octagon plan, corner towers on the NW/SE vertices, main
+     gate a real gap in the south wall, side door in the west wall.
+     Partitions are slanted segments with real door gaps; rooms are
+     polygons following the octagon; roof shell fades over the outline. */
+  interior:{x:584,y:66,w:468,h:384,label:'沙漠堡壘',kind:'fort',
+    poly:[[690,66],[946,66],[1052,168],[1052,352],[946,450],[690,450],[584,352],[584,168]],
+    rooms:[
+      {name:'兵營',x:592,y:80,w:200,h:158,floor:'#6e5638',label:[696,216],
+       pts:[[700,80],[792,80],[790,228],[606,238],[592,172]]},
+      {name:'指揮室',x:806,y:80,w:234,h:148,floor:'#75582f',label:[914,214],
+       pts:[[806,80],[940,80],[1040,170],[1040,220],[806,228]]},
+      {name:'內院',x:592,y:244,w:270,h:194,floor:'#8a6f47',label:[700,416],
+       pts:[[606,252],[862,244],[856,436],[700,438],[592,348]]},
+      {name:'牢房',x:868,y:236,w:172,h:202,floor:'#5d4c34',label:[951,416],
+       pts:[[884,244],[1040,236],[1040,348],[940,438],[868,436]]}],
+    doors:[DR(816,450,0,52,'extwall',1,20), DR(584,321,Math.PI/2,42,'extwall',1,20),
+           DR(708,233,-0.06,36,'intwall',1,14), DR(918,228,-0.03,36,'intwall',1,14),
+           DR(791,168,Math.PI/2,36,'intwall',-1,14), DR(869,348,Math.PI/2,36,'intwall',1,14)],
+    lamps:[{x:700,y:206,r:90},{x:914,y:160,r:95},{x:740,y:340,r:100},
+           {x:951,y:366,r:80},{x:816,y:412,r:85}]},
+  obstacles:[
+    SEG(690,66,946,66,20,'extwall'), SEG(946,66,1052,168,20,'extwall'),
+    SEG(1052,168,1052,352,20,'extwall'), SEG(1052,352,946,450,20,'extwall'),
+    SEG(690,450,790,450,20,'extwall'), SEG(842,450,946,450,20,'extwall'),
+    SEG(690,450,584,352,20,'extwall'),
+    SEG(584,168,584,300,20,'extwall'), SEG(584,342,584,352,20,'extwall'),
+    SEG(584,168,690,66,20,'extwall'),
+    SEG(590,241,690,234,14,'intwall'), SEG(726,232,900,228,14,'intwall'),
+    SEG(936,227,1050,222,14,'intwall'),
+    SEG(796,80,792,150,14,'intwall'), SEG(790,186,788,232,14,'intwall'),
+    SEG(876,232,870,330,14,'intwall'), SEG(868,366,862,446,14,'intwall'),
+    O(700,92,72,30,'desk','床鋪'), O(640,152,72,30,'desk','床鋪'),
+    O(612,196,24,40,'cabinet','武器櫃'),
+    O(880,120,92,32,'desk','指揮桌'), O(916,160,20,20,'chair'),
+    O(962,192,52,24,'cabinet','檔案櫃'),
+    O(884,374,54,34,'crate'), O(952,248,60,28,'desk','床鋪'),
+    O(650,280,54,34,'crate'), O(758,328,54,34,'crate'), O(736,394,72,16,'low'),
+    O(666,42,48,48,'tower','角樓'), O(922,426,48,48,'tower','角樓'),
+    O(470,520,54,34,'crate'), O(300,420,54,34,'crate'), O(520,430,80,16,'low'),
+    O(380,250,84,18,'bank'), O(540,300,18,84,'bank')
+  ],
+  bushes:[{x:250,y:330,r:44},{x:400,y:500,r:40},{x:700,y:575,r:42},{x:180,y:170,r:46}],
+  mines:[{x:560,y:372},{x:740,y:482},{x:892,y:482}],
+  barrels:[{x:700,y:392},{x:722,y:406},{x:640,y:500},{x:662,y:514}],
+  items:[{id:'doc',type:'doc',x:914,y:104,label:'堡壘佈防圖'}],
+  plantTargets:[],
+  prisoner:{x:951,y:330},
+  searchlights:[{x:946,y:450,base:2.25,sweep:0.75,speed:0.3}],
+  enemies:[
+    E(900,190,[[850,190],[950,186]],'officer'),
+    E(700,210,[[656,210],[748,210]]),
+    E(700,340,[[660,384],[842,282]]),
+    E(838,348,[[838,300],[838,400]]),
+    E(772,382,[],'mg',Math.PI/2),
+    E(816,500,[[840,340],[720,300],[816,500]]),
+    E(520,545,[[420,545],[660,545]]),
+    E(390,300,[[390,200],[390,430]]),
+    E(850,500,[[800,500],[850,620]]),
+    E(622,116,[],'sniper',2.7)
+  ],
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。沙丘是低緩的沙面隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體（蹲伏隱蔽）。八角形堡壘正門在南牆（東南角樓探照燈掃著門前路）、西牆另有側門，角樓立在轉角；任一隊員進堡壘，屋頂自動淡出露出內院與房間、鏡頭拉近，全員離開後恢復。佈防圖在東北指揮室、戰俘在東南牢房——救出後他會跟隨救援者，護送他出堡壘到西側公路。東南綠洲只有水鬼（3）能下水潛泳繞路。隊員已換沙黃色服裝加風鏡與頭巾，敵人是較深的橄欖沙色。沙地腳步聲較小（噪音圈較小），但仍留意兩圈重疊被聽見，蹲伏更安靜。'
+},
+{ id:5, name:'雪地山洞', en:'OPERATION SNOW CAVE', tag:'雪地潛入 · 洞內爆破 · 刺殺軍官',
+  brief:'雪夜穿越結冰河面，潛入東北不規則山體內的洞窟：工兵在東北彈藥洞安裝炸藥、刺殺西北深處洞室的軍官，引爆前全員撤回西北雪原公路。洞口在南側岩壁、西側還有一道岩縫，洞內是大小不一的洞室與彎曲隧道；進洞岩頂自動淡出、鏡頭拉近，斜切岩壁與岩柱照常擋視線。踩雪聲比平地大，蹲伏移動才壓得住。',
   theme:{ground:'#7e93ab',ground2:'#6f86a0',patch:'#a9bfd4',dirt:'#5d6f83',road:'#66788c',water:'#9fc0d4',water2:'#c4dcea',floor:'#5d6b7a',shadow:'rgba(16,28,52,.5)',roof:'#4a5a6a',tank:'#5e6258',bush:'#2c4638',bushLeaf:'#40634c',rock:'#5d6a76',bank:'#b9cbdd',snow:true},
   biome:'snow', snowfall:true, decorCount:19, boomSecs:40,
-  /* deployment west of the frozen river: nearest patrol (x390 snowfield
-     line) stays >=205px from the jeep and >=240px from every spawn,
-     beyond hard-difficulty vision range 180 — idle-safe indefinitely */
   spawn:[[60,330],[60,385],[60,440],[110,355],[110,415],[150,385]],
   vehicle:{x:185,y:490,angle:0,label:'吉普車',kind:'jeep'},
   staging:{x:24,y:292,w:190,h:232}, camStart:[300,400],
@@ -922,42 +1016,51 @@ const MISSIONS = [
   reinforce:{x:786,y:560},
   roads:[{x:8,y:0,w:104,h:700},{x:0,y:596,w:1100,h:64}],
   water:[], bridges:[],
-  /* frozen river: solid ice, walkable by everyone (not water — the
-     frogman walks it like the rest); drawn pale with cracks and a tag
-     so the walkable extent reads exactly as the logic treats it */
   ice:[{x:452,y:0,w:60,h:700,label:'結冰河面 · 可通行'}],
   fires:[{x:786,y:505,r:100}],
   fixedDecor:[{x:580,y:470,kind:'pine',s:1.1},{x:1052,y:478,kind:'pine',s:1.0},
               {x:248,y:120,kind:'pine',s:1.05}],
-  /* enterable cave: rock-wall / rock-partition segments with real gaps
-     (main mouth in the south rock face, a crack in the west face, cave
-     passages between chambers) — same footprint geometry for collision,
-     pathfinding and LOS as mission 4's doors. The mountain mass above
-     is a drawing shell that fades on entry; rock pillars are tall. */
-  interior:{x:620,y:80,w:420,h:360,label:'雪山洞窟',kind:'cave',
+  /* enterable cave in an irregular mountain mass: outer rock is a ring
+     of thick slanted segments (thickness 36-44) around a 12-point
+     irregular outline; south mouth and west crack are real gaps;
+     partitions are slanted with real passages, chambers differ in
+     size and the entrance tunnel bends. Shell fades over the outline. */
+  interior:{x:600,y:52,w:448,h:402,label:'雪山洞窟',kind:'cave',
+    poly:[[660,78],[790,58],[920,72],[1018,128],[1042,238],[1010,352],
+          [930,428],[812,448],[700,430],[622,356],[606,238],[622,138]],
     rooms:[
-      {name:'深處洞室',x:642,y:102,w:170,h:138,floor:'#43464e',label:[727,226]},
-      {name:'彈藥洞',x:828,y:102,w:190,h:138,floor:'#4a4238',label:[923,226]},
-      {name:'主洞廳',x:642,y:256,w:376,h:100,floor:'#3f444c',label:[830,346]},
-      {name:'入口隧道',x:642,y:372,w:376,h:46,floor:'#383d45',label:[700,395]}],
+      {name:'深處洞室',x:628,y:96,w:178,h:148,floor:'#43464e',label:[724,222],
+       pts:[[652,108],[806,96],[800,232],[648,244],[628,176]]},
+      {name:'彈藥洞',x:820,y:94,w:196,h:146,floor:'#4a4238',label:[924,222],
+       pts:[[838,94],[1006,132],[1016,224],[852,240],[820,168]]},
+      {name:'主洞廳',x:626,y:240,w:382,h:120,floor:'#3f444c',label:[826,344],
+       pts:[[640,262],[1008,240],[1000,338],[652,360],[626,308]]},
+      {name:'入口隧道',x:660,y:352,w:334,h:80,floor:'#383d45',label:[716,406],
+       pts:[[660,374],[994,352],[936,420],[716,432]]}],
+    doors:[DR(782,443,0.16,48,'rockwall',1,38), DR(612,307,Math.PI/2,42,'rockwall',1,36),
+           DR(744,232,-0.12,40,'rockpart',1,16), DR(882,246,0.05,40,'rockpart',1,16),
+           DR(812,178,Math.PI/2,40,'rockpart',1,16),
+           DR(762,352,-0.1,40,'rockpart',1,16), DR(904,364,0.02,40,'rockpart',1,16)],
     lamps:[{x:727,y:170,r:90},{x:923,y:170,r:90},{x:720,y:306,r:95},
            {x:930,y:306,r:95},{x:786,y:395,r:80}]},
   obstacles:[
-    /* 山壁岩體（rockwall 厚 22）：南壁洞口 gap 760-812、西壁岩縫 gap y286-328 */
-    O(620,80,420,22,'rockwall'), O(620,418,140,22,'rockwall'), O(812,418,228,22,'rockwall'),
-    O(620,102,22,184,'rockwall'), O(620,328,22,90,'rockwall'), O(1018,102,22,316,'rockwall'),
-    /* 洞內岩隔（rockpart）：北隔門 720-756／900-936、南隔門 776-812／920-956、
-       中隔門 y160-196，皆為真開口 */
-    O(642,240,78,16,'rockpart'), O(756,240,144,16,'rockpart'), O(936,240,82,16,'rockpart'),
-    O(642,356,134,16,'rockpart'), O(812,356,108,16,'rockpart'), O(956,356,62,16,'rockpart'),
-    O(812,102,16,58,'rockpart'), O(812,196,16,44,'rockpart'),
-    /* 主洞廳岩柱（tall，完全擋視線） */
-    O(700,286,32,32,'pillar'), O(880,288,32,32,'pillar'),
-    /* 洞內掩體：彈藥箱／木箱 tall、辦公桌與檔案櫃 */
-    O(842,116,54,34,'crate'), O(936,116,54,34,'crate'), O(858,196,54,30,'crate'),
-    O(644,116,64,28,'desk','辦公桌'), O(644,214,80,24,'cabinet','檔案櫃'),
-    O(644,316,50,30,'crate'),
-    /* 洞外：探照燈塔、瞭望塔、機槍沙包、雪堆（bank 低掩體，可跨越攀爬） */
+    SEG(660,78,790,58,38,'rockwall'), SEG(790,58,920,72,42,'rockwall'),
+    SEG(920,72,1018,128,38,'rockwall'), SEG(1018,128,1042,238,40,'rockwall'),
+    SEG(1042,238,1010,352,38,'rockwall'), SEG(1010,352,930,428,40,'rockwall'),
+    SEG(930,428,806,447,38,'rockwall'), SEG(758,439,700,430,38,'rockwall'),
+    SEG(700,430,622,356,40,'rockwall'),
+    SEG(622,356,614,328,36,'rockwall'), SEG(610,286,606,238,36,'rockwall'),
+    SEG(606,238,622,138,38,'rockwall'), SEG(622,138,660,78,36,'rockwall'),
+    SEG(634,252,724,234,16,'rockpart'), SEG(764,230,862,244,16,'rockpart'),
+    SEG(902,248,1024,230,16,'rockpart'),
+    SEG(824,84,814,158,16,'rockpart'), SEG(810,198,820,238,16,'rockpart'),
+    SEG(640,366,742,354,16,'rockpart'), SEG(782,350,884,362,16,'rockpart'),
+    SEG(924,366,1006,348,16,'rockpart'),
+    SEG(706,312,732,338,30,'pillar'), SEG(884,262,910,290,30,'pillar'),
+    SEG(800,318,824,342,26,'pillar'),
+    O(846,112,54,34,'crate'), O(938,118,54,34,'crate'), O(856,194,54,30,'crate'),
+    O(668,124,64,28,'desk','辦公桌'), O(648,204,76,24,'cabinet','檔案櫃'),
+    O(648,312,50,30,'crate'),
     O(964,500,44,44,'tower','探照燈塔'), O(540,96,44,44,'tower','瞭望塔'),
     O(676,470,72,16,'low'), O(560,470,54,34,'crate'), O(300,240,54,34,'crate'),
     O(360,430,80,18,'bank'), O(548,300,18,80,'bank'), O(240,540,84,18,'bank')
@@ -965,113 +1068,37 @@ const MISSIONS = [
   bushes:[{x:250,y:170,r:46},{x:340,y:580,r:48},{x:580,y:180,r:42},
           {x:700,y:560,r:48},{x:170,y:560,r:44}],
   mines:[{x:730,y:452},{x:842,y:452},{x:600,y:330}],
-  barrels:[{x:980,y:320},{x:1002,y:338},{x:640,y:520},{x:662,y:536}],
+  barrels:[{x:962,y:312},{x:982,y:332},{x:640,y:520},{x:662,y:536}],
   items:[],
   plantTargets:[{id:'ammo',x:950,y:182,label:'彈藥庫'}],
   prisoner:null,
   searchlights:[{x:986,y:522,base:-2.2,sweep:0.9,speed:0.32}],
   enemies:[
-    E(740,170,[[700,170],[782,170]],'officer'),       /* 深處洞室軍官 */
-    E(880,168,[[848,168],[962,214]]),                 /* 彈藥洞守衛 */
-    E(830,306,[[680,300],[970,300]]),                 /* 主洞廳巡邏（繞岩柱） */
-    E(700,395,[[668,395],[740,395]]),                 /* 入口隧道守衛 */
-    E(786,468,[[786,398],[850,330],[786,468]]),       /* 巡邏進出洞口↔主洞廳 */
-    E(850,505,[[820,540],[940,470]]),                 /* 營火哨 */
-    E(712,460,[],'mg',Math.PI/2),                     /* 洞口前機槍哨 */
-    E(390,200,[[390,200],[390,540]]),                 /* 雪原巡邏 */
-    E(300,140,[[300,140],[515,140]]),                 /* 北側巡邏 */
-    E(580,307,[[580,250],[580,380]])                  /* 西側岩縫外巡邏 */
+    E(740,170,[[700,170],[782,170]],'officer'),
+    E(852,168,[[852,168],[958,216]]),
+    E(830,298,[[684,298],[966,298]]),
+    E(728,400,[[702,400],[754,400]]),
+    E(786,468,[[786,398],[852,332],[786,468]]),
+    E(850,505,[[820,540],[940,470]]),
+    E(712,460,[],'mg',Math.PI/2),
+    E(390,200,[[390,200],[390,540]]),
+    E(300,140,[[300,140],[515,140]]),
+    E(576,307,[[576,252],[576,368]])
   ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出洞內、鏡頭拉近，全員離開後恢復。岩柱與岩壁完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
-},
-{ id:5, name:'沙漠堡壘', en:'OPERATION DESERT FORT', tag:'沙漠滲透 · 竊取佈防圖 · 救援戰俘',
-  brief:'黃昏後的沙漠堡壘：穿過沙丘與仙人掌，從南側正門或西側小門潛入堡壘，在東北指揮室竊取佈防圖、救出東南牢房的戰俘，護送他離開堡壘撤往西側公路。進堡壘屋頂自動淡出、鏡頭拉近；東南綠洲是水鬼的通道，角樓探照燈掃著正門前的路。',
-  theme:{ground:'#8a6f47',ground2:'#7a6140',patch:'#9c7f52',dirt:'#6e5638',road:'#93764e',water:'#17333a',water2:'#25606e',floor:'#7d6440',shadow:'rgba(24,16,30,.5)',roof:'#7a5a34',tank:'#6a5c48',bush:'#5c5a34',bushLeaf:'#77713e',rock:'#7a6248',bank:'#a8845a',extFace:'#9a7a4e',shellFace:'#a8845a',intFace:'#8f7350'},
-  biome:'desert', decorCount:16,
-  /* deployment south-west: nearest patrols stay >=235px from every spawn
-     and the truck (west line x390, south line y545 from x420), beyond
-     hard-difficulty vision range 180 — idle-safe indefinitely */
-  spawn:[[60,450],[60,505],[60,560],[110,475],[110,535],[150,505]],
-  vehicle:{x:185,y:592,angle:0,label:'卡車',kind:'truck'},
-  staging:{x:24,y:418,w:200,h:196}, camStart:[300,500],
-  extract:{x:14,y:250,w:96,h:100,label:'撤離點 · 沙漠公路'},
-  reinforce:{x:816,y:560},
-  roads:[{x:8,y:0,w:104,h:700},{x:0,y:596,w:1100,h:64},{x:760,y:450,w:64,h:210}],
-  water:[{x:884,y:528,w:176,h:118}], bridges:[],
-  /* low sand dunes: printed mounds on the ground sheet, clearly low
-     and walkable — no occluder, no collision, sight passes over them */
-  dunes:[{x:300,y:180,r:120},{x:520,y:120,r:100},{x:240,y:648,r:105},
-         {x:640,y:648,r:88},{x:420,y:330,r:80}],
-  fixedDecor:[{x:862,y:540,kind:'palm',s:1.1},{x:1072,y:518,kind:'palm',s:1.0},
-              {x:880,y:664,kind:'palm',s:0.95}],
-  /* enterable fort: thick extwall (18px) with a main gate in the south
-     wall and a side door in the west wall, intwall room partitions —
-     same real-opening geometry as mission 4. Flat roof + battlements
-     are the fading shell; corner towers stand outside the shell. */
-  interior:{x:600,y:70,w:440,h:380,label:'沙漠堡壘',kind:'fort',
-    rooms:[
-      {name:'兵營',x:618,y:88,w:172,h:142,floor:'#6e5638',label:[704,214]},
-      {name:'指揮室',x:806,y:88,w:216,h:142,floor:'#75582f',label:[914,214]},
-      {name:'內院',x:618,y:244,w:246,h:188,floor:'#8a6f47',label:[700,416]},
-      {name:'牢房',x:880,y:244,w:142,h:188,floor:'#5d4c34',label:[951,416]}],
-    lamps:[{x:704,y:160,r:90},{x:914,y:160,r:95},{x:740,y:340,r:100},
-           {x:951,y:366,r:80},{x:816,y:410,r:85}]},
-  obstacles:[
-    /* 堡壘外牆（extwall 厚 18）：南牆正門 gap 790-842、西牆側門 gap y300-342 */
-    O(600,70,440,18,'extwall'), O(600,432,190,18,'extwall'), O(842,432,198,18,'extwall'),
-    O(600,88,18,212,'extwall'), O(600,342,18,90,'extwall'), O(1022,88,18,344,'extwall'),
-    /* 內牆（intwall）：北排房門 690-726／900-936、兵營↔指揮室門 y150-186、
-       牢房門 y330-366，皆為真開口 */
-    O(618,230,72,14,'intwall'), O(726,230,174,14,'intwall'), O(936,230,86,14,'intwall'),
-    O(790,88,16,62,'intwall'), O(790,186,16,44,'intwall'),
-    O(864,244,16,86,'intwall'), O(864,366,16,66,'intwall'),
-    /* 室內家具：床鋪／武器櫃／指揮桌／檔案櫃／木箱 */
-    O(620,90,72,30,'desk','床鋪'), O(620,152,72,30,'desk','床鋪'),
-    O(720,90,56,24,'cabinet','武器櫃'),
-    O(880,120,92,32,'desk','指揮桌'), O(916,160,20,20,'chair'),
-    O(960,196,52,24,'cabinet','檔案櫃'),
-    O(882,372,54,34,'crate'), O(950,246,60,28,'desk','床鋪'),
-    /* 內院掩體與正門機槍沙包 */
-    O(650,280,54,34,'crate'), O(760,330,54,34,'crate'), O(736,392,72,16,'low'),
-    /* 角樓（西北／東南，探照燈在東南角樓） */
-    O(556,40,48,48,'tower','角樓'), O(1016,420,48,48,'tower','角樓'),
-    /* 堡壘外掩體：木箱、沙包、沙丘堆（bank 低掩體） */
-    O(470,520,54,34,'crate'), O(300,420,54,34,'crate'), O(520,430,80,16,'low'),
-    O(380,250,84,18,'bank'), O(540,300,18,84,'bank')
-  ],
-  bushes:[{x:250,y:330,r:44},{x:400,y:500,r:40},{x:700,y:575,r:42},{x:180,y:170,r:46}],
-  mines:[{x:572,y:368},{x:740,y:478},{x:892,y:478}],
-  barrels:[{x:700,y:390},{x:722,y:404},{x:640,y:500},{x:662,y:514}],
-  items:[{id:'doc',type:'doc',x:914,y:104,label:'堡壘佈防圖'}],
-  plantTargets:[],
-  prisoner:{x:951,y:330},
-  searchlights:[{x:1040,y:444,base:2.2,sweep:0.8,speed:0.3}],
-  enemies:[
-    E(900,190,[[850,190],[950,186]],'officer'),       /* 指揮室軍官 */
-    E(704,210,[[650,210],[760,210]]),                 /* 兵營守衛 */
-    E(700,340,[[660,384],[842,282]]),                 /* 內院巡邏 */
-    E(838,348,[[838,300],[838,400]]),                 /* 牢房門外守衛 */
-    E(772,380,[],'mg',Math.PI/2),                     /* 正門內機槍哨（沙包後） */
-    E(816,500,[[840,340],[720,300],[816,500]]),       /* 巡邏進出正門↔內院 */
-    E(520,545,[[420,545],[660,545]]),                 /* 南側道路巡邏 */
-    E(390,300,[[390,200],[390,430]]),                 /* 西側沙漠巡邏 */
-    E(850,500,[[800,500],[850,620]]),                 /* 綠洲守衛 */
-    E(580,110,[],'sniper',0.2)                        /* 西北角樓下狙擊手 */
-  ],
-  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。沙丘是低緩的沙面隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體（蹲伏隱蔽）。堡壘正門在南牆（探照燈掃著門前路）、西牆另有側門；任一隊員進堡壘，屋頂自動淡出露出內院與房間、鏡頭拉近，全員離開後恢復。佈防圖在東北指揮室、戰俘在東南牢房——救出後他會跟隨救援者，護送他出堡壘到西側公路。東南綠洲只有水鬼（3）能下水潛泳繞路。'
+  hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。踩雪聲比平地大——噪音圈在雪地上明顯變大，接近巡邏時務必蹲伏移動。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
 }
 ];
 
 /* ---------- 全域狀態 ---------- */
 const DIFF = [
- {vision:0.82, detect:0.6, dmg:0.6, label:'簡單'},
- {vision:1.0,  detect:1.0, dmg:1.0, label:'普通'},
- {vision:1.14, detect:1.45,dmg:1.4, label:'困難'}
+ {vision:0.82, detect:0.6, dmg:0.6, hear:0.55, label:'簡單'},
+ {vision:1.0,  detect:1.0, dmg:1.0, hear:1.0,  label:'普通'},
+ {vision:1.14, detect:1.45,dmg:1.4, hear:1.5,  label:'困難'}
 ];
 let S = null;               // 遊戲狀態
 let selectedMission = 0;
 let cleared = {};           // 本次開啟期間的通關紀錄
-let showCones = true, soundOn = true;
+let showCones = true, showHearing = true, soundOn = true;
 const DEFAULT_ROT=Math.PI/4;   /* default camera azimuth: 45 degrees */
 const DEFAULT_PITCH=Math.asin(0.78); /* default pitch ~51.3deg: the original
    tactical-elevation look (ground foreshortening 0.78, full height) */
@@ -1163,7 +1190,7 @@ function newState(mi, diff){
 }
 function objectivesFor(mi){
   if(mi===0) return [
-    {id:'doc', text:'竊取總部門口的作戰文件'},
+    {id:'plant', text:'炸毀總部東側的無線電天線（工兵）'},
     {id:'officer', text:'刺殺哨站指揮官'},
     {id:'extract', text:'全員抵達東側公路撤離點'}];
   if(mi===1) return [
@@ -1180,18 +1207,35 @@ function objectivesFor(mi){
     {id:'officer', text:'刺殺軍官室內的指揮官'},
     {id:'extract', text:'全員撤回西側公路撤離點'}];
   if(mi===4) return [
-    {id:'plant', text:'進入山洞，在彈藥洞安裝炸藥（工兵）'},
-    {id:'officer', text:'刺殺深處洞室內的軍官'},
-    {id:'extract', text:'引爆前全員撤至西北雪原公路'}];
-  return [
     {id:'doc', text:'進入指揮室竊取堡壘佈防圖'},
     {id:'rescue', text:'救出牢房內的戰俘'},
     {id:'escort', text:'護送戰俘離開堡壘，抵達西側公路'},
     {id:'extract', text:'全員撤離沙漠堡壘'}];
+  return [
+    {id:'plant', text:'進入山洞，在彈藥洞安裝炸藥（工兵）'},
+    {id:'officer', text:'刺殺深處洞室內的軍官'},
+    {id:'extract', text:'引爆前全員撤至西北雪原公路'}];
 }
 
 /* ---------- 幾何 / 碰撞 ---------- */
 function inRect(x,y,r,pad){ pad=pad||0; return x>=r.x-pad && x<=r.x+r.w+pad && y>=r.y-pad && y<=r.y+r.h+pad; }
+function pointInPoly(x,y,pts){
+  let inside=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const xi=pts[i][0],yi=pts[i][1],xj=pts[j][0],yj=pts[j][1];
+    if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+/* inside the enterable structure: polygon outline for the octagon fort
+   and the irregular cave, rect for the HQ. The outline is the wall
+   centreline, so crossing a doorway threshold flips it exactly there. */
+function pointInInterior(x,y,m){
+  m=m||S.m;
+  if(!m.interior) return false;
+  return m.interior.poly?pointInPoly(x,y,m.interior.poly)
+                        :inRect(x,y,m.interior,-6);
+}
 function inWaterAt(x,y,m){
   m=m||S.m;
   for(const b of m.bridges) if(inRect(x,y,b,0)) return false;
@@ -1255,7 +1299,7 @@ const OCC_TIER={building:'tall',cell:'tall',wall:'tall',climbwall:'tall',tank:'t
      are tall; mission 6 fort reuses extwall/intwall. Snowbank / sand
      mound ('bank') is low cover, like sandbags. */
   extwall:'tall',intwall:'tall',cabinet:'tall',desk:'low',chair:'low',
-  rockwall:'tall',rockpart:'tall',pillar:'tall',bank:'low'};
+  rockwall:'tall',rockpart:'tall',pillar:'tall',bank:'low',antenna:'tall'};
 function rectOcc(x,y,w,h,tier,src){
   return {shape:'rect',x:x,y:y,w:w,h:h,tier:tier,src:src,
     cx:x+w/2,cy:y+h/2,boundR:Math.hypot(w,h)/2};
@@ -1266,6 +1310,13 @@ function circleOcc(x,y,r,tier,src,group){
 }
 function obstacleOccluder(o){
   const tier=OCC_TIER[o.type]||'tall';
+  if(o.seg){ /* slanted wall segment: rotated-rectangle footprint */
+    const x1=o.seg[0],y1=o.seg[1],x2=o.seg[2],y2=o.seg[3],thick=o.seg[4];
+    const len=Math.hypot(x2-x1,y2-y1)||1;
+    return {shape:'obb',x:(x1+x2)/2,y:(y1+y2)/2,hw:len/2,hh:thick/2,
+      cos:(x2-x1)/len,sin:(y2-y1)/len,tier:tier,src:o.type,
+      cx:(x1+x2)/2,cy:(y1+y2)/2,boundR:Math.hypot(len,thick)/2};
+  }
   if(o.type==='tank') return circleOcc(o.x+o.w/2,o.y+o.h/2,o.w/2-2,tier,o.type);
   if(o.type==='tower'||o.type==='aa'){
     /* open leg frame: only the leg/cabin mass occludes, and only as low cover */
@@ -1353,6 +1404,14 @@ function wallGates(m){
 function doorOpenings(m){
   if(!m.interior) return [];
   if(m._doors) return m._doors;
+  if(m.interior.doors){ /* explicit openings in slanted walls (fort/cave) */
+    m._doors=m.interior.doors.map(d=>Object.assign({},d,{
+      horiz:Math.abs(Math.cos(d.ang))>=Math.abs(Math.sin(d.ang)),
+      x:d.cx-d.len/2,y:d.cy-d.len/2,w:d.len,h:d.len,
+      leaf:{x:d.cx-d.len/2,y:d.cy-d.len/2,w:d.len,h:d.len},
+      hinge:[d.cx-Math.cos(d.ang)*d.len/2,d.cy-Math.sin(d.ang)*d.len/2]}));
+    return m._doors;
+  }
   const inn=m.interior, cx=inn.x+inn.w/2, cy=inn.y+inn.h/2;
   const groups=new Map();
   for(const o of m.obstacles){
@@ -1392,6 +1451,9 @@ function doorOpenings(m){
         d.hinge=[side>0?d.x+d.w:d.x,hingeStart?d.y:d.y+d.h];
       }
       d.side=side;
+      d.cx=d.x+d.w/2; d.cy=d.y+d.h/2;
+      d.ang=d.horiz?0:Math.PI/2; d.len=d.horiz?d.w:d.h;
+      d.thick=d.horiz?d.h:d.w;
       doors.push(d);
     }
   }
@@ -2210,7 +2272,7 @@ function buildPortals(state){
       for(let i=0;i<n;i++){ const t=i/n*2*Math.PI;
         pts.push([o.x+Math.cos(t)*o.r,o.y+Math.sin(t)*o.r]); }
     }else{
-      const cs=[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]];
+      const cs=occCorners(o);
       for(let i=0;i<4;i++){
         const A=cs[i], B=cs[(i+1)%4];
         const len=Math.hypot(B[0]-A[0],B[1]-A[1]);
@@ -2706,18 +2768,69 @@ function ensurePath(c,o,tx,ty){
   return o.path;
 }
 
-/* ---------- 噪音 / 警戒 ---------- */
+/* ---------- 噪音 / 警戒 ----------
+   腳步聲系統：移動中的隊員有噪音半徑（站姿大、蹲伏小很多、靜止無聲；
+   地表修正：踩雪較大、沙地較小、室內地板中等、冰面略大、水中很小、
+   搬運屍體更吵）。每個敵人有聽覺半徑，隨難度放大（簡單 29／普通 52／
+   困難 78）。判定只有一條、且與畫面完全一致：噪音圈與聽覺圈重疊
+   （距離 <= 噪音半徑＋聽覺半徑）就聽見——敵人轉頭前往聲源調查（?），
+   不直接全警戒。槍聲/爆炸走 emitNoise 的大半徑，維持原行為。 */
+function hearRadius(){ return 52*DIFF[S.diff].hear; }
+function surfaceNoiseMul(x,y){
+  const m=S.m;
+  if(pointInInterior(x,y,m)) return m.interior.kind==='cave'?1.05:1.0;
+  if(inWaterAt(x,y,m)) return 0.45;
+  if(m.biome==='snow')
+    return (m.ice||[]).some(r=>inRect(x,y,r,0))?1.15:1.35;
+  if(m.biome==='desert') return 0.7;
+  if(m.roads.some(r=>inRect(x,y,r,0))) return 1.05;
+  return 1.0;
+}
+/* noise radius a commando makes while moving at his current posture and
+   surface (the planning/pause preview ring); actual moving noise scales
+   this by real speed in update() and is stored on c.noiseR */
+function predictedNoise(c){
+  if(!c.alive||c.aboard) return 0;
+  if(c.id==='fins'&&c.inWater) return c.crouched?6:16;
+  const base=c.crouched?14:46;
+  const spd=clamp(commandoSpeed(c)/85,0.65,1.15);
+  return base*surfaceNoiseMul(c.x,c.y)*spd+(c.carrying?14:0);
+}
+function hearCheck(x,y,noiseR,src){
+  if(noiseR<=0) return;
+  const hr=hearRadius();
+  for(const e of S.enemies){
+    if(!e.alive||e.stunned>0) continue;
+    if(e.state==='alert'||e.state==='distracted') continue;
+    const d=Math.hypot(e.x-x,e.y-y);
+    if(d>noiseR+hr) continue;
+    /* a disguised spy's footsteps read as a friendly patrol unless close */
+    if(src&&src.disguised&&d>44) continue;
+    const wasInvestigating=e.state==='investigate';
+    const stimMoved=!e.stim||Math.hypot(e.stim.x-x,e.stim.y-y)>26;
+    e.state='investigate'; e.stim={x:x,y:y}; e.heardT=2.4;
+    e.detect=Math.max(e.detect,0.4);
+    if(!wasInvestigating||stimMoved){ e.movePath=null; e.wait=0; e.stimDoneFor=null; }
+    if(S.time-(S._hearLogT||-99)>9){
+      S._hearLogT=S.time;
+      addLog('敵兵聽見腳步聲，正在前往查看——蹲伏移動噪音小很多。','warn');
+    }
+  }
+}
 function emitNoise(x,y,radius,hard){
   for(const e of S.enemies){
     if(!e.alive||e.stunned>0) continue;
     const d=Math.hypot(e.x-x,e.y-y);
     if(d>radius) continue;
     if(e.state==='alert') continue;
-    e.state='investigate'; e.stim={x,y}; e.movePath=null; e.wait=0;
+    e.state='investigate'; e.stim={x,y}; e.movePath=null; e.wait=0; e.heardT=2.4;
     e.detect=Math.max(e.detect, hard?0.75:0.45);
   }
 }
 function raiseAlarm(level,reason){
+  /* mission 1: once the radio antenna is destroyed the post cannot
+     call for reinforcements, so alarm caps below the reinforcement tier */
+  if(S.mi===0&&S.plants[0]&&S.plants[0].exploded) level=Math.min(level,2);
   if(level>S.alarm){
     S.alarm=level; S.alarmEvents++;
     if(level>=2){ sfx.alarm(); addLog('警報響起：'+reason,'warn'); }
@@ -2943,16 +3056,37 @@ function updateCommando(c,dt){
     if(!p||p.planted){ finish(); return; }
     if(dist(c,p)<=52){
       c.channel+=dt;
-      if(c.channel>=2.6){ p.planted=true; c.channel=0; sfx.good();
-        floater(p.x,p.y-34,'炸藥已安裝','#f0a35c');
-        addLog('工兵已在'+p.label+'安裝炸藥。','good');
-        if(S.plants.every(q=>q.planted)&&S.boomTimer<0){
-          S.boomTimer=S.m.boomSecs||25;
-          addLog('引爆倒數 '+S.boomTimer+' 秒——全員撤離！','warn'); sfx.alarm();
+      if(c.channel>=2.6){ c.channel=0; sfx.good();
+        if(S.m.boomSecs===0){
+          /* mission 1 radio antenna: immediate detonation, no countdown;
+             the blast is loud but the post can no longer call for help,
+             so alarm rises only to suspicious and no reinforcements come */
+          p.exploded=true; p.planted=false;
+          sfx.boom(); S.shake=Math.min(12,S.shake+8);
+          burst(p.x,p.y-24,'#f08a3c',36); burst(p.x,p.y-24,'#5a5248',22);
+          S.particles.push({x:p.x,y:p.y-24,vx:0,vy:0,t:0,life:0.35,
+            color:'rgba(245,180,90,.85)',r:64,ring:true});
+          emitNoise(p.x,p.y,340,true); raiseAlarm(1,'無線電天線被炸毀');
+          floater(p.x,p.y-44,'無線電天線已摧毀','#f0a35c');
+          addLog('工兵炸毀無線電天線——哨站無法呼叫增援了。','good');
+        }else{
+          p.planted=true;
+          floater(p.x,p.y-34,'炸藥已安裝','#f0a35c');
+          addLog('工兵已在'+p.label+'安裝炸藥。','good');
+          if(S.plants.every(q=>q.planted)&&S.boomTimer<0){
+            S.boomTimer=S.m.boomSecs||25;
+            addLog('引爆倒數 '+S.boomTimer+' 秒——全員撤離！','warn'); sfx.alarm();
+          }
         }
         finish(); }
     }else{
-      ensurePath(c,o,p.x,p.y+30);
+      if(!o.approach){
+        o.approach={x:p.x,y:p.y+34};
+        for(const off of [[0,34],[0,-34],[-42,0],[42,0],[0,54],[-42,34],[42,34]])
+          if(!cellBlocked(p.x+off[0],p.y+off[1],c.id)){
+            o.approach={x:p.x+off[0],y:p.y+off[1]}; break; }
+      }
+      ensurePath(c,o,o.approach.x,o.approach.y);
       const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
       if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)&&dist(c,p)>60){ o.tries=(o.tries||0)+1; if(o.tries>3)finish(); else o.path=null; }
     }
@@ -3138,6 +3272,7 @@ function enemyShoot(e,c,dt){
 function updateEnemy(e,dt){
   if(!e.alive) return;
   e.flash=Math.max(0,e.flash-dt);
+  e.heardT=Math.max(0,(e.heardT||0)-dt);
   e.suppressed=Math.max(0,(e.suppressed||0)-dt);
   if(e.stunned>0){ e.stunned-=dt; if(e.stunned<=0){ e.state='investigate'; e.stim={x:e.x,y:e.y};
     addLog('一名被擊暈的敵兵醒來了！','warn'); } return; }
@@ -3317,7 +3452,7 @@ function checkObjectives(){
   const set=(id,v)=>{ const o=objs.find(q=>q.id===id); if(o&&v&&!o.done){ o.done=true; sfx.good();
     addLog('目標完成：'+o.text,'good'); refreshObjectives(); } };
   if(S.mi===0){
-    set('doc',S.items[0].taken);
+    set('plant',S.plants[0].planted||S.plants[0].exploded);
     set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
   }else if(S.mi===1){
     set('plantA',S.plants[0].planted||S.plants[0].exploded);
@@ -3330,12 +3465,12 @@ function checkObjectives(){
     set('doc',S.items[0].taken);
     set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
   }else if(S.mi===4){
-    set('plant',S.plants[0].planted||S.plants[0].exploded);
-    set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
-  }else{
     set('doc',S.items[0].taken);
     set('rescue',S.prisoner.freed);
     set('escort',S.prisoner.freed&&inExtract(S.prisoner.x,S.prisoner.y));
+  }else{
+    set('plant',S.plants[0].planted||S.plants[0].exploded);
+    set('officer',S.enemies.some(e=>e.type==='officer'&&!e.alive));
   }
   const pre=objs.filter(o=>o.id!=='extract').every(o=>o.done);
   const allIn=S.commandos.every(c=>c.alive&&inExtract(c.x,c.y));
@@ -3407,8 +3542,25 @@ function separateCharacters(){
 function update(dt){
   if(!S.playing||S.paused||S.planning||S.over) return;
   S.time+=dt;
+  for(const c of S.commandos){ c._lx=c.x; c._ly=c.y; }
   for(const c of S.commandos) updateCommando(c,dt);
+  /* footstep noise from actual movement this tick: the drawn amber ring
+     radius is exactly c.noiseR, the value hearCheck judges with */
+  for(const c of S.commandos){
+    const moved=Math.hypot(c.x-c._lx,c.y-c._ly);
+    const spd=dt>0?moved/dt:0;
+    if(c.alive&&!c.aboard&&spd>8){
+      const base=(c.id==='fins'&&c.inWater)?(c.crouched?6:16):(c.crouched?14:46);
+      c.noiseR=base*surfaceNoiseMul(c.x,c.y)*clamp(spd/85,0.65,1.15)
+        +(c.carrying?14:0);
+      hearCheck(c.x,c.y,c.noiseR,c);
+    }else c.noiseR=0;
+  }
   updateVehicle(dt);
+  if(S.vehicle&&S.vehicle.driver&&S.vehicle.moving){
+    S.vehicle.noiseR=118;
+    hearCheck(S.vehicle.x,S.vehicle.y,118,null);
+  }else if(S.vehicle) S.vehicle.noiseR=0;
   for(const e of S.enemies) updateEnemy(e,dt);
   updateSearchlights(dt);
   updatePrisoner(dt);
@@ -3682,10 +3834,19 @@ function buildTerrain(){
      plan the player reads is the real one */
   if(m.interior){
     const inn=m.interior, kind=inn.kind||'hq';
+    const polyPath=pts=>{ g.beginPath();
+      pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+      g.closePath(); };
     g.fillStyle=kind==='cave'?'#2e3238':kind==='fort'?'#5d4a30':'#463723';
-    g.fillRect(inn.x,inn.y,inn.w,inn.h);
+    if(inn.poly){ polyPath(inn.poly); g.fill(); }
+    else g.fillRect(inn.x,inn.y,inn.w,inn.h);
     for(const rm of inn.rooms){
-      g.fillStyle=rm.floor; g.fillRect(rm.x,rm.y,rm.w,rm.h);
+      g.fillStyle=rm.floor;
+      if(rm.pts){ polyPath(rm.pts); g.fill(); }
+      else g.fillRect(rm.x,rm.y,rm.w,rm.h);
+      g.save();
+      if(rm.pts){ polyPath(rm.pts); g.clip(); }
+      else { g.beginPath(); g.rect(rm.x,rm.y,rm.w,rm.h); g.clip(); }
       if(kind==='cave'){
         /* cracked stone slabs + gravel speckle */
         g.strokeStyle='rgba(10,12,18,.5)'; g.lineWidth=1.6;
@@ -3729,6 +3890,10 @@ function buildTerrain(){
             g.moveTo(px,py); g.lineTo(px,Math.min(py+14,rm.y+rm.h)); }
         g.stroke();
       }
+      g.restore();
+      if(rm.pts){ polyPath(rm.pts);
+        g.strokeStyle=kind==='cave'?'rgba(198,222,246,.16)':'rgba(30,20,10,.4)';
+        g.lineWidth=1.6; g.stroke(); }
     }
     const rug=(x,y,w,h,base,border)=>{
       g.fillStyle='rgba(10,16,28,.35)'; g.fillRect(x+3,y+4,w,h);
@@ -3750,26 +3915,36 @@ function buildTerrain(){
     }
     /* door thresholds + printed swing arcs, from the same wall-segment
        gaps the logic uses (doorOpenings); cave passages get a worn dirt
-       threshold and no swing arc (there is no door leaf) */
+       threshold and no swing arc (there is no door leaf). Thresholds
+       rotate with the wall so slanted fort/cave openings read exactly. */
     for(const d of doorOpenings(m)){
-      const tx=d.horiz?d.x:d.x-9, ty=d.horiz?d.y-9:d.y;
-      const tw=d.horiz?d.w:d.w+18, th2=d.horiz?d.h+18:d.h;
+      const ux=Math.cos(d.ang), uy=Math.sin(d.ang);
+      const nx=-uy, ny=ux, hl=d.len/2, hd=(d.thick||14)/2+9;
+      const corners=[[-hl,-hd],[hl,-hd],[hl,hd],[-hl,hd]]
+        .map(q=>[d.cx+ux*q[0]+nx*q[1],d.cy+uy*q[0]+ny*q[1]]);
+      g.beginPath();
+      corners.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+      g.closePath();
       g.fillStyle=kind==='cave'?'#565049':kind==='fort'?'#8a6f47':'#7a5c38';
-      g.fillRect(tx,ty,tw,th2);
+      g.fill();
       g.strokeStyle='rgba(20,14,8,.55)'; g.lineWidth=1.5; g.beginPath();
-      if(d.horiz) for(let px=tx+8;px<tx+tw;px+=9){ g.moveTo(px,ty+1); g.lineTo(px,ty+th2-1); }
-      else for(let py=ty+8;py<ty+th2;py+=9){ g.moveTo(tx+1,py); g.lineTo(tx+tw-1,py); }
+      for(let t=-hl+8;t<hl;t+=9){
+        g.moveTo(d.cx+ux*t-nx*(hd-1),d.cy+uy*t-ny*(hd-1));
+        g.lineTo(d.cx+ux*t+nx*(hd-1),d.cy+uy*t+ny*(hd-1));
+      }
       g.stroke();
       g.strokeStyle='rgba(226,215,186,.65)'; g.lineWidth=1.6; g.setLineDash([6,5]);
-      g.strokeRect(tx+1,ty+1,tw-2,th2-2); g.setLineDash([]);
-      if(kind==='cave') continue;
-      const len=(d.horiz?d.w:d.h)-3, hx=d.hinge[0], hy=d.hinge[1];
+      g.beginPath();
+      corners.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+      g.closePath(); g.stroke(); g.setLineDash([]);
+      if(kind==='cave'||d.explicit) continue;
+      const len=d.len-3, hx=d.hinge[0], hy=d.hinge[1];
       const dirC=d.horiz?(hx<=d.x?1:-1):(hy<=d.y?1:-1);
       g.strokeStyle='rgba(226,215,186,.30)'; g.lineWidth=1.6; g.setLineDash([5,6]);
       g.beginPath();
       for(let i=0;i<=16;i++){
-        const t=i/16*Math.PI, c=Math.cos(t)*len*dirC, s=Math.sin(t)*len*d.side;
-        const px=d.horiz?hx+c:hx+s, py=d.horiz?hy+s:hy+c;
+        const t=i/16*Math.PI, c=Math.cos(t)*len*dirC, s2=Math.sin(t)*len*d.side;
+        const px=d.horiz?hx+c:hx+s2, py=d.horiz?hy+s2:hy+c;
         i?g.lineTo(px,py):g.moveTo(px,py);
       }
       g.stroke(); g.setLineDash([]);
@@ -3877,6 +4052,63 @@ function baseQuadRect(o,z){
   return [proj(o.x,o.y+o.h,z),proj(o.x+o.w,o.y+o.h,z),
           proj(o.x+o.w,o.y,z),proj(o.x,o.y,z)];
 }
+/* footprint -> projected base quad for any obstacle: slanted SEG walls
+   extrude from their rotated-rectangle footprint corners, exactly the
+   occluder the logic uses */
+function baseQuad(o,z){
+  z=z||0;
+  if(o.seg) return occCorners(obstacleOccluder(o)).map(pt=>proj(pt[0],pt[1],z));
+  return baseQuadRect(o,z);
+}
+/* per-face moonlight shades for a slanted segment, from each face's
+   world normal (extrudeQuad face order: -perp, +dir, +perp, -dir) */
+function segShades(o){
+  if(!o.seg) return undefined;
+  const dx=o.seg[2]-o.seg[0], dy=o.seg[3]-o.seg[1];
+  const len=Math.hypot(dx,dy)||1, ux=dx/len, uy=dy/len;
+  const sh=(nx,ny)=>faceShadeN(nx,ny);
+  return {front:sh(uy,-ux),east:sh(ux,uy),north:sh(-uy,ux),west:sh(-ux,-uy)};
+}
+/* extrude a polygon outline (octagon roof, irregular mountain slab):
+   side faces shaded by outward world normal, painted far-to-near,
+   then the top face with an optional print callback in screen space */
+function polyPrism(g,pts,z0,H,faceHex,opts){
+  opts=opts||{};
+  const cx=pts.reduce((a,q)=>a+q[0],0)/pts.length;
+  const cy=pts.reduce((a,q)=>a+q[1],0)/pts.length;
+  const faces=[];
+  for(let i=0;i<pts.length;i++){
+    const a=pts[i], b=pts[(i+1)%pts.length];
+    const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    let nx=-(b[1]-a[1]), ny=(b[0]-a[0]);
+    const nl=Math.hypot(nx,ny)||1; nx/=nl; ny/=nl;
+    if((mx-cx)*nx+(my-cy)*ny<0){ nx=-nx; ny=-ny; }
+    const quad=[proj(a[0],a[1],z0),proj(b[0],b[1],z0),
+                proj(b[0],b[1],z0+H),proj(a[0],a[1],z0+H)];
+    faces.push({quad:quad,sh:faceShadeN(nx,ny),
+      midY:(quad[0][1]+quad[1][1])/2,w:Math.hypot(b[0]-a[0],b[1]-a[1])});
+  }
+  faces.sort((p2,q)=>p2.midY-q.midY);
+  for(const f of faces){
+    quadPath(g,f.quad);
+    g.fillStyle=shade(faceHex,f.sh); g.fill();
+    if(opts.sidePrint) facePrint(g,f.quad,Math.max(6,f.w),H,opts.sidePrint);
+    quadPath(g,f.quad); cut(g,1.7);
+  }
+  const top=pts.map(q=>proj(q[0],q[1],z0+H));
+  quadPath(g,top);
+  g.fillStyle=opts.topHex||shade(faceHex,0.16); g.fill();
+  if(opts.topPrint){
+    g.save(); quadPath(g,top); g.clip();
+    const xs=top.map(q=>q[0]), ys=top.map(q=>q[1]);
+    opts.topPrint(g,Math.min.apply(null,xs),Math.min.apply(null,ys),
+      Math.max.apply(null,xs)-Math.min.apply(null,xs),
+      Math.max.apply(null,ys)-Math.min.apply(null,ys));
+    g.restore();
+  }
+  quadPath(g,top); cut(g,1.8);
+  return top;
+}
 /* print a face: affine-map the logical rect (0,0,w,h) onto quad
    [BL,BR,TR,TL] and clip, so brick/window/plank prints wrap the volume */
 function facePrint(g,quad,w,h,fn){
@@ -3931,7 +4163,7 @@ function extrudeQuad(g,base,H,faceHex,prints,opts){
    soft cast shadow thrown south-east by the north-west moonlight; the
    outline is exactly the occluder boundary the vision cone truncates at */
 function contactRect(g,o,H){
-  const pts=baseQuadRect(o,0), cv=castVec(H);
+  const pts=baseQuad(o,0), cv=castVec(H);
   g.fillStyle='rgba(6,12,26,.20)';
   quadPath(g,shiftPts(pts,cv)); g.fill();
   g.fillStyle='rgba(6,12,26,.40)';
@@ -4582,7 +4814,7 @@ function drawObstacle(g,o){
       }
       g2.fillStyle='rgba(240,250,255,.5)'; g2.fillRect(x,y,w,2.6);
     };
-    extrudeQuad(g,baseQuadRect(o),H,face,
+    extrudeQuad(g,baseQuad(o),H,face,
       {front:strata,east:strata,west:strata,north:strata,
        top:(g2,x,y,w,h)=>{
          g2.fillStyle='rgba(240,250,255,.75)'; g2.fillRect(x,y,w,h);
@@ -4591,19 +4823,117 @@ function drawObstacle(g,o){
            const px=x+hash2(sd,i)*w;
            g2.moveTo(px,y+2); g2.lineTo(px+(hash2(sd,i+9)-0.5)*14,y+h-2);
            g2.stroke(); } }},
-      {topHex:'#cfe0ee'});
+      {topHex:'#cfe0ee',shades:segShades(o)});
   }else if(o.type==='pillar'){
-    /* cave rock pillar (H48, over a person): faceted cylinder on the
-       footprint rect's inscribed circle, stalagmite flare at the base */
-    const face=th.rock||'#5d6a76', cx=o.x+o.w/2, cy=o.y+o.h/2, r=o.w/2;
+    /* cave rock pillar (H48, over a person): rotated faceted rock block
+       extruded from its SEG footprint, strata sides, snow-dusted top */
+    const face=th.rock||'#5d6a76';
     contactRect(g,o,48);
-    facetCylinder(g,cx,cy,r,48,face,{seg:9,
-      lidPrint:(g2,tx,ty,rx,ry)=>{
-        g2.strokeStyle='rgba(12,18,32,.5)'; g2.lineWidth=1.6;
-        g2.beginPath(); g2.ellipse(tx,ty,rx*0.55,ry*0.55,0,0,7); g2.stroke();
-        g2.fillStyle='rgba(240,250,255,.35)';
-        g2.beginPath(); g2.ellipse(tx-rx*0.3,ty-ry*0.3,rx*0.4,ry*0.4,0,0,7); g2.fill();
-      }});
+    const strata=(g2,x,y,w,h)=>{
+      for(let r=0;r<5;r++){
+        g2.fillStyle=r%2?'rgba(16,24,40,.32)':'rgba(226,238,250,.15)';
+        g2.fillRect(x,y+h*r/5,w,h/5);
+      }
+      g2.strokeStyle='rgba(12,18,32,.55)'; g2.lineWidth=1.6;
+      for(let i=0;i<Math.max(2,w*h/300);i++){
+        let px=x+hash2(sd,i*3)*w, py=y+hash2(sd,i*5+1)*h;
+        g2.beginPath(); g2.moveTo(px,py);
+        for(let k=0;k<3;k++){ px+=(hash2(sd+i,k)-0.5)*16;
+          py+=(hash2(sd+i,k+7)-0.5)*12; g2.lineTo(px,py); }
+        g2.stroke();
+      }
+    };
+    extrudeQuad(g,baseQuad(o),48,face,
+      {front:strata,east:strata,west:strata,north:strata,
+       top:(g2,x,y,w,h)=>{
+         g2.fillStyle='rgba(240,250,255,.8)'; g2.fillRect(x,y,w,h);
+         g2.strokeStyle='rgba(90,120,155,.55)'; g2.lineWidth=1.5;
+         g2.beginPath(); g2.ellipse(x+w/2,y+h/2,w*0.3,h*0.3,0.4,0,7); g2.stroke();
+       }},
+      {topHex:'#cfe0ee',shades:segShades(o)});
+  }else if(o.type==='antenna'){
+    /* radio antenna mast (mission 1 demolition target): lattice tower
+       on a concrete pad — the pad footprint is the tall occluder.
+       After detonation only the twisted wreck and pad remain. */
+    const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    const wreck=S.plants.some(pl=>pl.id==='antenna'&&pl.exploded);
+    contactRect(g,o,wreck?16:88);
+    extrudeQuad(g,baseQuadRect(o),7,'#6d6858',
+      {front:brickPrint('#6d6858'),east:brickPrint('#6d6858'),
+       west:brickPrint('#6d6858'),north:brickPrint('#6d6858')},
+      {topHex:'#7d7766'});
+    const legPt=(lx,ly,z)=>proj(cx+lx,cy+ly,z);
+    if(wreck){
+      /* fallen mast across the pad, snapped dish, scorch print */
+      const a=legPt(-16,10,9), b=legPt(20,-14,13);
+      g.strokeStyle=INK; g.lineWidth=6; g.lineCap='round';
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      g.strokeStyle='#3a4048'; g.lineWidth=3.6;
+      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      for(let i=1;i<5;i++){
+        const t=i/5, px=a[0]+(b[0]-a[0])*t, py=a[1]+(b[1]-a[1])*t;
+        g.strokeStyle='rgba(20,24,32,.8)'; g.lineWidth=2;
+        g.beginPath(); g.moveTo(px-5,py+4); g.lineTo(px+5,py-4); g.stroke();
+      }
+      const dp=legPt(14,12,10);
+      g.fillStyle='#4c545e'; g.beginPath();
+      g.ellipse(dp[0],dp[1],11,6,0.5,0,7); g.fill(); cut(g,1.4);
+      g.fillStyle='rgba(16,14,12,.5)';
+      g.beginPath(); g.ellipse(cx?legPt(0,0,8)[0]:0,legPt(0,0,8)[1],17,8,0.2,0,7); g.fill();
+      if(o.label){ const lp=proj(cx,cy,30);
+        paperTag(g,lp[0],lp[1],'無線電天線（已摧毀）',{size:11.5,stripe:'#8c2b1d'}); }
+    }else{
+      const topZ=88, baseHalf=15, topHalf=4.5;
+      const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+      /* lattice: four converging legs + horizontal rings + diagonals */
+      for(let ring=0;ring<5;ring++){
+        const t0=ring/5, t1=(ring+1)/5;
+        const h0=baseHalf+(topHalf-baseHalf)*t0, h1=baseHalf+(topHalf-baseHalf)*t1;
+        const z0=7+(topZ-7)*t0, z1=7+(topZ-7)*t1;
+        for(let i=0;i<4;i++){
+          const c0=corners[i], c1=corners[(i+1)%4];
+          const p00=legPt(c0[0]*h0,c0[1]*h0,z0), p01=legPt(c1[0]*h0,c1[1]*h0,z0);
+          const p10=legPt(c0[0]*h1,c0[1]*h1,z1), p11=legPt(c1[0]*h1,c1[1]*h1,z1);
+          g.strokeStyle='rgba(16,22,32,.85)'; g.lineWidth=2.4; g.lineCap='round';
+          g.beginPath();
+          g.moveTo(p00[0],p00[1]); g.lineTo(p01[0],p01[1]);
+          g.moveTo(p00[0],p00[1]); g.lineTo(p11[0],p11[1]);
+          g.moveTo(p01[0],p01[1]); g.lineTo(p10[0],p10[1]);
+          g.stroke();
+          g.strokeStyle='rgba(170,188,205,.55)'; g.lineWidth=1.1;
+          g.beginPath(); g.moveTo(p00[0],p00[1]-1); g.lineTo(p01[0],p01[1]-1); g.stroke();
+        }
+      }
+      for(const c of corners){
+        const a=legPt(c[0]*baseHalf,c[1]*baseHalf,7), b=legPt(c[0]*topHalf,c[1]*topHalf,topZ);
+        g.strokeStyle=INK; g.lineWidth=4.4; g.lineCap='round';
+        g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+        g.strokeStyle='#565f6a'; g.lineWidth=2.6;
+        g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+      }
+      /* crossarm + dish + blinking beacon */
+      const tp=legPt(0,0,topZ);
+      g.strokeStyle=INK; g.lineWidth=3.4;
+      g.beginPath(); g.moveTo(tp[0]-17,tp[1]+7); g.lineTo(tp[0]+17,tp[1]+7); g.stroke();
+      g.strokeStyle='#565f6a'; g.lineWidth=2;
+      g.beginPath(); g.moveTo(tp[0]-17,tp[1]+7); g.lineTo(tp[0]+17,tp[1]+7); g.stroke();
+      for(const dx of[-13,-6,6,13]){
+        g.strokeStyle='rgba(16,22,32,.85)'; g.lineWidth=1.8;
+        g.beginPath(); g.moveTo(tp[0]+dx,tp[1]+7); g.lineTo(tp[0]+dx,tp[1]-3); g.stroke();
+      }
+      const dish=legPt(11,6,64);
+      g.fillStyle='#8b939c'; g.beginPath();
+      g.ellipse(dish[0],dish[1],10.5,7,0.5,0,7); g.fill(); cut(g,1.5);
+      g.fillStyle='rgba(230,238,246,.7)'; g.beginPath();
+      g.ellipse(dish[0]-2.4,dish[1]-2,5.6,3.4,0.5,0,7); g.fill();
+      const blink=(performance.now()/1000)%1.6<0.85;
+      g.fillStyle=blink?'#e5482e':'#7a2a1e';
+      g.beginPath(); g.arc(tp[0],tp[1]-4,3.6,0,7); g.fill(); cut(g,1.2);
+      if(blink){ g.fillStyle='rgba(229,72,46,.28)';
+        g.beginPath(); g.arc(tp[0],tp[1]-4,8.5,0,7); g.fill(); }
+      if(o.label){ const lp=proj(cx,cy,104);
+        paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#b03a28'}); }
+    }
   }else if(o.type==='bank'){
     /* snowbank / sand mound (H14 low cover): rounded extruded mound,
        footprint = the mound extent; crouch behind it to hide */
@@ -4636,10 +4966,10 @@ function drawObstacle(g,o){
        (drawShell). Plinth footprint = the wall segment footprint. */
     const face=th.extFace||'#6d5f4a';
     contactRect(g,o,52);
-    extrudeQuad(g,baseQuadRect(o),15,face,
+    extrudeQuad(g,baseQuad(o),15,face,
       {front:brickPrint(face),east:brickPrint(face),
        west:brickPrint(face),north:brickPrint(face)},
-      {topHex:shade(face,0.18)});
+      {topHex:shade(face,0.18),shades:segShades(o)});
   }else if(o.type==='intwall'){
     /* interior partition (H26, below figure height so heads read over it):
        plaster print with wainscot band; footprint = occluder, door gaps
@@ -4659,9 +4989,9 @@ function drawObstacle(g,o){
         g2.strokeStyle='#c9a43e'; g2.lineWidth=2; g2.strokeRect(px,py,26,h*0.4);
         starPath(g2,px+13,py+h*0.2,5); g2.fillStyle='#d95434'; g2.fill(); }
     };
-    extrudeQuad(g,baseQuadRect(o),26,face,
+    extrudeQuad(g,baseQuad(o),26,face,
       {front:plaster,east:plaster,west:plaster,north:plaster},
-      {topHex:shade(face,0.16)});
+      {topHex:shade(face,0.16),shades:segShades(o)});
   }else if(o.type==='cabinet'){
     /* tall cabinet (H46, over a person): filing drawers or book shelves
        printed on every face, footprint = the tall occluder */
@@ -4851,47 +5181,42 @@ function drawShell(g){
     for(const o of S.m.obstacles){
       if(o.type!=='rockwall') continue;
       const sd=o.x*0.37+o.y*0.73;
-      extrudeQuad(g,baseQuadRect(o,20),44,face,
+      extrudeQuad(g,baseQuad(o,20),44,face,
         {front:strata(sd),east:strata(sd+3),
          west:strata(sd+6),north:strata(sd+9)},
-        {top:false});
+        {top:false,shades:segShades(o)});
     }
     /* dark cave-mouth arch cards in the rock-face gaps, with timber
        props: the opening the player sees is the logic opening */
     for(const d of doorOpenings(S.m)){
       if(d.type!=='rockwall') continue;
-      const cx=d.x+d.w/2, cy=d.y+d.h/2, half=(d.horiz?d.w:d.h)/2;
+      const cx=d.cx, cy=d.cy, half=d.len/2;
+      const ux=Math.cos(d.ang), uy=Math.sin(d.ang);
       const archH=46;
-      const pts=d.horiz
-        ? [[cx-half,cy,0],[cx+half,cy,0],[cx+half,cy,archH*0.62],
-           [cx+half*0.55,cy,archH],[cx-half*0.55,cy,archH],[cx-half,cy,archH*0.62]]
-        : [[cx,cy-half,0],[cx,cy+half,0],[cx,cy+half,archH*0.62],
-           [cx,cy+half*0.55,archH],[cx,cy-half*0.55,archH],[cx,cy-half,archH*0.62]];
+      const pts=[[-1,0],[1,0],[1,0.62],[0.55,1],[-0.55,1],[-1,0.62]]
+        .map(q=>[cx+ux*half*q[0],cy+uy*half*q[0],archH*q[1]]);
       const quad=pts.map(p=>proj(p[0],p[1],p[2]));
       quadPath(g,quad);
       g.fillStyle='rgba(8,10,16,.92)'; g.fill(); cut(g,2);
       /* timber props either side of the mouth */
       for(const sgn of [-1,1]){
-        const px=d.horiz?cx+sgn*(half-3):cx, py=d.horiz?cy:cy+sgn*(half-3);
-        facetPost(g,px,py,3.4,archH*0.72,'#4c3620');
+        facetPost(g,cx+ux*sgn*(half-3),cy+uy*sgn*(half-3),3.4,archH*0.72,'#4c3620');
       }
-      const l0=d.horiz?proj(cx-half,cy,archH*0.72):proj(cx,cy-half,archH*0.72);
-      const l1=d.horiz?proj(cx+half,cy,archH*0.72):proj(cx,cy+half,archH*0.72);
+      const l0=proj(cx-ux*half,cy-uy*half,archH*0.72);
+      const l1=proj(cx+ux*half,cy+uy*half,archH*0.72);
       g.strokeStyle=INK; g.lineWidth=6.4; g.lineCap='round';
       g.beginPath(); g.moveTo(l0[0],l0[1]); g.lineTo(l1[0],l1[1]); g.stroke();
       g.strokeStyle='#5d4630'; g.lineWidth=4.2;
       g.beginPath(); g.moveTo(l0[0],l0[1]); g.lineTo(l1[0],l1[1]); g.stroke();
     }
     g.globalAlpha=1-(1-0.13)*k;
-    /* mountain mass over the chambers: a faceted rock slab with a
-       snow-dusted top print, plus three snow-capped dome peaks.
-       The slab footprint is the interior rect, so the mass the player
-       sees is exactly the cave extent that fades on entry. */
-    const slab={x:inn.x+8,y:inn.y+8,w:inn.w-16,h:inn.h-16};
-    extrudeQuad(g,baseQuadRect(slab,64),20,shade(face,0.06),
-      {front:strata(inn.x),east:strata(inn.x+3),
-       west:strata(inn.x+6),north:strata(inn.x+9),
-       top:(g2,x,y,w,h)=>{
+    /* mountain mass over the chambers: a faceted rock prism over the
+       irregular outline itself, so the mass the player sees is exactly
+       the cave extent that fades on entry, plus snow-capped peaks. */
+    polyPrism(g,inn.poly,64,20,shade(face,0.06),{
+      sidePrint:strata(inn.x),
+      topHex:'#93a7ba',
+      topPrint:(g2,x,y,w,h)=>{
          g2.fillStyle='#93a7ba'; g2.fillRect(x,y,w,h);
          for(let i=0;i<26;i++){
            g2.fillStyle=i%3?'rgba(240,250,255,.55)':'rgba(90,112,140,.4)';
@@ -4907,21 +5232,45 @@ function drawShell(g){
            for(let j=0;j<3;j++){ px+=(hash2(i,j)-0.5)*70;
              py+=(hash2(i,j+8)-0.5)*34; g2.lineTo(px,py); }
            g2.stroke();
-         } }},
-      {topHex:'#93a7ba'});
+         } }});
     const peaks=[
       [inn.x+inn.w*0.28,inn.y+inn.h*0.32,86,44],
       [inn.x+inn.w*0.74,inn.y+inn.h*0.28,96,52],
       [inn.x+inn.w*0.52,inn.y+inn.h*0.68,104,40]];
     const order=peaks.slice().sort((a,b)=>depthKey(a[0],a[1])-depthKey(b[0],b[1]));
     for(const pk of order){
-      facetDome(g,pk[0],pk[1],pk[2],pk[3],'#71859c',pk[0]*0.7+pk[1],
-        {z0:82});
-      const cap=proj(pk[0],pk[1],82+pk[3]*0.94);
-      g.fillStyle='rgba(240,250,255,.82)';
-      g.beginPath(); g.ellipse(cap[0],cap[1],pk[2]*0.3,pk[2]*0.3*TILT,0,0,7);
-      g.fill();
-      g.strokeStyle='rgba(90,120,155,.5)'; g.lineWidth=1.4; g.stroke();
+      /* irregular faceted rock cone (not a dome): jittered base ring,
+         offset apex, triangular paper facets, snow only near the top */
+      const sd=pk[0]*0.7+pk[1], n=9, base=[];
+      for(let i=0;i<n;i++){
+        const a=i/n*Math.PI*2+hash2(sd,i)*0.3;
+        const rr=pk[2]*(0.78+hash2(sd,i+9)*0.38);
+        base.push([pk[0]+Math.cos(a)*rr,pk[1]+Math.sin(a)*rr*0.9]);
+      }
+      const ax=pk[0]+(hash2(sd,21)-0.5)*pk[2]*0.5,
+            ay=pk[1]+(hash2(sd,22)-0.5)*pk[2]*0.4;
+      const apex=proj(ax,ay,82+pk[3]);
+      const facets=[];
+      for(let i=0;i<n;i++){
+        const b1=base[i], b2=base[(i+1)%n];
+        facets.push({d:depthKey((b1[0]+b2[0])/2,(b1[1]+b2[1])/2),b1,b2,i});
+      }
+      facets.sort((a,b)=>a.d-b.d);
+      for(const f of facets){
+        const p1=proj(f.b1[0],f.b1[1],80), p2=proj(f.b2[0],f.b2[1],80);
+        const lit=0.5+0.5*Math.cos((f.i/n)*Math.PI*2+2.2);
+        g.fillStyle=shade('#66798e',(lit-0.5)*0.34+(hash2(sd,f.i+30)-0.5)*0.08);
+        g.beginPath(); g.moveTo(p1[0],p1[1]); g.lineTo(p2[0],p2[1]);
+        g.lineTo(apex[0],apex[1]); g.closePath(); g.fill();
+        g.strokeStyle='rgba(24,36,50,.45)'; g.lineWidth=1.3; g.stroke();
+        /* snow cap: upper slice of the facet */
+        const t=0.62+hash2(sd,f.i+40)*0.14;
+        const s1=[p1[0]+(apex[0]-p1[0])*t,p1[1]+(apex[1]-p1[1])*t];
+        const s2=[p2[0]+(apex[0]-p2[0])*t,p2[1]+(apex[1]-p2[1])*t];
+        g.fillStyle='rgba(238,248,255,.88)';
+        g.beginPath(); g.moveTo(s1[0],s1[1]); g.lineTo(s2[0],s2[1]);
+        g.lineTo(apex[0],apex[1]); g.closePath(); g.fill();
+      }
     }
     g.globalAlpha=1-k*0.88;
     const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.9,70);
@@ -4949,15 +5298,15 @@ function drawShell(g){
     for(const o of S.m.obstacles){
       if(o.type!=='extwall') continue;
       const sd=o.x*0.37+o.y*0.73;
-      extrudeQuad(g,baseQuadRect(o,15),37,face,
+      extrudeQuad(g,baseQuad(o,15),37,face,
         {front:slitPrint(sd),east:slitPrint(sd+3),
          west:slitPrint(sd+6),north:slitPrint(sd+9)},
-        {top:false});
+        {top:false,shades:segShades(o)});
     }
     g.globalAlpha=1-(1-0.12)*k;
-    const roofRect={x:inn.x-4,y:inn.y-4,w:inn.w+8,h:inn.h+8};
-    extrudeQuad(g,baseQuadRect(roofRect,52),7,th.roof,
-      {top:(g2,x,y,w,h)=>{
+    polyPrism(g,inn.poly,52,7,th.roof,{
+      topHex:shade(th.roof,0.14),
+      topPrint:(g2,x,y,w,h)=>{
          g2.fillStyle=shade(th.roof,0.1); g2.fillRect(x,y,w,h);
          g2.strokeStyle='rgba(40,26,12,.4)'; g2.lineWidth=1.6; g2.beginPath();
          for(let py=y+34;py<y+h;py+=34){ g2.moveTo(x,py); g2.lineTo(x+w,py); }
@@ -4969,19 +5318,23 @@ function drawShell(g){
            g2.ellipse(x+hash2(i*3.7,inn.x)*w,y+hash2(i*5.3,inn.y)*h,
              16+hash2(i,4)*40,6+hash2(i,5)*12,hash2(i,6)*0.8-0.4,0,7);
            g2.fill();
-         } }},
-      {topHex:shade(th.roof,0.14)});
-    /* battlements: merlon blocks along each exterior wall segment */
+         }
+       }});
+    /* battlements: merlon blocks stepped along each exterior wall
+       segment, following the octagon edges */
     for(const o of S.m.obstacles){
-      if(o.type!=='extwall') continue;
-      const horiz=o.w>=o.h, len=horiz?o.w:o.h;
-      for(let t=10;t<len-8;t+=34){
-        const bx=horiz?o.x+t:o.x+1, by=horiz?o.y+1:o.y+t;
-        const bw=horiz?17:o.w-2, bh=horiz?o.h-2:17;
-        extrudeQuad(g,baseQuadRect({x:bx,y:by,w:bw,h:bh},59),11,face,
+      if(o.type!=='extwall'||!o.seg) continue;
+      const dx=o.seg[2]-o.seg[0], dy=o.seg[3]-o.seg[1];
+      const len=Math.hypot(dx,dy), ux=dx/len, uy=dy/len;
+      const nx=-uy, ny=ux, half=(o.seg[4]-2)/2;
+      for(let t=12;t<len-8;t+=34){
+        const mx=o.seg[0]+ux*t, my=o.seg[1]+uy*t;
+        const corners=[[-8.5,-half],[8.5,-half],[8.5,half],[-8.5,half]]
+          .map(q=>proj(mx+ux*q[0]+nx*q[1],my+uy*q[0]+ny*q[1],59));
+        extrudeQuad(g,corners,11,face,
           {front:brickPrint(face),east:brickPrint(face),
            west:brickPrint(face),north:brickPrint(face)},
-          {topHex:shade(face,0.16)});
+          {topHex:shade(face,0.16),shades:segShades(o)});
       }
     }
     g.globalAlpha=1-k*0.88;
@@ -5016,15 +5369,19 @@ function drawShell(g){
    完全暢通——所見開口寬度就是邏輯開口寬度。門扇幾何由 doorOpenings
    從牆段缺口推導，與碰撞/視線共用同一份缺口。 */
 function drawDoorLeaf(g,d){
-  const leafH=34, L=d.leaf;
-  const horizLeaf=L.w>=L.h;
-  const pts=horizLeaf
-    ? [[L.x,L.y+L.h/2,0],[L.x+L.w,L.y+L.h/2,0],
-       [L.x+L.w,L.y+L.h/2,leafH],[L.x,L.y+L.h/2,leafH]]
-    : [[L.x+L.w/2,L.y,0],[L.x+L.w/2,L.y+L.h,0],
-       [L.x+L.w/2,L.y+L.h,leafH],[L.x+L.w/2,L.y,leafH]];
-  const quad=pts.map(p=>proj(p[0],p[1],p[2]));
-  const nx=d.horiz?0:d.side, ny=d.horiz?d.side:0;
+  const leafH=34;
+  const ux=Math.cos(d.ang), uy=Math.sin(d.ang);
+  const nx=-uy*d.side, ny=ux*d.side;
+  const off=(d.thick||14)/2+1.6, len=d.len-3;
+  /* hinge end alternates deterministically; leaf folds flat against the
+     wall face beside the gap, along the wall direction */
+  const hv=Math.sin(d.cx*127.1+d.cy*311.7)*43758.5453;
+  const hingeSign=(hv-Math.floor(hv))<0.5?-1:1;
+  const hx=d.cx+ux*hingeSign*d.len/2+nx*off;
+  const hy=d.cy+uy*hingeSign*d.len/2+ny*off;
+  const ex=hx+ux*hingeSign*len, ey=hy+uy*hingeSign*len;
+  const quad=[[hx,hy,0],[ex,ey,0],[ex,ey,leafH],[hx,hy,leafH]]
+    .map(p=>proj(p[0],p[1],p[2]));
   quadPath(g,quad);
   g.fillStyle=shade('#6e4c2c',faceShadeN(nx,ny)); g.fill();
   const w=Math.max(6,Math.hypot(quad[1][0]-quad[0][0],quad[1][1]-quad[0][1]));
@@ -5037,7 +5394,6 @@ function drawDoorLeaf(g,d){
     g2.fillRect(x+1,y+h-9,w2-2,4.4);
     g2.strokeStyle='rgba(32,22,12,.55)'; g2.lineWidth=4;
     g2.beginPath(); g2.moveTo(x+3,y+h-6.5); g2.lineTo(x+w2-3,y+6.5); g2.stroke();
-    /* ring handle near the free edge */
     g2.fillStyle='#2b3038'; g2.fillRect(x+w2-8,h/2-4.5,4.6,9);
     g2.strokeStyle='#d9b45e'; g2.lineWidth=2;
     g2.beginPath(); g2.arc(x+w2-5.7,h/2+2.6,3.4,0,7); g2.stroke();
@@ -5365,6 +5721,33 @@ function drawFire(g,fp,t){
 }
 /* ---------- 紙人：站立的摺紙小模型 ---------- */
 function figurePal(c){
+  const biome=S&&S.m?S.m.biome:null;
+  if(biome==='snow'){
+    /* white cold-weather kit: puffy parka, fur hat, scarf, gloves.
+       Jack keeps his green beret (red badge) plus ear muffs so he stays
+       recognisable; a disguised Rene wears the enemy dark greatcoat. */
+    if(c.disguised)return{coat:'#3c4652',pants:'#2c333c',hat:'#262d36',hatKind:'ushanka',gun:'rifle',accent:'#b03a28',puffy:true,scarf:'#6e3a34',glove:'#2c333c'};
+    const scarves={jack:'#7a3a2e',duke:'#4a5a6a',fins:'#2e6a7a',hancock:'#8a6d2f',brooklyn:'#6e4a2e',rene:'#5a4a6a'};
+    const coats={jack:'#e3e9ee',duke:'#d8dee2',fins:'#d4e2e8',hancock:'#e6e2d4',brooklyn:'#e0e4e6',rene:'#dde0e8'};
+    return{coat:coats[c.id]||'#dfe6ec',pants:'#aebfcc',
+      hat:c.id==='jack'?'#21431f':'#e8edf0',
+      hatKind:c.id==='jack'?'beret':'ushanka',
+      gun:c.id==='duke'?'sniper':c.id==='brooklyn'?'mg':c.id==='fins'?'harpoon':c.id==='rene'?'none':'rifle',
+      accent:c.color,puffy:true,scarf:scarves[c.id]||'#7a3a2e',
+      glove:'#5a4632',earmuffs:c.id==='jack',badge:c.id==='jack'};
+  }
+  if(biome==='desert'){
+    /* sand kit with goggles pushed up on the forehead and a neck scarf;
+       Jack keeps the green beret under the goggles strap. */
+    if(c.disguised)return{coat:'#7d6440',pants:'#5f4c30',hat:'#57452c',hatKind:'helmet',gun:'rifle',accent:'#b03a28',goggles:true,scarf:'#8a7350'};
+    const scarves={jack:'#8a7a4a',duke:'#7a6a42',fins:'#5f7a72',hancock:'#9a7a3f',brooklyn:'#8a5f3a',rene:'#6a5a72'};
+    const coats={jack:'#c8ac72',duke:'#bfa76e',fins:'#b3a888',hancock:'#c2a468',brooklyn:'#bd9c66',rene:'#c4b08a'};
+    return{coat:coats[c.id]||'#c2a468',pants:'#a38a58',
+      hat:c.id==='jack'?'#21431f':'#b39a62',
+      hatKind:c.id==='jack'?'beret':c.id==='fins'?'hood':c.id==='rene'?'fedora':c.id==='hancock'?'helmet':'cap',
+      gun:c.id==='duke'?'sniper':c.id==='brooklyn'?'mg':c.id==='fins'?'harpoon':c.id==='rene'?'none':'rifle',
+      accent:c.color,goggles:true,scarf:scarves[c.id]||'#8a7a4a',badge:c.id==='jack'};
+  }
   if(c.disguised)return{coat:'#454e3c',pants:'#333a2c',hat:'#2c3327',hatKind:'helmet',gun:'rifle',accent:'#b03a28'};
   switch(c.id){
     case 'jack': return{coat:'#33582a',pants:'#2a4423',hat:'#21431f',hatKind:'beret',gun:'rifle',accent:'#cbb887'};
@@ -5377,8 +5760,20 @@ function figurePal(c){
   return{coat:c.color,pants:'#34342c',hat:c.color,hatKind:'cap',gun:'rifle',accent:'#cbb887'};
 }
 function enemyPal(e){
+  const biome=S&&S.m?S.m.biome:null;
+  const gun=e.type==='sniper'?'sniper':e.type==='mg'?'mg':'rifle';
+  if(biome==='snow'){
+    /* enemy dark greatcoats against the commandos' white parkas */
+    if(e.type==='officer')return{coat:'#4a3a30',pants:'#33291f',hat:'#2c2119',hatKind:'ushanka',gun:'pistol',accent:'#d9b45e',puffy:true,scarf:'#7a2e26',glove:'#33291f',badge:true};
+    return{coat:'#3c4652',pants:'#2c333c',hat:'#262d36',hatKind:'ushanka',gun:gun,accent:'#b03a28',puffy:true,scarf:'#5a3230',glove:'#2c333c'};
+  }
+  if(biome==='desert'){
+    /* enemy darker olive-sand, goggles up, helmet or peaked cap */
+    if(e.type==='officer')return{coat:'#6e5638',pants:'#52402a',hat:'#463622',hatKind:'peaked',gun:'pistol',accent:'#d9b45e',goggles:true,scarf:'#7d6440'};
+    return{coat:'#7d6440',pants:'#5f4c30',hat:'#57452c',hatKind:'helmet',gun:gun,accent:'#b03a28',goggles:true,scarf:'#8a7350'};
+  }
   if(e.type==='officer')return{coat:'#53402f',pants:'#403126',hat:'#35281e',hatKind:'peaked',gun:'pistol',accent:'#d9b45e'};
-  return{coat:'#454e3c',pants:'#333a2c',hat:'#2c3327',hatKind:'helmet',gun:e.type==='sniper'?'sniper':e.type==='mg'?'mg':'rifle',accent:'#b03a28'};
+  return{coat:'#454e3c',pants:'#333a2c',hat:'#2c3327',hatKind:'helmet',gun:gun,accent:'#b03a28'};
 }
 /* held weapon, carried like a real patrol hold: butt tucked into the
    chest/shoulder pocket, barrel low-ready toward the facing side, trigger
@@ -5519,18 +5914,27 @@ function drawFigure(g,x,y,angle,pal,opts){
     g.fillStyle='rgba(198,222,246,.35)'; g.fillRect(-flip*11.5,-24,2.2,13); }
   if(opts.tanks){ for(const off of[-3.4,1.2]){ g.fillStyle='#6d8a94';
       g.beginPath(); g.roundRect(-flip*10+off*0.4,-25+off,5,14,2.4); g.fill(); cut(g,1.2); } }
-  /* torso card with layered print: belt, strap, pocket, buttons */
+  /* torso card with layered print: belt, strap, pocket, buttons.
+     Snow kit puffs the parka out wider with quilted bands + fur collar. */
+  const tw=pal.puffy?10.4:8.6, twb=pal.puffy?9.2:7.6;
   g.fillStyle=pal.coat;
   g.beginPath();
-  g.moveTo(-7.6,-11); g.lineTo(-8.6,-23); g.quadraticCurveTo(0,-26.4,8.6,-23);
-  g.lineTo(7.6,-11); g.closePath(); g.fill(); cut(g,1.6);
-  g.fillStyle='rgba(198,222,246,.22)'; g.fillRect(-8.2,-23.4,3.4,12.4);
-  g.fillStyle=shade(pal.coat,-0.24); g.fillRect(5.4,-23,2.8,12);
+  g.moveTo(-twb,-11); g.lineTo(-tw,-23); g.quadraticCurveTo(0,-26.4,tw,-23);
+  g.lineTo(twb,-11); g.closePath(); g.fill(); cut(g,1.6);
+  if(pal.puffy){
+    g.strokeStyle='rgba(90,110,135,.45)'; g.lineWidth=1.5;
+    for(const qy of[-20.4,-17.2,-14]){ g.beginPath();
+      g.moveTo(-tw+0.6,qy); g.quadraticCurveTo(0,qy+1.6,tw-0.6,qy); g.stroke(); }
+    g.fillStyle='rgba(246,240,228,.9)';
+    g.beginPath(); g.ellipse(0,-24.6,8.6,3.1,0,0,7); g.fill(); cut(g,1.2);
+  }
+  g.fillStyle='rgba(198,222,246,.22)'; g.fillRect(-tw+0.4,-23.4,3.4,12.4);
+  g.fillStyle=shade(pal.coat,-0.24); g.fillRect(tw-3.2,-23,2.8,12);
   if(opts.stripes){ g.fillStyle='rgba(220,226,235,.55)';
     for(let i=0;i<3;i++)g.fillRect(-8,-21.5+i*3.6,16,1.9); }
   g.strokeStyle=alpha('#141e2c',0.8); g.lineWidth=2.6;
   g.beginPath(); g.moveTo(-7.4,-22.6); g.lineTo(7.2,-13.4); g.stroke();
-  g.fillStyle='#241c14'; g.fillRect(-7.8,-13.2,15.6,3); cut(g,1.1);
+  g.fillStyle='#241c14'; g.fillRect(-twb-0.2,-13.2,twb*2+0.4,3); cut(g,1.1);
   g.fillStyle='#e8c96e'; g.fillRect(-2,-12.9,4,2.4);
   g.fillStyle=pal.accent; g.fillRect(flip*2.6,-21.6,4.6,4); cut(g,1);
   if(opts.epaulettes){ g.fillStyle='#e8c96e';
@@ -5540,7 +5944,7 @@ function drawFigure(g,x,y,angle,pal,opts){
   if(pal.gun==='none'){ g.save(); g.translate(-flip*7.6,-22.4); g.rotate(flip*(0.5-swing*0.5));
   g.fillStyle=shade(pal.coat,-0.14);
   g.beginPath(); g.roundRect(-2.6,0,5.2,10.5,2.4); g.fill(); cut(g,1.3);
-  g.fillStyle=opts.skin||'#c69c72'; g.beginPath(); g.arc(0,11.4,2.7,0,7); g.fill(); cut(g,1);
+  g.fillStyle=pal.glove||opts.skin||'#c69c72'; g.beginPath(); g.arc(0,11.4,2.9,0,7); g.fill(); cut(g,1);
   g.restore(); }
   /* head */
   const skin=opts.skin||'#c69c72';
@@ -5566,6 +5970,20 @@ function drawFigure(g,x,y,angle,pal,opts){
     g.fillStyle=shade(pal.hat,0.2); g.beginPath(); g.ellipse(flip*0.4,-36.2,4.6,1.9,flip*-0.16,0,7); g.fill();
     g.strokeStyle=INK; g.lineWidth=1.6;
     g.beginPath(); g.moveTo(flip*1.6,-38.4); g.lineTo(flip*1.6,-40); g.stroke();
+    if(pal.badge){ /* red beret badge, kept in snow/desert kit */
+      g.fillStyle='#b03a28';
+      g.beginPath(); g.roundRect(flip*4.6-2.1,-37.6,4.2,5,1.4); g.fill(); cut(g,1);
+      starPath(g,flip*4.6,-35.1,1.5); g.fillStyle='#e8c96e'; g.fill();
+    }
+  }else if(pal.hatKind==='ushanka'){
+    /* fur hat with ear flaps tied up, snow kit */
+    g.beginPath(); g.arc(0,-31.6,7.9,Math.PI,0); g.closePath(); g.fill(); cut(g,1.5);
+    g.fillStyle=shade(pal.hat,-0.14);
+    g.beginPath(); g.roundRect(-8.8,-34.6,3.6,7.6,1.7); g.fill(); cut(g,1.2);
+    g.beginPath(); g.roundRect(5.2,-34.6,3.6,7.6,1.7); g.fill(); cut(g,1.2);
+    g.fillStyle='rgba(246,240,228,.75)';
+    g.beginPath(); g.ellipse(0,-36.8,5.6,2.1,0,0,7); g.fill();
+    if(pal.badge){ starPath(g,0,-34.8,2.3); g.fillStyle='#d95434'; g.fill(); cut(g,0.8); }
   }else if(pal.hatKind==='helmet'){
     g.beginPath(); g.arc(0,-31.4,7.6,Math.PI,0); g.closePath(); g.fill(); cut(g,1.5);
     g.fillRect(-8.6,-32.2,17.2,2.6); cut(g,1.2);
@@ -5593,13 +6011,49 @@ function drawFigure(g,x,y,angle,pal,opts){
     g.fillStyle='rgba(198,222,246,.35)';
     g.beginPath(); g.ellipse(-3,-35.2,3.2,1.6,-0.5,0,7); g.fill();
   }
+  if(pal.earmuffs){
+    g.strokeStyle=INK; g.lineWidth=2;
+    g.beginPath(); g.arc(0,-31.8,7.4,Math.PI*1.08,Math.PI*1.92); g.stroke();
+    for(const sd2 of[-1,1]){
+      g.fillStyle='#4a3a2c';
+      g.beginPath(); g.ellipse(sd2*6.9,-29.8,2.9,3.9,0,0,7); g.fill(); cut(g,1.2);
+      g.fillStyle='rgba(246,240,228,.6)';
+      g.beginPath(); g.ellipse(sd2*6.4,-31,1.4,2,0,0,7); g.fill();
+    }
+  }
+  if(pal.goggles){
+    /* desert goggles pushed up on the forehead: strap + twin lenses */
+    g.strokeStyle='#3a2e1e'; g.lineWidth=2.6; g.lineCap='round';
+    g.beginPath(); g.moveTo(-6.9,-33.4); g.quadraticCurveTo(0,-35.2,6.9,-33.4); g.stroke();
+    for(const sd2 of[-1,1]){
+      g.fillStyle='#2c3844';
+      g.beginPath(); g.roundRect(sd2*3.4-3.1,-36.6,6.2,4.6,1.9); g.fill(); cut(g,1.3);
+      g.fillStyle='rgba(150,200,225,.85)';
+      g.beginPath(); g.roundRect(sd2*3.4-2.2,-35.9,4.4,3.2,1.4); g.fill();
+      g.fillStyle='rgba(255,255,255,.85)';
+      g.beginPath(); g.ellipse(sd2*3.4-1,-35.1,1.3,0.8,-0.5,0,7); g.fill();
+    }
+    g.fillStyle='#3a2e1e'; g.fillRect(-1.1,-35.2,2.2,1.8);
+  }
+  if(pal.scarf){
+    /* neck scarf with a hanging tail (snow warmth / desert dust) */
+    g.fillStyle=pal.scarf;
+    g.beginPath(); g.ellipse(0,-24.2,7.6,2.9,0,0,7); g.fill(); cut(g,1.3);
+    g.fillStyle=shade(pal.scarf,-0.16);
+    g.beginPath();
+    g.moveTo(flip*2.2,-23.4); g.lineTo(flip*6.2,-23);
+    g.lineTo(flip*5.4,-15.6); g.lineTo(flip*1.8,-16.4);
+    g.closePath(); g.fill(); cut(g,1.2);
+    g.strokeStyle='rgba(246,240,228,.5)'; g.lineWidth=1.3;
+    g.beginPath(); g.moveTo(flip*2,-17.6); g.lineTo(flip*5.6,-17); g.stroke();
+  }
   /* weapon held two-handed toward the facing side, or a swinging free arm */
-  if(pal.gun!=='none') drawHeldGun(g,pal,flip,angle,opts,skin);
+  if(pal.gun!=='none') drawHeldGun(g,pal,flip,angle,opts,pal.glove||skin);
   else{
     g.save(); g.translate(flip*7.4,-22.2); g.rotate(flip*(0.42+swing*0.5));
     g.fillStyle=pal.coat;
     g.beginPath(); g.roundRect(-2.6,0,5.2,10.5,2.4); g.fill(); cut(g,1.3);
-    g.fillStyle=skin; g.beginPath(); g.arc(0,11.4,2.7,0,7); g.fill(); cut(g,1);
+    g.fillStyle=pal.glove||skin; g.beginPath(); g.arc(0,11.4,2.9,0,7); g.fill(); cut(g,1);
     g.restore();
   }
   if(opts.maskChip){ /* rene's white mask card pinned at the chest */
@@ -6502,6 +6956,57 @@ function render(now){
       s.detect>0.3?'rgba(246,196,120,.48)':'rgba(252,242,200,.45)',
       'rgba(230,190,90,.85)',s,true);
   }
+  /* footstep noise + enemy hearing, on the ground plane so the circles
+     project as correct ellipses at any azimuth/pitch. Radii drawn are
+     the exact logic radii: amber = commando noise (c.noiseR while
+     moving; dashed predicted ring while planning/paused), blue-grey =
+     enemy hearing radius for the difficulty. Overlap = heard. */
+  if(showHearing){
+    const hr=hearRadius();
+    for(const e of S.enemies){
+      if(!e.alive||e.stunned>0||!vis(e.x,e.y,hr+40)) continue;
+      if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m))
+        continue;   /* no exact-position leak through the opaque roof */
+      const heard=(e.heardT||0)>0;
+      g.beginPath(); g.arc(e.x,e.y,hr,0,7);
+      g.fillStyle=heard?'rgba(120,170,225,.16)':'rgba(120,170,225,.06)';
+      g.fill();
+      g.strokeStyle=heard?'rgba(165,205,245,.95)':'rgba(140,185,230,.5)';
+      g.lineWidth=heard?2.4:1.6;
+      g.setLineDash([7,6]); g.lineDashOffset=t*10;
+      g.stroke(); g.setLineDash([]);
+    }
+    const moveish=o=>['move','attack','plant','collect','rescue',
+      'grenade','suppress','board'].indexOf(o.type)>=0;
+    const drawNoise=(x,y,r,dashed,strong)=>{
+      if(r<=0) return;
+      g.beginPath(); g.arc(x,y,r,0,7);
+      g.fillStyle=strong?'rgba(240,180,80,.15)':'rgba(240,180,80,.09)';
+      g.fill();
+      g.strokeStyle=strong?'rgba(248,196,96,.95)':'rgba(240,180,80,.75)';
+      g.lineWidth=2.2;
+      if(dashed){ g.setLineDash([8,6]); g.lineDashOffset=-t*16; }
+      g.stroke(); g.setLineDash([]);
+      /* sound-wave ticks on the ring so it reads as noise, not vision */
+      g.strokeStyle='rgba(248,210,130,.8)'; g.lineWidth=1.8; g.lineCap='round';
+      for(let i=0;i<8;i++){
+        const a=i/8*Math.PI*2+t*0.7;
+        g.beginPath();
+        g.moveTo(x+Math.cos(a)*(r-5),y+Math.sin(a)*(r-5));
+        g.lineTo(x+Math.cos(a)*(r+1),y+Math.sin(a)*(r+1));
+        g.stroke();
+      }
+    };
+    if(S.vehicle&&S.vehicle.noiseR>0)
+      drawNoise(S.vehicle.x,S.vehicle.y,S.vehicle.noiseR,false,true);
+    for(const c of S.commandos){
+      if(!c.alive||c.aboard||!vis(c.x,c.y,160)) continue;
+      if(c.noiseR>0) drawNoise(c.x,c.y,c.noiseR,false,true);
+      else if((S.planning&&c.planQueue.some(moveish))||
+              (S.paused&&c.queue.some(moveish)))
+        drawNoise(c.x,c.y,predictedNoise(c),true,false);
+    }
+  }
   /* route preview: the actual path a move order will take, drawn as
      ink on the ground for a few seconds after the order — a detour
      around a bush or through a gate is visible before anyone walks.
@@ -6592,10 +7097,19 @@ function render(now){
   };
   const rectKey=o=>Math.max(depthKey(o.x,o.y+o.h),depthKey(o.x+o.w,o.y+o.h),
     depthKey(o.x+o.w,o.y),depthKey(o.x,o.y));
-  for(const o of S.m.obstacles)
+  /* while the roof/rock shell is opaque, interior contents are not
+     drawn at all — no seeing through the roof (vision cones leaking
+     from doorways and objective tags remain, by design). Contents
+     appear as the shell fades once a commando crosses the threshold. */
+  const hiddenInside=(x,y)=>!!(S.m.interior&&(S.roofFade||0)<0.35&&
+    pointInInterior(x,y,S.m));
+  for(const o of S.m.obstacles){
+    if(hiddenInside(o.x+o.w/2,o.y+o.h/2)&&
+       o.type!=='extwall'&&o.type!=='rockwall') continue;
     push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+120,
       ()=>drawObstacle(g,o),
       {kind:'object',src:o.type,shapes:[obstacleOccluder(o)]});
+  }
   for(const b of S.m.bushes){
     const key=Math.max.apply(null,bushCircles(b).map(c=>depthKey(c.x,c.y)+c.r));
     push(key,b.x,b.y,b.r+90,()=>drawBush(g,b),
@@ -6638,7 +7152,7 @@ function render(now){
   for(const fp of (S.m.fires||[]))
     push(depthKey(fp.x,fp.y),fp.x,fp.y,90,()=>drawFire(g,fp,t),
       {kind:'object',src:'fire',shapes:[circleOcc(fp.x,fp.y,14,'low','fire')]});
-  for(const b of S.barrels) if(b.alive)
+  for(const b of S.barrels) if(b.alive&&!hiddenInside(b.x,b.y))
     push(depthKey(b.x,b.y)+BARREL_R,b.x,b.y,60,()=>drawBarrel(g,b),
       {kind:'object',src:'barrel',
        shapes:[circleOcc(b.x,b.y,BARREL_R,'low','barrel')]});
@@ -6653,15 +7167,18 @@ function render(now){
   }
   const screenAng=a=>Math.atan2(TILT*Math.sin(a-cam.rot),Math.cos(a-cam.rot));
   const pr=S.prisoner;
-  if(pr&&pr.alive&&!pr.aboard)push(depthKey(pr.x,pr.y),pr.x,pr.y,70,()=>{
+  if(pr&&pr.alive&&!pr.aboard&&!hiddenInside(pr.x,pr.y))push(depthKey(pr.x,pr.y),pr.x,pr.y,70,()=>{
     const p=proj(pr.x,pr.y,0);
     drawFigure(g,p[0],p[1],pr.angle-cam.rot,
-      {coat:'#6a6455',pants:'#524c40',hat:'#474237',hatKind:'cap',gun:'none',accent:'#524c40'},
+      S.m.biome==='desert'
+        ?{coat:'#a08a64',pants:'#7d6c4c',hat:'#6e5c40',hatKind:'cap',gun:'none',accent:'#7d6c4c',scarf:'#8a7350'}
+        :{coat:'#6a6455',pants:'#524c40',hat:'#474237',hatKind:'cap',gun:'none',accent:'#524c40'},
       {moving:pr.freed,walkPh:pr.walkPh,stripes:true,seed:9});
   },{kind:'figure'});
   for(const e of S.enemies){
     const carried=S.commandos.some(c=>c.carrying===e);
     if(carried) continue;   /* drawn on the carrier's shoulder */
+    if(hiddenInside(e.x,e.y)) continue;   /* under the opaque shell */
     if(!e.alive||e.stunned>0)push(depthKey(e.x,e.y),e.x,e.y,70,()=>{
       const p=proj(e.x,e.y,0);
       drawCorpse(g,p[0],p[1],screenAng(e.angle),e.alive,e.stunned,t);
@@ -6905,6 +7422,8 @@ function render(now){
   /* enemy indicators: paper chips, never bare glyphs */
   for(const e of S.enemies){
     if(!e.alive||e.stunned>0||!vis(e.x,e.y,90))continue;
+    if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m)&&
+       e.state!=='alert')continue;
     const p=proj(e.x,e.y,0);
     if(e.type==='officer'){
       g.fillStyle='rgba(14,22,36,.35)';
@@ -6913,6 +7432,21 @@ function render(now){
       starPath(g,p[0]-1.6,p[1]-54*FIGH,3.4); g.fillStyle='rgba(198,222,246,.55)'; g.fill();
     }
     if(e.hp<e.maxHp)hpStrip(g,p[0],p[1]-44*FIGH,28,e.hp/e.maxHp,'#d95434');
+    if((e.heardT||0)>0&&e.state!=='alert'){
+      /* ear chip: this enemy heard footsteps and is investigating */
+      const ex=p[0]-24, ey=p[1]-58*FIGH;
+      g.fillStyle='rgba(14,22,36,.35)';
+      g.beginPath(); g.arc(ex+1.6,ey+1.8,10.5,0,7); g.fill();
+      g.fillStyle='#cfe2f2';
+      g.beginPath(); g.arc(ex,ey,10.5,0,7); g.fill(); cut(g,1.5);
+      g.strokeStyle='#2c4a66'; g.lineWidth=2; g.lineCap='round';
+      g.beginPath(); g.arc(ex-1.5,ey,4.6,-1.15,1.5); g.stroke();
+      g.beginPath(); g.arc(ex-0.5,ey+0.6,2.3,-1.2,1.4); g.stroke();
+      for(const rr of [6.4,9.2]){
+        g.strokeStyle='rgba(44,74,102,.75)'; g.lineWidth=1.7;
+        g.beginPath(); g.arc(ex+1,ey,rr,-0.85,0.85); g.stroke();
+      }
+    }
     if(e.state==='alert'){
       paperTag(g,p[0],p[1]-58*FIGH,'!',{size:16,weight:'900',bg:'#b03a28',fg:'#fff6e0',
         rot:Math.sin(t*11+e.id)*0.09});
@@ -7618,7 +8152,7 @@ function cancelCamAnim(manualZoom){
 function updateInteriorTransition(rawDt){
   if(!S||!S.m.interior) return;
   const inn=S.m.interior;
-  const insideC=S.commandos.find(c=>c.alive&&!c.aboard&&inRect(c.x,c.y,inn,-6));
+  const insideC=S.commandos.find(c=>c.alive&&!c.aboard&&pointInInterior(c.x,c.y,S.m));
   const inside=!!insideC;
   const target=inside?1:0;
   if(S.roofFade!==target){
@@ -7961,6 +8495,7 @@ const KEY_HELP=[
    [K('Enter'),'執行同步計劃'],
    [K('Esc'),'取消瞄準／取消計劃／關閉說明'],
    [K('H')+'／'+K('?'),'開關本說明（開啟時自動暫停）'],
+   [K('N'),'開關聽覺圈／噪音圈（兩圈重疊＝被聽見）'],
  ]],
 ];
 function buildKeyHelp(){
@@ -8023,6 +8558,7 @@ document.addEventListener('keydown',ev=>{
   else if(k==='s'){ if(!ev.repeat)stopSelected(); }
   else if(ABILITY_KEYS.indexOf(k)>=0){ if(!ev.repeat)abilityHotkey(ABILITY_KEYS.indexOf(k)); }
   else if(k==='f'){ if(!ev.repeat)focusPrimary(); }
+  else if(k==='n'){ if(!ev.repeat)toggleHearing(); }
   else if(k==='+'||k==='='){ cancelCamAnim(true); cam.scale=clamp(cam.scale*1.2,cam.fit,2.6); clampCam(); }
   else if(k==='-'||k==='_'){ cancelCamAnim(true); cam.scale=clamp(cam.scale/1.2,cam.fit,2.6); clampCam(); }
   else if(k==='home'||k==='0'){ animateDefault(); }
@@ -8082,6 +8618,12 @@ $('coneBtn').addEventListener('click',()=>{
   showCones=!showCones;
   $('coneBtn').setAttribute('aria-pressed',String(showCones));
 });
+function toggleHearing(){
+  showHearing=!showHearing;
+  $('hearBtn').setAttribute('aria-pressed',String(showHearing));
+  if(showHearing) setHint('<b>聽覺圈已開啟：</b>琥珀色圈是移動中隊員的噪音範圍（蹲伏小很多，踩雪大、沙地小），藍灰色圈是敵人聽覺範圍（難度越高越大）。兩圈重疊就會被聽見，敵人會前往聲源調查。按 N 開關。');
+}
+$('hearBtn').addEventListener('click',toggleHearing);
 $('soundBtn').addEventListener('click',()=>{
   soundOn=!soundOn;
   $('soundBtn').setAttribute('aria-pressed',String(soundOn));

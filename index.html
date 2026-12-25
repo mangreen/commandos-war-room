@@ -296,7 +296,7 @@
   .abtn:hover{background:var(--paper3)}
   .abtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
   .abtn.active{background:var(--red);color:#fff6e0}
-  .abtn:disabled{opacity:.4;cursor:not-allowed}
+  .abtn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.9)}
   .abtn small{display:block;font-size:.66rem;font-weight:500;opacity:.75}
   .rowbtns{display:grid;grid-template-columns:1fr 1fr;gap:.45rem;margin-top:.55rem}
   #planBtn{width:100%;background:#4a6636;color:#f6efce;font-size:.95rem;padding:.6rem}
@@ -1144,7 +1144,7 @@
               <li>物件底部接觸影＝實際遮擋範圍，躲進楔形就安全。</li>
               <li>前三關建築不可進入、情報在門外；柵門是真開口，視線可穿、牆段照常擋。</li>
               <li>遠距瞄準顯示射程圈與虛線（狙擊 360／機槍 215／魚叉 135／勾索 175／手榴彈 175／壓制 230／套話 52）。</li>
-              <li>搬屍兩段式：選「搬屍」→點屍體→點放置地點。勾索建繩／拉人／勾物品、堆高機載人、機關台開門，點地圖標記自動選指定隊員。</li>
+              <li>搬屍兩段式：選「搬屍」→點屍體→點放置地點。勾索建繩／拉人／勾物品、機關台開門，點地圖標記自動選指定隊員；堆高機先讓司機點車上車，隊員站上貨叉腳印站位後按「堆高機升降」送上高處。</li>
               <li>綠線＋準星＝可射擊，紅線＝超射程，橘線打叉＝視線被擋（橫幅顯示距離／射程）。</li>
               <li>觸控瞄準：拖曳移準星、放開保留、再點目標執行。</li>
               <li>投石有拋物線與落點聲音圈預覽。</li>
@@ -1215,7 +1215,7 @@
               <li>綠扁帽沿繩爬上高原放下樓梯，全員走樓梯上高原。</li>
               <li>間諜易容套話騙鑰匙守衛，取得直升機鑰匙。</li>
               <li>工兵蹲伏鑽低矮岩縫進機庫，操作機關從裡面開大門。</li>
-              <li>直升機在機庫屋頂、索梯已斷：司機操作堆高機逐一送隊員上屋頂。</li>
+              <li>直升機在機庫屋頂、索梯已斷：司機先上堆高機，隊員站上貨叉站位，逐一送上屋頂。</li>
               <li>水鬼在屋頂放勾索拉司機上來，全員上機起飛。</li>
               <li class="sub">第 8 關・海上監牢</li>
               <li>三層要塞：B1 水道／碼頭／水牢，1F 主牢房，2F 屋頂／塔樓。</li>
@@ -1344,7 +1344,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 01:52';
+const BUILD_VERSION = '2026-12-26 03:35';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1378,7 +1378,7 @@ const CHARS = [
   trait:'被動：安全通過並拆除地雷；操作機關／電腦'},
  {id:'brooklyn', role:'司機', name:'山繆·布魯克林', nick:'重火力手', color:'#9a5638', icon:'wheel', speed:82, hp:120, ammo:150,
   desc:'擅長駕駛各類載具與操作重型槍械。機槍火力兇猛但聲響巨大；駕駛吉普可載全隊快速機動，也能操作堆高機／起重機把隊友送到原本到不了的高處。',
-  trait:'被動：駕駛吉普；操作堆高機當電梯'},
+  trait:'被動：駕駛吉普；上堆高機當電梯'},
  {id:'rene', role:'間諜', name:'雷內·杜尚', nick:'滲透者', color:'#5a5468', icon:'mask', speed:90, hp:95,
   desc:'可易容成敵軍士兵滲透據點、套取情報、無聲暗殺並處理屍體。易容時只要不靠太近、不被目擊行兇，敵人不會起疑。',
   trait:'被動：易容滲透／搬運屍體'}
@@ -1404,7 +1404,7 @@ const ABILITIES = {
         {id:'mine',label:'埋設地雷',sub:'腳下',target:null}],
   brooklyn:[{id:'mg',label:'機槍掃射',sub:'點敵人',target:'enemy'},
         {id:'suppress',label:'壓制射擊',sub:'點地面',target:'ground'},
-        {id:'forklift',label:'操作堆高機',sub:'點堆高機→點乘員',target:'forklift'}],
+        {id:'forklift',label:'堆高機升降',sub:'先上堆高機',target:'forklift'}],
   rene:[{id:'disguise',label:'易容／卸裝',sub:'切換敵軍制服',target:null},
         {id:'syringe',label:'毒針暗殺',sub:'點敵人 · 無聲',target:'enemy'},
         {id:'distract',label:'套話引開',sub:'易容時點敵人',target:'enemy'},
@@ -1823,7 +1823,7 @@ const MISSIONS = [
   water:[], bridges:[],
   scree:[{x:248,y:298,w:132,h:92},{x:486,y:518,w:142,h:92}],
   plateau:{x:476,y:0,w:624,h:700},
-  fixedDecor:[{x:238,y:420,kind:'pine',s:1.05},{x:356,y:92,kind:'pine',s:1.0},
+  fixedDecor:[{x:238,y:420,kind:'pine',s:1.05},{x:296,y:58,kind:'pine',s:1.0},
               {x:548,y:648,kind:'pine',s:1.0},{x:1024,y:524,kind:'pine',s:1.1},
               {x:706,y:646,kind:'pine',s:0.95},{x:330,y:612,kind:'pine',s:1.0}],
   fires:[{x:678,y:538,r:95}],
@@ -1834,8 +1834,8 @@ const MISSIONS = [
      forklifts: 司機操作、貨叉載一名乘員升上屋頂；
      ropePull: 水鬼在屋頂放下勾索拉人上來的邊緣點；
      roofDeck: 山洞機庫屋頂（直升機停機坪，索梯已被守衛破壞）。 */
-  anchors:[{id:'cliff',x:488,y:197,label:'峭壁勾點',guardTag:'anchorGuard',
-            approach:{x:398,y:197}}],
+  anchors:[{id:'cliff',x:488,y:122,label:'峭壁勾點',guardTag:'anchorGuard',
+            approach:{x:398,y:122}}],
   ladderWinch:{x:514,y:276,label:'樓梯絞盤 · 放下樓梯'},
   consoles:[{id:'hangarGate',x:748,y:291,label:'機關台 · 開大門',
              approach:{x:748,y:322}}],
@@ -1860,9 +1860,9 @@ const MISSIONS = [
        北側勾索攀爬點（繩索建立後只有綠扁帽能爬）、
        南側樓梯缺口（絞盤放下前完全封閉，放下後全員可走）。
        綠扁帽爬繩上高原後往南走到絞盤放樓梯。 */
-    SEG(458,-12,446,182,48,'cliff'), SEG(446,212,458,218,48,'cliff'),
+    SEG(458,-12,446,100,48,'cliff'), SEG(446,170,458,218,48,'cliff'),
     SEG(446,252,458,712,48,'cliff'),
-    Object.assign(O(424,182,56,30,'climbgate','勾索攀爬繩'),
+    Object.assign(O(424,100,56,70,'climbgate','勾索攀爬繩'),
       {jackOnly:true,mechGate:'rope:cliff'}),
     Object.assign(O(424,218,56,34,'climbgate','樓梯'),
       {mechGate:'ladder'}),
@@ -1885,7 +1885,7 @@ const MISSIONS = [
     O(556,640,72,16,'low'), O(880,470,80,18,'bank'),
     O(300,470,54,34,'crate'), O(210,150,80,18,'bank')
   ],
-  bushes:[{x:250,y:540,r:44},{x:360,y:380,r:42},{x:560,y:120,r:42},
+  bushes:[{x:250,y:540,r:44},{x:360,y:380,r:42},{x:628,y:88,r:42},
           {x:980,y:560,r:46},{x:170,y:260,r:44}],
   mines:[{x:662,y:502},{x:560,y:660}],
   barrels:[{x:1018,y:238},{x:876,y:612},{x:898,y:628}],
@@ -1893,7 +1893,7 @@ const MISSIONS = [
   plantTargets:[], prisoner:null, searchlights:[],
   enemies:[
     E(310,180,[[310,120],[310,260]]),
-    Object.assign(E(530,214,[[530,196],[530,232]],'guard',Math.PI),
+    Object.assign(E(494,128,[[494,112],[494,144]],'guard',Math.PI),
       {tag:'anchorGuard'}),
     E(596,330,[[560,300],[632,362]]),
     E(636,448,[],'mg',Math.PI),
@@ -1902,7 +1902,7 @@ const MISSIONS = [
     E(920,330,[[862,330],[990,330]]),
     E(1012,120,[[1012,84],[1012,158]],'guard',Math.PI)
   ],
-  hint:'<b>全隊接力（依目標順序）：</b>①狙擊手（2）先殺峭壁勾點守衛（高原邊緣、面朝山谷）。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩。③綠扁帽（1）沿繩爬上高原，點<b>樓梯絞盤</b>放下樓梯，全員走樓梯上高原。④間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。⑤工兵（4）蹲伏（C）鑽低矮岩縫進機庫，選「操作機關」點<b>機關台</b>從裡面開大門（同時解鎖堆高機電源），隊員站著走入。⑥直升機在機庫屋頂、索梯已被破壞：司機（5）選「操作堆高機」點堆高機、再點一名乘員，貨叉把乘員送上屋頂（司機留在地面操作，逐一送）。⑦水鬼上屋頂後選「魚叉勾索」點下方的司機，放索把他拉上來。⑧全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
+  hint:'<b>全隊接力（依目標順序）：</b>①狙擊手（2）先殺峭壁勾點守衛（高原邊緣、面朝山谷）。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩。③綠扁帽（1）沿繩爬上高原，點<b>樓梯絞盤</b>放下樓梯，全員走樓梯上高原。④間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。⑤工兵（4）蹲伏（C）鑽低矮岩縫進機庫，選「操作機關」點<b>機關台</b>從裡面開大門（同時解鎖堆高機電源），隊員站著走入。⑥直升機在機庫屋頂、索梯已被破壞：司機（5）點堆高機走過去<b>上車坐進駕駛座</b>（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉的<b>腳印站位</b>（標籤「站這裡」）就緒後，司機按「堆高機升降」把乘員送上屋頂，貨叉降回接下一人（先送水鬼）。⑦水鬼上屋頂後，司機下堆高機走到牆下方勾索點，水鬼選「魚叉勾索」點司機，放索把他拉上來。⑧全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
 },
 { id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
   brief:'三層海上監牢，開局只控綠扁帽。依序救出狙擊手、水鬼、間諜、工兵、司機（選執行者有黃色引導線），取得艇鑰匙後六人上潛水艇下潛逃離。',
@@ -2183,7 +2183,7 @@ function newState(mi, diff){
     running:false, climbing:false, vx:0, vy:0,
     ammo:(c.ammo!==undefined?c.ammo:null), grenades:(c.id==='hancock'?3:0),
     minesLeft:(c.id==='hancock'?2:0), queue:[], planQueue:[], cool:0, channel:0,
-    carrying:null, aboard:false, inWater:false, swim:0, flash:0, aimT:0, walkPh:rnd()*6, locked:false,
+    carrying:null, aboard:false, onFork:null, forkReady:null, inWater:false, swim:0, flash:0, aimT:0, walkPh:rnd()*6, locked:false,
     floor:floorOf(m.spawn[i][0],m.spawn[i][1],m)
   }));
   const enemies = m.enemies.map((e,i)=>{
@@ -2233,7 +2233,7 @@ function newState(mi, diff){
     floorView:1, floorManual:null, floorManualBase:null, autoFloor:1, slabFade:{mid:0,upper:0}, floorCamFloor:1, floorTransT:1,
     patrol:m.patrolBoat?{s:0,x:24,y:360,z:0,angle:Math.PI/2,detect:0}:null,
     /* 通用機關狀態（勾索繩／樓梯／機關台／鑰匙／升降動畫） */
-    mech:{ropes:{},ladderDown:false,ladderT:0,consoles:{},key:false,lift:null,fork:null},
+    mech:{ropes:{},ladderDown:false,ladderT:0,consoles:{},key:false,lift:null,fork:null,forkDriver:null},
     objectives:[]
   };
   if(state.prison)
@@ -2270,7 +2270,7 @@ function objectivesFor(mi){
     {id:'mLadder', text:'綠扁帽爬上高原放下樓梯（全員上高原）'},
     {id:'mKey', text:'間諜易容套話騙到直升機鑰匙'},
     {id:'mGate', text:'工兵鑽岩縫進機庫，操作機關從裡面開大門'},
-    {id:'mRoof', text:'司機操作堆高機送隊員上機庫屋頂（索梯已斷）'},
+    {id:'mRoof', text:'司機上堆高機，送隊員站貨叉上機庫屋頂（索梯已斷）'},
     {id:'mPull', text:'水鬼在屋頂放勾索拉司機上來'},
     {id:'board', text:'全員登上直升機（需鑰匙＋司機駕駛）'},
     {id:'takeoff', text:'起飛逃離山地'}];
@@ -2580,6 +2580,68 @@ function mechOpen(gate,state){
 function anchorDef(id){ return (S.m.anchors||[]).find(a=>a.id===id)||null; }
 function consoleDef(id){ return (S.m.consoles||[]).find(a=>a.id===id)||null; }
 function forkliftDef(id){ return (S.m.forklifts||[]).find(a=>a.id===id)||null; }
+/* 堆高機比照其他載具：司機要先點車走過去上車坐進駕駛座，
+   「堆高機升降」按鈕才啟用；乘員站上貨叉腳印站位自動吸附
+   就緒，司機按升降送上屋頂，貨叉再降回接下一人。 */
+function forkLocked(){ return S.mi===6&&!S.mech.consoles.hangarGate; }
+function forkPassengerReady(fk){
+  return S.commandos.find(c=>c.alive&&!c.aboard&&c.id!=='brooklyn'&&
+    c.forkReady===fk.id&&
+    Math.hypot(c.x-fk.stand.x,c.y-fk.stand.y)<=32)||null;
+}
+function boardForklift(c,fk){
+  c.onFork=fk.id; S.mech.forkDriver=c.idx;
+  c.x=fk.x; c.y=fk.y+18; c.angle=-Math.PI/2;
+  c.crouched=false; c.running=false; c._joyRun=false; c.channel=0;
+  addLog('司機已上堆高機坐進駕駛座——「堆高機升降」按鈕啟用。','good');
+  floater(fk.x,fk.y-40,'司機上車 ✓','#b7d18a'); sfx.click();
+  setHint(forkLocked()
+    ?'<b>司機已上堆高機，但電源被機關鎖住</b>——先由工兵（4）操作機關台開大門解鎖；按 Z 可下車。'
+    :'<b>司機已上堆高機。</b>讓一名隊員站上貨叉的<b>腳印站位</b>（標籤「站這裡」，先送水鬼），就緒後按「堆高機升降」（V）送上屋頂；按 Z 下車。');
+  refreshSelPanel(true); refreshSquad(); refreshTouchHud(true);
+  if(typeof queueSave==='function') queueSave();
+}
+function exitForklift(c){
+  if(!c||!c.onFork) return;
+  const fk=forkliftDef(c.onFork);
+  c.onFork=null; c.channel=0;
+  if(S.mech.forkDriver===c.idx) S.mech.forkDriver=null;
+  if(fk){
+    const spots=[[fk.operator.x,fk.operator.y],[fk.x-46,fk.y+16],
+      [fk.x+46,fk.y+16],[fk.x,fk.y+46],[fk.x-40,fk.y+38]];
+    let placed=false;
+    for(const sp of spots)
+      if(!cellBlocked(sp[0],sp[1],c.id)){ c.x=sp[0]; c.y=sp[1]; placed=true; break; }
+    if(!placed){ c.x=fk.x-46; c.y=fk.y+16; placeFree(c,c.id); }
+  }
+  c.floor=floorOf(c.x,c.y); c._portal=null;
+  addLog('司機已下堆高機。'); sfx.click();
+  refreshSelPanel(true); refreshSquad(); refreshTouchHud(true);
+  if(typeof queueSave==='function') queueSave();
+}
+/* 司機在駕駛座按「堆高機升降」：乘員就緒直接升起；
+   沒人站站位就提示缺乘員並進入點選乘員（站位高亮＋引導虛線） */
+function forkLiftPress(c){
+  const fk=forkliftDef(c.onFork);
+  if(!fk) return;
+  if(forkLocked()){
+    setHint('<b>堆高機電源被機關鎖住</b>——先由工兵（4）鑽岩縫進機庫操作機關台開大門解鎖。');
+    addLog('堆高機電源未解鎖。','warn'); sfx.bad(); return; }
+  if(S.mech.fork){
+    setHint('<b>貨叉升降中</b>——等貨叉降回站位，再讓下一名隊員站上來。');
+    sfx.bad(); return; }
+  const ps=forkPassengerReady(fk);
+  if(ps){
+    S.pendingAbility=null;
+    giveOrder(c,{type:'forkOp',forkId:fk.id,passengerIdx:ps.idx},S.planning);
+    setHint('<b>堆高機升降：</b>貨叉把'+ps.role+'送上機庫屋頂，降回後接下一人。');
+    sfx.order(); refreshSelPanel(true); return;
+  }
+  S.pendingAbility={kind:'forklift',commando:c.idx,stage:'passenger',forkId:fk.id};
+  setHint('<b>缺乘員：</b>點一名隊員，他會站上貨叉<b>腳印站位</b>（標籤「站這裡」）；就緒打勾後再按「堆高機升降」送上屋頂。（Esc／右鍵取消）');
+  addLog('堆高機缺乘員——先讓隊員站上貨叉站位。','warn'); sfx.bad();
+  refreshSelPanel(true);
+}
 function onRoofDeck(c){
   const r=S.m.roofDeck;
   return !!(r&&c&&c.x>=r.x&&c.x<=r.x+r.w&&c.y>=r.y&&c.y<=r.y+r.h);
@@ -2599,10 +2661,18 @@ function mechStageHint(){
   if(!m.consoles.hangarGate)
     return '⑤工兵（4）蹲伏（C）鑽低矮岩縫進機庫，選「操作機關」點機關台從裡面開大門（同時解鎖堆高機電源）。';
   const drv=commandoById('brooklyn'), fins=commandoById('fins');
-  if(!onRoofDeck(fins)&&!fins.aboard)
-    return '⑥司機（5）選「操作堆高機」點堆高機、再點乘員，逐一把隊員（先水鬼）送上機庫屋頂；索梯已被破壞，屋頂只能這樣上。';
+  if(!onRoofDeck(fins)&&!fins.aboard){
+    const fk=forkliftDef('hangarLift');
+    if(fk&&drv.onFork===fk.id){
+      const ps=forkPassengerReady(fk);
+      return ps
+        ?'⑥'+ps.role+'已站上貨叉站位就緒——司機按「堆高機升降」（V）送他上機庫屋頂。'
+        :'⑥司機已上堆高機——讓隊員（先水鬼）站上貨叉腳印站位（標籤「站這裡」），就緒後司機按「堆高機升降」送上屋頂。';
+    }
+    return '⑥司機（5）點堆高機走過去上車坐進駕駛座（上車後「堆高機升降」才啟用），隊員站上貨叉腳印站位，逐一送上機庫屋頂；索梯已被破壞，屋頂只能這樣上。';
+  }
   if(!onRoofDeck(drv)&&!drv.aboard)
-    return '⑦水鬼在屋頂選「魚叉勾索」點下方的司機，放下勾索把司機拉上屋頂（司機先走到屋頂牆下方勾索點）。';
+    return '⑦司機先下堆高機（Z）走到屋頂牆下方勾索點，水鬼在屋頂選「魚叉勾索」點司機，放下勾索把他拉上屋頂。';
   if(!m.key) return '還缺直升機鑰匙——間諜易容套話騙守衛取得。';
   return '⑧全員點直升機上機（司機駕駛、鑰匙已取得）起飛逃走。';
 }
@@ -2635,9 +2705,12 @@ function mechGuideInfo(){
       steps:'工兵蹲伏（C）鑽過低矮岩縫進機庫，選「操作機關」點機關台（或直接點機關台標記）從裡面開大門，隊員不用再蹲伏鑽洞'};
   const fins=commandoById('fins'), drv=commandoById('brooklyn');
   if(fk&&!onRoofDeck(fins)&&!fins.aboard)
-    return {actor:'brooklyn',stage:'mFork',target:fk,approach:fk.operator,
-      label:'堆高機',orderTypes:['forkOp'],
-      steps:'全員站著走大門進機庫；司機選「操作堆高機」點堆高機、再點乘員（先送水鬼），貨叉把乘員送上屋頂，司機留在地面逐一送'};
+    return {actor:'brooklyn',stage:'mFork',target:fk,
+      approach:drv.onFork===fk.id?fk.stand:fk.operator,
+      label:'堆高機',orderTypes:['forkBoard','forkOp'],
+      steps:drv.onFork===fk.id
+        ?'司機已上堆高機：隊員（先水鬼）站上貨叉腳印站位（標籤「站這裡」）就緒後，司機按「堆高機升降」（V）送上屋頂，貨叉降回接下一人'
+        :'全員站著走大門進機庫；司機點堆高機走過去上車坐進駕駛座（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉腳印站位，司機按升降逐一送上屋頂'};
   if(S.m.ropePull&&!onRoofDeck(drv)&&!drv.aboard)
     return {actor:'fins',stage:'mPull',target:S.m.ropePull,
       approach:{x:S.m.ropePull.x,y:S.m.ropePull.y},label:'屋頂勾索點',
@@ -2697,10 +2770,52 @@ function updateMech(dt){
   if(m.fork&&m.fork.phase==='down'){
     m.fork.t+=dt;
     m.fork.z=Math.max(0,54*(1-m.fork.t/1.4));
-    if(m.fork.t>=1.4){ m.fork=null; }
+    if(m.fork.t>=1.4){ const fk=forkliftDef(m.fork.forkId); m.fork=null;
+      if(fk){ floater(fk.stand.x,fk.stand.y-30,'貨叉降回 · 站這裡','#b7d18a');
+        const drv=commandoById('brooklyn');
+        if(drv&&drv.onFork===fk.id)
+          setHint('<b>貨叉已降回。</b>下一名隊員站上貨叉腳印站位，就緒後司機再按「堆高機升降」；全員送完按 Z 下車。'); } }
   }else if(m.fork&&m.fork.phase==='up'){
     const c=S.commandos[m.fork.passengerIdx];
     m.fork.z=c?(c.liftZ||0):54;
+  }
+  /* 堆高機：司機釘在駕駛座；乘員站上貨叉腳印站位自動吸附就緒
+     （走過去／點站位／搖桿停在站位上都算，路過不停下不吸附） */
+  for(const fk of (S.m.forklifts||[])){
+    const drv=m.forkDriver!=null?S.commandos[m.forkDriver]:null;
+    if(drv&&drv.alive&&drv.onFork===fk.id){
+      drv.x=fk.x; drv.y=fk.y+18; drv.angle=-Math.PI/2; }
+    const forkBusy=!!(m.fork&&m.fork.forkId===fk.id);
+    for(const c of S.commandos){
+      if(c.id==='brooklyn') continue;
+      if(!c.alive||c.aboard||onRoofDeck(c)){
+        if(c.forkReady===fk.id) c.forkReady=null;
+        continue;
+      }
+      const d=Math.hypot(c.x-fk.stand.x,c.y-fk.stand.y);
+      if(c.forkReady===fk.id){
+        if(d>34||forkBusy) c.forkReady=null;
+        else if(!c.queue.length){
+          c.x=fk.stand.x; c.y=fk.stand.y; c.angle=-Math.PI/2; }
+        continue;
+      }
+      if(forkBusy||d>27) continue;
+      const o=c.queue[0];
+      const settling=!o||o.type==='forkRide'||
+        (o.type==='move'&&Math.hypot(o.x-fk.stand.x,o.y-fk.stand.y)<=44);
+      if(!settling) continue;
+      c.x=fk.stand.x; c.y=fk.stand.y; c.angle=-Math.PI/2;
+      c.crouched=false; c.running=false; c._joyRun=false;
+      if(o&&(o.type==='forkRide'||o.type==='move')) c.queue.shift();
+      c.forkReady=fk.id;
+      floater(c.x,c.y-36,'乘員就緒 ✓','#b7d18a'); sfx.good();
+      addLog(c.role+'站上貨叉站位，就緒——司機按「堆高機升降」送他上屋頂。','good');
+      const drv2=commandoById('brooklyn');
+      setHint(drv2&&drv2.onFork===fk.id
+        ?'<b>'+c.role+'乘員就緒 ✓</b>選司機（5）按「堆高機升降」（V）送他上屋頂。'
+        :'<b>'+c.role+'乘員就緒 ✓</b>司機（5）先點堆高機上車，再按「堆高機升降」送他上屋頂。');
+      refreshSelPanel(true); refreshSquad();
+    }
   }
 }
 
@@ -2722,6 +2837,28 @@ function pointInInterior(x,y,m){
   if(!m.interior) return false;
   return m.interior.poly?pointInPoly(x,y,m.interior.poly)
                         :inRect(x,y,m.interior,-6);
+}
+/* 屋頂殼層覆蓋判定：沒有隊員在室內（或機庫屋頂）時殼層不透明，
+   室內＋屋頂的物件／tag／敵人一律不顯示，不能透視；隊員進
+   室內或上屋頂後 roofFade 淡出，內容才出現，離開再淡入覆蓋。 */
+function shellCovered(x,y){
+  return !!(S&&S.m.interior&&(S.roofFade||0)<0.35&&
+    (pointInInterior(x,y,S.m)||
+     (S.m.roofDeck&&inRect(x,y,S.m.roofDeck,10))));
+}
+/* 殼層完整覆蓋範圍：室內 footprint，山洞機庫再併入屋頂停機坪
+   （直升機在屋頂、堆高機在洞廳，同屬一座山體覆蓋） */
+function shellCoverRect(){
+  const inn=S.m.interior;
+  if(!inn) return null;
+  let r={x:inn.x,y:inn.y,w:inn.w,h:inn.h};
+  const rd=S.m.roofDeck;
+  if(rd){
+    const x=Math.min(r.x,rd.x), y=Math.min(r.y,rd.y);
+    r={x:x,y:y,w:Math.max(r.x+r.w,rd.x+rd.w)-x,
+       h:Math.max(r.y+r.h,rd.y+rd.h)-y};
+  }
+  return r;
 }
 function inWaterAt(x,y,m,swimmer){
   m=m||S.m;
@@ -4523,7 +4660,7 @@ function warmPathCache(){
 /* ---------- 指令系統 ---------- */
 function orderLabel(o){
   return {move:'移動',direct:'直接操控',attack:'攻擊',plant:'安裝炸藥',collect:'拾取',grenade:'手榴彈',
-    distract:'套話',disarm:'拆雷',rescue:'救援',board:'上車',suppress:'壓制',unlock:'開門',interact:'補給',snipeTarget:'狙擊鎖鏈',carryTo:'搬屍',grappleAnchor:'勾索建繩',grappleItem:'勾取物品',grapplePull:'勾索拉人',console:'操作機關',ladder:'放下樓梯',forkOp:'操作堆高機',forkRide:'搭堆高機',searchKey:'搜身拿鑰匙'}[o.type]||o.type;
+    distract:'套話',disarm:'拆雷',rescue:'救援',board:'上車',suppress:'壓制',unlock:'開門',interact:'補給',snipeTarget:'狙擊鎖鏈',carryTo:'搬屍',grappleAnchor:'勾索建繩',grappleItem:'勾取物品',grapplePull:'勾索拉人',console:'操作機關',ladder:'放下樓梯',forkBoard:'上堆高機',forkOp:'堆高機升降',forkRide:'站上貨叉',searchKey:'搜身拿鑰匙'}[o.type]||o.type;
 }
 function giveOrder(c,order,append){
   if(c.locked) return;
@@ -5082,6 +5219,8 @@ function damageCommando(c,dmg,src){
   c.hp-=dmg; c.flash=0.15;
   if(typeof queueSave==='function') queueSave();
   if(c.hp<=0){ c.hp=0; c.alive=false; c.queue=[]; c.planQueue=[]; c._joyRun=false;
+    if(c.onFork&&S.mech&&S.mech.forkDriver===c.idx) S.mech.forkDriver=null;
+    c.onFork=null; c.forkReady=null;
     addLog(c.role+' '+c.name+' 陣亡！','warn'); sfx.bad();
     endMission(false,c.role+'「'+c.name+'」陣亡，突擊隊無法承受這樣的損失。');
   }else if(c.hp<35&&!c.warned){ c.warned=true; addLog(c.role+' 重傷，需要掩護！','warn'); }
@@ -5237,7 +5376,7 @@ function joySpeedFactor(){
   return 0;
 }
 function applyJoyPosture(c){
-  if(!c.alive||c.aboard){ c._joyRun=false; return; }
+  if(!c.alive||c.aboard||c.onFork){ c._joyRun=false; return; }
   const seg=joyInput.segment;
   if(seg==='crouch'){
     c.crouched=true; c.running=false; c._joyRun=false;
@@ -5252,7 +5391,7 @@ function applyJoyPosture(c){
 function directUnits(){
   if(!S) return [];
   return [...S.selected].map(i=>S.commandos[i])
-    .filter(c=>c&&c.alive&&!c.aboard&&!c.locked);
+    .filter(c=>c&&c.alive&&!c.aboard&&!c.onFork&&!c.locked);
 }
 function joyDrivingVehicle(){
   if(!S||!S.vehicle||S.vehicle.kind==='heli'||S.vehicle.kind==='boat'||!S.vehicle.driver) return false;
@@ -5337,8 +5476,15 @@ function updateCommando(c,dt){
   /* joystick held and nothing queued (e.g. an ability just finished):
      direct drive resumes without waiting for the stick to re-engage */
   if(!c.queue.length&&joyInput.active&&!joyInput.suppressDirect&&
-     S.selected.has(c.idx)&&!joyDrivingVehicle())
+     !c.onFork&&S.selected.has(c.idx)&&!joyDrivingVehicle())
     c.queue=[{type:'direct'}];
+  /* 在堆高機駕駛座上：只有升降／上車指令留在座位執行，
+     其他指令（移動／攻擊…）先下車再執行，不會人車分離 */
+  if(c.onFork){
+    const o0=c.queue[0];
+    if(!o0){ c.channel=0; return; }
+    if(o0.type!=='forkOp'&&o0.type!=='forkBoard') exitForklift(c);
+  }
   const o=c.queue[0];
   if(!o){ c.channel=0; return; }
   const finish=()=>{ c.queue.shift(); c.channel=0; };
@@ -5811,18 +5957,32 @@ function updateCommando(c,dt){
         if(o.tries>8){ addLog('綠扁帽無法抵達絞盤——先沿勾索繩爬上高原。','warn'); finish(); }
         else o.path=null; } }
   }
+  else if(o.type==='forkBoard'){
+    const fk=forkliftDef(o.forkId);
+    if(!fk||c.onFork===o.forkId){ finish(); return; }
+    if(c.id!=='brooklyn'){
+      addLog('堆高機只有司機（5）能上車操作。','warn'); sfx.bad(); finish(); return; }
+    if(Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)<=30){
+      finish(); boardForklift(c,fk);
+    }else{ ensurePath(c,o,fk.operator.x,fk.operator.y);
+      const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
+      if(r.done&&Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)>44){
+        o.tries=(o.tries||0)+1;
+        if(o.tries>8){ addLog('司機無法抵達堆高機旁上車。','warn'); finish(); }
+        else o.path=null; } }
+  }
   else if(o.type==='forkRide'){
     const fk=forkliftDef(o.forkId);
-    if(!fk||onRoofDeck(c)){ finish(); return; }
-    if(Math.hypot(c.x-fk.stand.x,c.y-fk.stand.y)<=24){
-      c.angle=-Math.PI/2;
-      o.wait=(o.wait||0)+dt;
-      if(o.wait>40){ addLog(c.role+' 在堆高機貨叉上等太久，先下來。','warn'); finish(); }
+    if(!fk||onRoofDeck(c)||c.aboard){ finish(); return; }
+    if(Math.hypot(c.x-fk.stand.x,c.y-fk.stand.y)<=27){
+      /* updateMech 會吸附到站位並標記就緒；指令在此完成，
+         就緒狀態保留到被升起或走開為止 */
+      c.angle=-Math.PI/2; finish();
     }else{ ensurePath(c,o,fk.stand.x,fk.stand.y);
       const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
       if(r.done&&Math.hypot(c.x-fk.stand.x,c.y-fk.stand.y)>36){
         o.tries=(o.tries||0)+1;
-        if(o.tries>8){ addLog(c.role+' 無法走到堆高機貨叉位置。','warn'); finish(); }
+        if(o.tries>8){ addLog(c.role+' 無法走到堆高機貨叉站位。','warn'); finish(); }
         else o.path=null; } }
   }
   else if(o.type==='forkOp'){
@@ -5830,27 +5990,34 @@ function updateCommando(c,dt){
     if(!fk||!ps||!ps.alive||onRoofDeck(ps)||ps.aboard){ finish(); return; }
     if(c.id!=='brooklyn'){
       addLog('堆高機只有司機（5）能操作。','warn'); sfx.bad(); finish(); return; }
-    if(S.mi===6&&!S.mech.consoles.hangarGate){
+    if(c.onFork!==fk.id){
+      /* 還沒上車（計劃串連／舊指令）：先走過去上車再升降 */
+      if(Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)<=30) boardForklift(c,fk);
+      else{ ensurePath(c,o,fk.operator.x,fk.operator.y);
+        const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
+        if(r.done&&Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)>44){
+          o.tries=(o.tries||0)+1;
+          if(o.tries>8){ addLog('司機無法抵達堆高機旁上車。','warn'); finish(); }
+          else o.path=null; } }
+      return;
+    }
+    if(forkLocked()){
       addLog('堆高機電源被機關鎖住——先由工兵操作機關台開大門解鎖。','warn');
       sfx.bad(); finish(); return; }
-    if(Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)>30){
-      ensurePath(c,o,fk.operator.x,fk.operator.y);
-      const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
-      if(r.done&&Math.hypot(c.x-fk.operator.x,c.y-fk.operator.y)>44){
-        o.tries=(o.tries||0)+1;
-        if(o.tries>8){ addLog('司機無法抵達堆高機操作位置。','warn'); finish(); }
-        else o.path=null; }
-    }else if(Math.hypot(ps.x-fk.stand.x,ps.y-fk.stand.y)>30){
+    if(S.mech.fork){ /* 貨叉還沒降回，等它 */
+      o.wait=(o.wait||0)+dt; if(o.wait>30)finish(); return; }
+    if(forkPassengerReady(fk)!==ps){
       if(!o._told){ o._told=true;
-        addLog('司機就位操作堆高機，等'+ps.role+'站上貨叉。'); }
+        addLog('司機在駕駛座等'+ps.role+'站上貨叉腳印站位。'); }
       o.wait=(o.wait||0)+dt;
-      if(o.wait>40){ addLog('乘員未就位，司機停止操作堆高機。','warn'); finish(); }
+      if(o.wait>60){ addLog('乘員未站上站位，司機停止升降操作。','warn'); finish(); }
     }else{
-      c.angle=lerpAng(c.angle,Math.atan2(fk.y-c.y,fk.x-c.x),dt*12);
+      c.angle=-Math.PI/2;
       c.channelMax=1.0; c.channel+=dt;
       if(c.channel>=1.0){ c.channel=0;
+        ps.forkReady=null; ps.queue=[];
         S.mech.fork={phase:'up',t:0,z:0,passengerIdx:ps.idx,forkId:fk.id};
-        addLog('司機操作堆高機，貨叉把'+ps.role+'送上機庫屋頂。','good');
+        addLog('司機操作堆高機升降，貨叉把'+ps.role+'送上機庫屋頂。','good');
         sfx.good();
         startLift(ps,fk.landing,2.6,'fork','堆高機送上屋頂');
         finish(); }
@@ -9059,6 +9226,30 @@ function drawShell(g){
         g2.lineTo(px+2.2,y+il); g2.closePath(); g2.fill();
       }
     };
+    /* 完整覆蓋體：從地面到岩頂的實心山體（室內＋屋頂停機坪），
+       無隊員在內時不透明、完全遮住洞廳與屋頂內容；舊殼層只是
+       周邊牆帶＋浮在 z64 的薄板，斜視時中間有縫看進室內（破圖）。
+       牆帶／洞口拱門／山峰仍畫在覆蓋體之上，淡出時一起變淡。 */
+    const cov=shellCoverRect();
+    const covPoly=S.m.roofDeck
+      ?[[cov.x,cov.y],[cov.x+cov.w,cov.y],
+        [cov.x+cov.w,cov.y+cov.h],[cov.x,cov.y+cov.h]]
+      :inn.poly;
+    g.globalAlpha=(1-(1-0.10)*k)*alphaCap;
+    polyPrism(g,covPoly,0,64,shade(face,0.02),{
+      sidePrint:strata(inn.x+7),
+      topHex:S.m.biome==='mountain'?'#7a7668':'#93a7ba',
+      topPrint:(g2,x,y,w,h)=>{
+         g2.fillStyle=S.m.biome==='mountain'?'#7a7668':'#93a7ba';
+         g2.fillRect(x,y,w,h);
+         for(let i=0;i<26;i++){
+           g2.fillStyle=i%3?'rgba(240,250,255,.5)':'rgba(90,112,140,.38)';
+           g2.beginPath();
+           g2.ellipse(x+hash2(i*3.1,inn.x)*w,y+hash2(i*5.7,inn.y)*h,
+             18+hash2(i,4)*44,7+hash2(i,5)*13,hash2(i,6)*0.8-0.4,0,7);
+           g2.fill();
+         }
+       }});
     g.globalAlpha=(1-(1-0.16)*k)*alphaCap;
     for(const o of S.m.obstacles){
       if(o.type!=='rockwall') continue;
@@ -9177,6 +9368,11 @@ function drawShell(g){
         lipLine(g2,wx+1,wy+1,wx+7,wy+1);
       }
     };
+    /* 完整覆蓋體（地面到屋頂）：無隊員在堡壘內時不透明遮住
+       內院與房間，牆帶／屋頂板／雉堞畫在其上，淡出一起變淡 */
+    g.globalAlpha=(1-(1-0.10)*k)*alphaCap;
+    polyPrism(g,inn.poly,0,52,face,{
+      sidePrint:brickPrint(face),topHex:shade(th.roof,0.1)});
     g.globalAlpha=(1-(1-0.16)*k)*alphaCap;
     for(const o of S.m.obstacles){
       if(o.type!=='extwall') continue;
@@ -9231,6 +9427,12 @@ function drawShell(g){
     brickPrint(face)(g2,x,y,w,h);
     windowsPrint(g2,x,y,w,h,true,sd);
   };
+  /* 完整覆蓋體（地面到屋頂）：無隊員在指揮部內時不透明遮住
+     室內，上層牆帶與斜屋頂畫在其上，淡出一起變淡 */
+  g.globalAlpha=(1-(1-0.10)*k)*alphaCap;
+  polyPrism(g,[[inn.x,inn.y],[inn.x+inn.w,inn.y],
+    [inn.x+inn.w,inn.y+inn.h],[inn.x,inn.y+inn.h]],0,52,face,{
+    sidePrint:brickPrint(face),topHex:th.roof});
   g.globalAlpha=(1-(1-0.16)*k)*alphaCap;
   for(const o of S.m.obstacles){
     if(o.type!=='extwall') continue;
@@ -11785,7 +11987,7 @@ function render(now){
     for(const e of S.enemies){
       if(!e.alive||e.stunned>0||!vis(e.x,e.y,hr+40)) continue;
       if(!unitVisible(e)) continue;
-      if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m))
+      if(shellCovered(e.x,e.y))
         continue;   /* no exact-position leak through the opaque roof */
       const heard=(e.heardT||0)>0;
       groundShift(g,unitZ(e));
@@ -12423,8 +12625,7 @@ function render(now){
      drawn at all — no seeing through the roof (vision cones leaking
      from doorways and objective tags remain, by design). Contents
      appear as the shell fades once a commando crosses the threshold. */
-  const hiddenInside=(x,y)=>!!(S.m.interior&&(S.roofFade||0)<0.35&&
-    pointInInterior(x,y,S.m));
+  const hiddenInside=(x,y)=>shellCovered(x,y);
   for(const o of S.m.obstacles){
     if(hiddenInside(o.x+o.w/2,o.y+o.h/2)&&
        o.type!=='extwall'&&o.type!=='rockwall'&&
@@ -12471,11 +12672,11 @@ function render(now){
      whole building, so depth sorting hides interior figures under the
      opaque roof and keeps exterior figures in front of the facade. */
   if(S.m.interior){
-    const inn=S.m.interior;
-    push(rectKey(inn),inn.x+inn.w/2,inn.y+inn.h/2,
-      Math.hypot(inn.w,inn.h)/2+170,()=>drawShell(g),
+    const inn=S.m.interior, cov=shellCoverRect();
+    push(rectKey(cov),cov.x+cov.w/2,cov.y+cov.h/2,
+      Math.hypot(cov.w,cov.h)/2+170,()=>drawShell(g),
       {kind:'object',src:'shell',
-       shapes:[rectOcc(inn.x,inn.y,inn.w,inn.h,'tall','shell')]});
+       shapes:[rectOcc(cov.x,cov.y,cov.w,cov.h,'tall','shell')]});
     /* cave passages have no door leaves (timber-propped rock openings) */
     if(inn.kind!=='cave') for(const d of doorOpenings(S.m))
       push(rectKey(d.leaf)+0.01,d.leaf.x+d.leaf.w/2,d.leaf.y+d.leaf.h/2,110,
@@ -12483,17 +12684,21 @@ function render(now){
         {kind:'object',src:'door',
          shapes:[rectOcc(d.leaf.x,d.leaf.y,d.leaf.w,d.leaf.h,'tall','door')]});
   }
-  for(const d of S.decor)
+  for(const d of S.decor){
+    if(hiddenInside(d.x,d.y)) continue;
     push(depthKey(d.x,d.y)+decorRadius(d),d.x,d.y,120,
       ()=>d.kind==='rock'?drawRock(g,d):drawTree(g,d),
       {kind:'object',src:d.kind,
        shapes:[circleOcc(d.x,d.y,decorRadius(d),'tall',d.kind)]});
-  for(const lp of lamps) if(lp.post)
+  }
+  for(const lp of lamps) if(lp.post&&!hiddenInside(lp.x,lp.y))
     push(depthKey(lp.x,lp.y)+4,lp.x,lp.y,90,()=>drawLamp(g,lp),
       {kind:'object',src:'lamp',shapes:[circleOcc(lp.x,lp.y,8,'low','lamp')]});
-  for(const fp of (S.m.fires||[]))
+  for(const fp of (S.m.fires||[])){
+    if(hiddenInside(fp.x,fp.y)) continue;
     push(depthKey(fp.x,fp.y),fp.x,fp.y,90,()=>drawFire(g,fp,t),
       {kind:'object',src:'fire',shapes:[circleOcc(fp.x,fp.y,14,'low','fire')]});
+  }
   for(const b of S.barrels) if(b.alive&&!hiddenInside(b.x,b.y))
     push(depthKey(b.x,b.y)+BARREL_R,b.x,b.y,60,()=>drawBarrel(g,b),
       {kind:'object',src:'barrel',
@@ -12548,7 +12753,8 @@ function render(now){
     },{kind:'figure'});
   }
   for(const c of S.commandos){
-    if(c.aboard)continue;
+    if(c.aboard||c.onFork)continue;  /* 駕駛座上的司機在堆高機繪製內畫坐姿 */
+    if(c.forkReady||(S.mech&&S.mech.fork&&S.mech.fork.passengerIdx===c.idx))continue; /* 貨叉乘員在堆高機繪製內畫，站棧板上不被門架遮 */
     if(!unitVisible(c))continue;  /* dot on floor button instead */
     if(!c.alive){ push(depthKey(c.x,c.y),c.x,c.y,70,()=>{
       const p=proj(c.x,c.y,unitZ(c)), cv=castVec(22);
@@ -12629,8 +12835,10 @@ function render(now){
     g.fillStyle='#f2c96e'; g.beginPath(); g.arc(p[0],p[1],4.6,0,7); g.fill();
     lipLine(g,p[0]-5,p[1]-5.6,p[0]+1,p[1]-7.4);
   }
-  /* extraction pennant flags + tag, upright at any azimuth */
-  for(const fx of [ex.x+7,ex.x+ex.w-7]){
+  /* extraction pennant flags + tag, upright at any azimuth;
+     撤離區在屋頂殼層下（機庫屋頂）且無人室內時一併隱藏 */
+  const exCovered=shellCovered(ex.x+ex.w/2,ex.y+ex.h/2);
+  for(const fx of exCovered?[]:[ex.x+7,ex.x+ex.w-7]){
     const base=proj(fx,ex.y+ex.h-4,0), top=proj(fx,ex.y+ex.h-4,30);
     g.strokeStyle=INK; g.lineWidth=2.2;
     g.beginPath(); g.moveTo(base[0],base[1]); g.lineTo(top[0],top[1]); g.stroke();
@@ -12640,7 +12848,7 @@ function render(now){
     g.lineTo(top[0],top[1]+11); g.closePath(); g.fill(); cut(g,1.3);
     starPath(g,top[0]+dir*6,top[1]+5.4+wave*0.4,2.6); g.fillStyle=CREAM; g.fill();
   }
-  { const p=proj(ex.x+ex.w/2,ex.y+15,0);
+  if(!exCovered){ const p=proj(ex.x+ex.w/2,ex.y+15,0);
     paperTag(g,p[0],p[1],ex.label,{size:12.5,stripe:'#5c8a44',prio:58,cat:'interact',wx:ex.x+ex.w/2,wy:ex.y+ex.h/2}); }
   if(st&&S.time<90){ const p=proj(st.x+st.w/2,st.y+16,0);
     paperTag(g,p[0],p[1],'部署區 · 安全',{size:12,stripe:'#4a7a9a',prio:40,wx:st.x+st.w/2,wy:st.y+st.h/2}); }
@@ -12713,6 +12921,7 @@ function render(now){
   /* objective items: standing document card on a glue tab */
   for(const it of S.items){
     if(it.taken||!vis(it.x,it.y,80))continue;
+    if(shellCovered(it.x,it.y))continue;
     if(!floorVisibleAt(it.x,it.y))continue;
     const bobY=Math.sin(t*3.4)*2.6, p=proj(it.x,it.y,tierZAt(it.x,it.y)), cv=castVec(16);
     inkRing(g,p[0],p[1]+4,20,'rgba(146,205,112,.9)',t*0.8);
@@ -12730,6 +12939,53 @@ function render(now){
       g.moveTo(13,0); g.lineTo(13,7); g.moveTo(19,0); g.lineTo(19,9); g.stroke();
       g.restore();
       paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#c9a43e',bg:'#f7e3c2',prio:64,cat:'interact',wx:it.x,wy:it.y});
+      continue;
+    }
+    if(it.id==='medkit'){
+      /* 急救包（依 Chen 參考圖）：紅色硬殼箱＋正面白色十字＋
+         頂部銀色提把＋白灰綁帶繞箱一圈，立體紙雕、人物比例。
+         全遊戲急救包統一此造型，不再是文件卡。 */
+      const mz=tierZAt(it.x,it.y);
+      contactRect(g,{x:it.x-15,y:it.y-8.5,w:30,h:17},16);
+      const strap=(gg,x,y,w,h)=>{ gg.fillStyle='#d8d5cc';
+        gg.fillRect(x+w*0.70,y,w*0.17,h);
+        gg.fillStyle='rgba(90,96,104,.55)';
+        gg.fillRect(x+w*0.70,y,1.6,h); gg.fillRect(x+w*0.855,y,1.6,h); };
+      const seam=(gg,x,y,w,h)=>{ gg.fillStyle='rgba(70,16,12,.65)';
+        gg.fillRect(x,y+h*0.20,w,2); };
+      extrudeQuad(g,baseQuadRect({x:it.x-15,y:it.y-8.5,w:30,h:17},mz),
+        19,'#b83a2c',{
+        front:(gg,x,y,w,h)=>{ seam(gg,x,y,w,h); strap(gg,x,y,w,h);
+          const cx=x+w*0.36, cy=y+h*0.56, a=Math.min(w,h)*0.30, b=a*0.38;
+          gg.fillStyle='#f4f1e8';
+          gg.beginPath();
+          gg.moveTo(cx-b,cy-a); gg.lineTo(cx+b,cy-a); gg.lineTo(cx+b,cy-b);
+          gg.lineTo(cx+a,cy-b); gg.lineTo(cx+a,cy+b); gg.lineTo(cx+b,cy+b);
+          gg.lineTo(cx+b,cy+a); gg.lineTo(cx-b,cy+a); gg.lineTo(cx-b,cy+b);
+          gg.lineTo(cx-a,cy+b); gg.lineTo(cx-a,cy-b); gg.lineTo(cx-b,cy-b);
+          gg.closePath(); gg.fill();
+          gg.strokeStyle='rgba(90,30,24,.8)'; gg.lineWidth=1.4; gg.stroke(); },
+        north:(gg,x,y,w,h)=>{ seam(gg,x,y,w,h); strap(gg,x,y,w,h); },
+        east:seam, west:seam,
+        top:(gg,x,y,w,h)=>{ strap(gg,x,y,w,h); }});
+      /* 銀色提把：兩座＋拱形把手（軸沿箱寬，任意方位正確） */
+      const hL=proj(it.x-8,it.y,mz+19), hR=proj(it.x+8,it.y,mz+19);
+      const hM=[(hL[0]+hR[0])/2,(hL[1]+hR[1])/2-15*HF-4];
+      g.strokeStyle=INK; g.lineWidth=6.4; g.lineCap='round';
+      g.beginPath(); g.moveTo(hL[0],hL[1]);
+      g.quadraticCurveTo(hM[0],hM[1],hR[0],hR[1]); g.stroke();
+      g.strokeStyle='#c8ccd2'; g.lineWidth=3.8;
+      g.beginPath(); g.moveTo(hL[0],hL[1]);
+      g.quadraticCurveTo(hM[0],hM[1],hR[0],hR[1]); g.stroke();
+      g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=1.4;
+      g.beginPath(); g.moveTo(hL[0],hL[1]-1.4);
+      g.quadraticCurveTo(hM[0],hM[1]-1.4,hR[0],hR[1]-1.4); g.stroke();
+      for(const hp of [hL,hR]){
+        g.fillStyle='#8a9098'; g.beginPath();
+        g.roundRect(hp[0]-4.6,hp[1]-2.6,9.2,5.4,1.6); g.fill(); cut(g,1.2);
+      }
+      paperTag(g,p[0],p[1]+26,it.label,{size:11.5,stripe:'#b83a2c',
+        bg:'#f7e3c2',prio:64,cat:'interact',wx:it.x,wy:it.y});
       continue;
     }
     g.save(); g.translate(p[0],p[1]-8+bobY); g.rotate(-0.05);
@@ -12752,6 +13008,7 @@ function render(now){
     };
     for(const a of (S.m.anchors||[])){
       if(S.mech.ropes[a.id]||!vis(a.x,a.y,90)) continue;
+      if(shellCovered(a.x,a.y)) continue;
       const gk=a.guardTag?keyGuard(a.guardTag):null;
       const guarded=gk&&gk.alive&&gk.stunned<=0;
       pulse(a.x,a.y,34,guarded?'rgba(224,90,58,.95)':'rgba(240,192,64,.95)');
@@ -12775,6 +13032,7 @@ function render(now){
     }
     for(const con of (S.m.consoles||[])){
       if(!vis(con.x,con.y,90)) continue;
+      if(shellCovered(con.x,con.y)) continue;
       const done=S.mech.consoles[con.id];
       const p=pulse(con.x,con.y,10,done?'rgba(146,205,112,.9)':'rgba(240,192,64,.95)');
       /* 機關台實體：鋼製控制櫃＋斜面螢幕＋拉桿＋按鈕＋接地電纜
@@ -12840,89 +13098,316 @@ function render(now){
          prio:62,cat:'interact',wx:con.x,wy:con.y});
     }
     for(const fk of (S.m.forklifts||[])){
-      if(!vis(fk.x,fk.y,130)) continue;
+      if(!vis(fk.x,fk.y,150)) continue;
+      if(shellCovered(fk.x,fk.y)) continue;
+      /* 等角堆高機（依 Chen 參考圖）：工業黃車身壓暗融入夜色、
+         黑色防護架四柱＋頂棚、駕駛座＋方向盤、前方雙立柱門架、
+         雙貨叉水平伸出托木棧板（乘員站位）、前大後小輪、後配重。
+         車頭朝北：貨叉/棧板在北、門架、駕駛座、配重在南。
+         全部以世界座標 extrude，任意鏡頭方位都是同一台車。 */
       const forkZ=(S.mech.fork&&S.mech.fork.forkId===fk.id)?(S.mech.fork.z||0):0;
-      const base=proj(fk.x,fk.y,0), cv=castVec(30);
-      shadowEllipse(g,base[0]+cv[0],base[1]+cv[1],30,11,th.shadow);
-      /* body + mast + forks (forks rise with the passenger) */
-      const body=proj(fk.x,fk.y+8,0);
-      g.fillStyle='#c9862b'; g.beginPath();
-      g.roundRect(body[0]-24,body[1]-30,48,30,5); g.fill(); cut(g,1.7);
-      g.fillStyle='#8a5a1e'; g.fillRect(body[0]-24,body[1]-30,48,7);
-      g.fillStyle='#2c3844'; g.beginPath();
-      g.roundRect(body[0]-13,body[1]-52,26,24,4); g.fill(); cut(g,1.5);
-      g.fillStyle='rgba(168,216,240,.75)'; g.fillRect(body[0]-9,body[1]-48,18,13);
-      for(const wx of [-15,15]){
-        g.fillStyle='#1c2430'; g.beginPath();
-        g.arc(body[0]+wx,body[1]+1,8,0,7); g.fill(); cut(g,1.3);
-        g.fillStyle='#8a8f96'; g.beginPath();
-        g.arc(body[0]+wx,body[1]+1,3.2,0,7); g.fill();
+      const locked=forkLocked();
+      const drvF=commandoById('brooklyn');
+      const seated=!!(drvF&&drvF.onFork===fk.id);
+      const readyPs=forkPassengerReady(fk);
+      const pendingFork=!!(S.pendingAbility&&
+        S.pendingAbility.kind==='forklift'&&S.pendingAbility.forkId===fk.id);
+      const forkBusy=!!(S.mech.fork&&S.mech.fork.forkId===fk.id);
+      const YEL='#c99a34', CHAR='#2e3438', STEEL='#4a5058';
+      const R=(dx,dy,w,h)=>({x:fk.x+dx,y:fk.y+dy,w:w,h:h});
+      const base=proj(fk.x,fk.y+14,0), cv=castVec(34);
+      shadowEllipse(g,base[0]+cv[0],base[1]+cv[1],36,13,th.shadow);
+      contactRect(g,R(-23,-27,46,73),30);
+      /* ---- 貨叉：雙叉水平伸出（叉尖朝北）＋叉跟立片 ---- */
+      for(const tx of [-13,6.5]){
+        extrudeQuad(g,baseQuadRect(R(tx,-27,6.5,23),forkZ+1.5),3,'#7d858e');
+        extrudeQuad(g,baseQuadRect(R(tx,-6,6.5,3),forkZ+1.5),12,STEEL);
       }
-      const mastTop=proj(fk.x,fk.y-16,86), mastBot=proj(fk.x,fk.y-16,0);
-      g.strokeStyle=INK; g.lineWidth=7; g.lineCap='round';
-      for(const mx of [-19,19]){ g.beginPath();
-        g.moveTo(mastBot[0]+mx,mastBot[1]); g.lineTo(mastTop[0]+mx,mastTop[1]); g.stroke(); }
-      g.strokeStyle='#4a5058'; g.lineWidth=4.4;
-      for(const mx of [-19,19]){ g.beginPath();
-        g.moveTo(mastBot[0]+mx,mastBot[1]); g.lineTo(mastTop[0]+mx,mastTop[1]); g.stroke(); }
-      const forkP=proj(fk.stand.x,fk.stand.y,forkZ);
-      g.strokeStyle=INK; g.lineWidth=5;
-      for(const mx of [-13,13]){ g.beginPath();
-        g.moveTo(forkP[0]+mx,forkP[1]+4); g.lineTo(forkP[0]+mx,forkP[1]-16); g.stroke(); }
-      g.strokeStyle='#d8d2c2'; g.lineWidth=3;
-      for(const mx of [-13,13]){ g.beginPath();
-        g.moveTo(forkP[0]+mx,forkP[1]+4); g.lineTo(forkP[0]+mx,forkP[1]-16); g.stroke(); }
-      g.fillStyle='rgba(216,210,194,.9)';
-      g.beginPath(); g.ellipse(forkP[0],forkP[1]+4,19,6,0,0,7); g.fill(); cut(g,1.2);
-      const locked=S.mi===6&&!S.mech.consoles.hangarGate;
-      /* 駕駛座上方防護架＋電源燈＋電源電纜（鎖住時鏈條＋掛鎖） */
-      g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
-      for(const gx of [-20,20]){ g.beginPath();
-        g.moveTo(body[0]+gx,body[1]-28);
-        g.lineTo(body[0]+gx,body[1]-58); g.stroke(); }
-      g.strokeStyle='#8a5a1e'; g.lineWidth=3.2;
-      for(const gx of [-20,20]){ g.beginPath();
-        g.moveTo(body[0]+gx,body[1]-28);
-        g.lineTo(body[0]+gx,body[1]-58); g.stroke(); }
-      g.fillStyle='#a86e24'; g.beginPath();
-      g.roundRect(body[0]-23,body[1]-64,46,8,3); g.fill(); cut(g,1.6);
+      /* ---- 木棧板：三根縱木＋五片橫板，架在貨叉上當站位平台 ---- */
+      for(const sx of [-20,-3,14])
+        extrudeQuad(g,baseQuadRect(R(sx,-24,6,24),forkZ+4.5),3,'#8a683c');
+      for(let i=0;i<5;i++)
+        extrudeQuad(g,baseQuadRect(R(-20,-24+i*4.9,40,4.1),forkZ+7.5),2.2,
+          i%2?'#a37c46':'#b8935a');
+      const forkP=proj(fk.stand.x,fk.stand.y,forkZ+10);
+      /* 腳印站位標記：兩隻靴印＋脈衝圈，一看就知道站哪 */
+      if(!readyPs&&!forkBusy){
+        for(const fp of [[-8,5],[8,2]]){
+          g.save();
+          g.translate(forkP[0]+fp[0],forkP[1]+fp[1]);
+          g.rotate(screenAng(-Math.PI/2)+Math.PI/2);
+          g.fillStyle=pendingFork||seated?'#f7e3a1':'rgba(247,227,161,.82)';
+          g.beginPath(); g.ellipse(0,-2.6,4.4,7,0,0,7); g.fill(); cut(g,1.1);
+          g.beginPath(); g.ellipse(0,5.6,4,3,0,0,7); g.fill(); cut(g,1.1);
+          g.restore();
+        }
+      }
+      inkRing(g,forkP[0],forkP[1]+5,
+        (pendingFork||seated?25:21)+Math.sin(t*5.5)*2.6,
+        readyPs?'rgba(146,205,112,.95)'
+          :pendingFork?'rgba(240,192,64,1)':'rgba(240,192,64,.8)',t*1.3);
+      if(readyPs){
+        g.fillStyle='#5c8a44'; g.beginPath();
+        g.arc(forkP[0]+24,forkP[1]-16,8.5,0,7); g.fill(); cut(g,1.5);
+        g.strokeStyle='#fff6e0'; g.lineWidth=2.6; g.lineCap='round';
+        g.beginPath();
+        g.moveTo(forkP[0]+19.8,forkP[1]-16);
+        g.lineTo(forkP[0]+23,forkP[1]-12.8);
+        g.lineTo(forkP[0]+28.4,forkP[1]-19.6); g.stroke();
+      }
+      /* 引導虛線：選升降／司機就座等乘員時，站位→屋頂落點 */
+      if((pendingFork||(seated&&!readyPs))&&!forkBusy){
+        const landP=proj(fk.landing.x,fk.landing.y,34);
+        g.strokeStyle='rgba(10,16,28,.7)'; g.lineWidth=3;
+        g.setLineDash([6,5]); g.lineDashOffset=-t*30;
+        g.beginPath(); g.moveTo(forkP[0],forkP[1]-4);
+        g.lineTo(landP[0],landP[1]); g.stroke();
+        g.strokeStyle='#f0c040'; g.lineWidth=1.6;
+        g.beginPath(); g.moveTo(forkP[0],forkP[1]-4);
+        g.lineTo(landP[0],landP[1]); g.stroke();
+        g.setLineDash([]);
+        const ga=Math.atan2(landP[1]-(forkP[1]-4),landP[0]-forkP[0]);
+        g.save(); g.translate(landP[0],landP[1]); g.rotate(ga);
+        g.fillStyle='#f0c040'; g.beginPath();
+        g.moveTo(8,0); g.lineTo(-4,-4.6); g.lineTo(-4,4.6);
+        g.closePath(); g.fill(); cut(g,1);
+        g.restore();
+        inkRing(g,landP[0],landP[1],13+Math.sin(t*5.5)*2,
+          'rgba(240,192,64,.9)',t);
+      }
+      paperTag(g,forkP[0]+70,forkP[1]-6,
+        readyPs?'乘員就緒 ✓'
+          :forkBusy?(S.mech.fork.phase==='down'?'貨叉降回中…':'貨叉升起中…')
+          :pendingFork?'站這裡 ↑ 屋頂':'站這裡 · 貨叉站位',
+        {size:11.5,bg:readyPs?'#cfe3b8':'#f2d492',
+         stripe:readyPs?'#5c8a44':'#c9862b',
+         prio:pendingFork||readyPs?88:66,keep:pendingFork||!!readyPs,
+         wx:fk.stand.x,wy:fk.stand.y});
+      /* ---- 車身：底盤、引擎蓋、後配重（切角車尾） ---- */
+      extrudeQuad(g,baseQuadRect(R(-23,2,46,42),3),11,'#a87e28',{
+        west:(gg,x,y,w,h)=>{ gg.fillStyle='rgba(30,26,18,.55)';
+          gg.fillRect(x+4,y+h-7,w-8,3.4); },
+        east:(gg,x,y,w,h)=>{ gg.fillStyle='rgba(30,26,18,.55)';
+          gg.fillRect(x+4,y+h-7,w-8,3.4); }});
+      extrudeQuad(g,baseQuadRect(R(-22,8,44,26),14),9,YEL,{
+        top:(gg,x,y,w,h)=>{ gg.strokeStyle='rgba(90,64,20,.7)';
+          gg.lineWidth=1.4;
+          for(let i=0;i<4;i++){ gg.beginPath();
+            gg.moveTo(x+5,y+6+i*5); gg.lineTo(x+w-5,y+6+i*5);
+            gg.stroke(); } },
+        west:(gg,x,y,w,h)=>{ gg.fillStyle='rgba(30,26,18,.6)';
+          for(let i=0;i<3;i++) gg.fillRect(x+6,y+3+i*3.6,w-12,1.8); },
+        east:(gg,x,y,w,h)=>{ gg.fillStyle='rgba(30,26,18,.6)';
+          for(let i=0;i<3;i++) gg.fillRect(x+6,y+3+i*3.6,w-12,1.8); }});
+      polyPrism(g,[[fk.x-21,fk.y+30],[fk.x+21,fk.y+30],[fk.x+21,fk.y+40],
+                   [fk.x+14,fk.y+47],[fk.x-14,fk.y+47],[fk.x-21,fk.y+40]],
+        8,21,YEL,{sidePrint:(gg,x,y,w,h)=>{
+          gg.fillStyle='rgba(30,26,18,.5)';
+          gg.fillRect(x+3,y+3,Math.max(4,w-6),3);
+          gg.fillStyle='#7a5a1e';
+          gg.beginPath(); gg.arc(x+w/2,y+h-6,3,0,7); gg.fill(); }});
+      /* ---- 輪子：前大後小，投影橢圓任意方位正確 ---- */
+      const nv=[-10*RS,-10*TILT*RC];
+      const wheel=(wx,wy,r)=>{
+        const c=proj(wx,wy,r*0.92);
+        const pt=a=>[c[0]+Math.cos(a)*nv[0]*r/10,
+                     c[1]+Math.sin(a)*-r*HF+Math.cos(a)*nv[1]*r/10];
+        g.fillStyle='#1c2430'; g.beginPath();
+        for(let i=0;i<=20;i++){ const p=pt(i/20*Math.PI*2);
+          i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]); }
+        g.closePath(); g.fill(); cut(g,1.5);
+        g.strokeStyle='rgba(190,200,212,.5)'; g.lineWidth=1.6;
+        for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+0.4;
+          const p1=pt(a), p2=[c[0]+(p1[0]-c[0])*0.72,c[1]+(p1[1]-c[1])*0.72];
+          g.beginPath(); g.moveTo(p2[0],p2[1]); g.lineTo(p1[0],p1[1]);
+          g.stroke(); }
+        g.fillStyle='#c99a34'; g.beginPath();
+        g.ellipse(c[0],c[1],Math.max(1.6,r*0.34*Math.abs(RS)+1.2),
+          r*0.34*HF+0.8,0,0,7); g.fill(); cut(g,1.2);
+        g.fillStyle='#39414a'; g.beginPath();
+        g.arc(c[0],c[1],1.7,0,7); g.fill();
+      };
+      wheel(fk.x-22,fk.y+11,11); wheel(fk.x+22,fk.y+11,11);
+      wheel(fk.x-21,fk.y+38,7.5); wheel(fk.x+21,fk.y+38,7.5);
+      /* 前輪擋泥板 */
+      extrudeQuad(g,baseQuadRect(R(-25,2,7,18),19),3.4,YEL);
+      extrudeQuad(g,baseQuadRect(R(18,2,7,18),19),3.4,YEL);
+      /* ---- 門架：雙立柱＋內軌＋上下橫樑＋中央油壓缸 ---- */
+      extrudeQuad(g,baseQuadRect(R(-19,-2,6,6),0),80,CHAR);
+      extrudeQuad(g,baseQuadRect(R(13,-2,6,6),0),80,CHAR);
+      extrudeQuad(g,baseQuadRect(R(-12,-3,5,5),6),68,STEEL);
+      extrudeQuad(g,baseQuadRect(R(7,-3,5,5),6),68,STEEL);
+      extrudeQuad(g,baseQuadRect(R(-19,-2,38,6),74),6,CHAR);
+      extrudeQuad(g,baseQuadRect(R(-19,-2,38,5),38),4.4,CHAR);
+      extrudeQuad(g,baseQuadRect(R(-3.4,0,6.8,4.6),12),34,'#39414a');
+      const ramTop=proj(fk.x,fk.y+2,46), ramRod=proj(fk.x,fk.y+1,forkZ+16);
+      g.strokeStyle=INK; g.lineWidth=4.4; g.lineCap='round';
+      g.beginPath(); g.moveTo(ramTop[0],ramTop[1]);
+      g.lineTo(ramRod[0],ramRod[1]); g.stroke();
+      g.strokeStyle='#c8d2da'; g.lineWidth=2.4;
+      g.beginPath(); g.moveTo(ramTop[0],ramTop[1]);
+      g.lineTo(ramRod[0],ramRod[1]); g.stroke();
+      /* ---- 貨叉架＋擋貨架：隨貨叉同步升降 ---- */
+      extrudeQuad(g,baseQuadRect(R(-18,-6,36,5),forkZ+3),11,STEEL,{
+        north:(gg,x,y,w,h)=>{ gg.fillStyle='rgba(16,20,26,.65)';
+          for(let i=0;i<5;i++) gg.fillRect(x+3+i*(w-6)/4,y+2,2.2,h-4); }});
+      for(const bx of [-16.5,-8.5,-1.2,6.5,14])
+        extrudeQuad(g,baseQuadRect(R(bx,-6,2.6,2.6),forkZ+14),21,STEEL);
+      extrudeQuad(g,baseQuadRect(R(-18,-6,36,3),forkZ+34),3.2,STEEL);
+      /* ---- 鏈條：門架頂鏈輪垂到貨叉架，升降時長度同步 ---- */
+      for(const cx of [-9.5,9.5]){
+        const top=proj(fk.x+cx,fk.y-1,76);
+        const bot=proj(fk.x+cx,fk.y-4,forkZ+14);
+        g.strokeStyle=INK; g.lineWidth=3.6; g.setLineDash([4,3]);
+        g.beginPath(); g.moveTo(top[0],top[1]);
+        g.lineTo(bot[0],bot[1]); g.stroke();
+        g.strokeStyle='#9aa4ae'; g.lineWidth=1.9;
+        g.beginPath(); g.moveTo(top[0],top[1]);
+        g.lineTo(bot[0],bot[1]); g.stroke();
+        g.setLineDash([]);
+        g.fillStyle='#39414a'; g.beginPath();
+        g.arc(top[0],top[1],3.6,0,7); g.fill(); cut(g,1.2);
+        g.fillStyle='#c8d2da'; g.beginPath();
+        g.arc(top[0],top[1],1.4,0,7); g.fill();
+      }
+      /* ---- 駕駛座＋儀表罩＋方向盤；司機坐姿握盤/拉桿 ---- */
+      extrudeQuad(g,baseQuadRect(R(-14,4,28,8),23),8,'#a87e28');
+      extrudeQuad(g,baseQuadRect(R(-10,15,20,11),22),5,'#3a3f45');
+      extrudeQuad(g,baseQuadRect(R(-10,24,20,4),26),16,'#3a3f45');
+      const wheelP=proj(fk.x,fk.y+9,36);
+      const colB=proj(fk.x,fk.y+7,29);
+      g.strokeStyle=INK; g.lineWidth=4.4; g.lineCap='round';
+      g.beginPath(); g.moveTo(colB[0],colB[1]);
+      g.lineTo(wheelP[0],wheelP[1]); g.stroke();
+      g.strokeStyle='#39414a'; g.lineWidth=2.6;
+      g.beginPath(); g.moveTo(colB[0],colB[1]);
+      g.lineTo(wheelP[0],wheelP[1]); g.stroke();
+      /* 方向盤圈（司機手後畫圈緣，握感清楚） */
+      g.strokeStyle=INK; g.lineWidth=4.6;
+      g.beginPath(); g.ellipse(wheelP[0],wheelP[1],9,6.4,
+        screenAng(-Math.PI/2)+Math.PI/2,0,7); g.stroke();
+      g.strokeStyle='#2c343c'; g.lineWidth=2.8;
+      g.beginPath(); g.ellipse(wheelP[0],wheelP[1],9,6.4,
+        screenAng(-Math.PI/2)+Math.PI/2,0,7); g.stroke();
+      g.strokeStyle='#2c343c'; g.lineWidth=2.2;
+      g.beginPath(); g.moveTo(wheelP[0]-8,wheelP[1]);
+      g.lineTo(wheelP[0]+8,wheelP[1]); g.stroke();
+      /* ---- 防護架：四柱＋頂棚（格柵印刷）＋電源燈 ---- */
+      for(const px of [-21,17]) for(const py of [5,33])
+        extrudeQuad(g,baseQuadRect(R(px,py,4,4),14),44,CHAR);
+      /* 頂棚是開放格柵（邊框＋橫縱桿）：俯視看得見駕駛座司機 */
+      extrudeQuad(g,baseQuadRect(R(-24,1,48,4),58),4.6,CHAR);
+      extrudeQuad(g,baseQuadRect(R(-24,38,48,4),58),4.6,CHAR);
+      extrudeQuad(g,baseQuadRect(R(-24,1,4,41),58),4.6,CHAR);
+      extrudeQuad(g,baseQuadRect(R(20,1,4,41),58),4.6,CHAR);
+      for(const by of [10,19,28])
+        extrudeQuad(g,baseQuadRect(R(-20,by,40,2.6),58),3.4,CHAR);
+      for(const bx of [-8,6])
+        extrudeQuad(g,baseQuadRect(R(bx,5,2.6,33),58),3.4,CHAR);
+      /* 司機坐姿畫在防護架框內之後：俯視也看得見人握盤/拉桿 */
+      if(seated){
+        const drvSeat=drvF;
+        const levering=drvSeat.channel>0&&drvSeat.queue[0]&&
+          drvSeat.queue[0].type==='forkOp';
+        const sp=proj(fk.x,fk.y+19,26);
+        g.strokeStyle=INK; g.lineWidth=6; g.lineCap='round';
+        for(const lx of [-7,7]){ g.beginPath();
+          g.moveTo(sp[0]+lx,sp[1]-2);
+          g.lineTo(sp[0]+lx*1.6,sp[1]+5*FIGH);
+          g.lineTo(sp[0]+lx*1.6,sp[1]+13*FIGH); g.stroke(); }
+        g.strokeStyle='#5a4632'; g.lineWidth=4;
+        for(const lx of [-7,7]){ g.beginPath();
+          g.moveTo(sp[0]+lx,sp[1]-2);
+          g.lineTo(sp[0]+lx*1.6,sp[1]+5*FIGH);
+          g.lineTo(sp[0]+lx*1.6,sp[1]+13*FIGH); g.stroke(); }
+        g.fillStyle=drvSeat.color; g.beginPath();
+        g.roundRect(sp[0]-10,sp[1]-24*FIGH,20,25*FIGH,6);
+        g.fill(); cut(g,1.6);
+        g.fillStyle='rgba(255,246,224,.28)';
+        g.fillRect(sp[0]-10,sp[1]-24*FIGH,20,5);
+        /* 左手握方向盤、右手握升降拉桿（升降時前後搖） */
+        g.strokeStyle=INK; g.lineWidth=6;
+        g.beginPath(); g.moveTo(sp[0]-7,sp[1]-18*FIGH);
+        g.lineTo(wheelP[0]-6,wheelP[1]+2); g.stroke();
+        g.strokeStyle=shade(drvSeat.color,-0.12); g.lineWidth=4;
+        g.beginPath(); g.moveTo(sp[0]-7,sp[1]-18*FIGH);
+        g.lineTo(wheelP[0]-6,wheelP[1]+2); g.stroke();
+        const levTilt=levering?Math.sin(t*10)*0.35:-0.25;
+        const levBase=proj(fk.x+16,fk.y+13,27);
+        const levTop=[levBase[0]+Math.sin(levTilt)*13,
+                      levBase[1]-Math.cos(levTilt)*13*FIGH];
+        g.strokeStyle=INK; g.lineWidth=4.6;
+        g.beginPath(); g.moveTo(levBase[0],levBase[1]);
+        g.lineTo(levTop[0],levTop[1]); g.stroke();
+        g.strokeStyle='#9aa4ae'; g.lineWidth=2.8;
+        g.beginPath(); g.moveTo(levBase[0],levBase[1]);
+        g.lineTo(levTop[0],levTop[1]); g.stroke();
+        g.strokeStyle=INK; g.lineWidth=6;
+        g.beginPath(); g.moveTo(sp[0]+7,sp[1]-18*FIGH);
+        g.lineTo(levTop[0],levTop[1]+2); g.stroke();
+        g.strokeStyle=shade(drvSeat.color,-0.12); g.lineWidth=4;
+        g.beginPath(); g.moveTo(sp[0]+7,sp[1]-18*FIGH);
+        g.lineTo(levTop[0],levTop[1]+2); g.stroke();
+        g.fillStyle='#b03a28'; g.beginPath();
+        g.arc(levTop[0],levTop[1],3.8,0,7); g.fill(); cut(g,1.2);
+        g.fillStyle='#c69c72'; g.beginPath();
+        g.arc(sp[0],sp[1]-31*FIGH,7,0,7); g.fill(); cut(g,1.4);
+        g.fillStyle='#5a4632'; g.beginPath();
+        g.arc(sp[0],sp[1]-33.5*FIGH,7.2,Math.PI*0.95,Math.PI*2.05);
+        g.fill(); cut(g,1.2);
+        g.fillRect(sp[0]-8.5,sp[1]-34.5*FIGH,17,3);
+      }
+      /* 貨叉乘員：站在棧板上（腳在棧板面），畫在門架/頂棚之後
+         才不會被遮住；升降中隨貨叉高度 */
+      const psDraw=readyPs||(forkBusy?S.commandos[S.mech.fork.passengerIdx]:null);
+      if(psDraw&&psDraw.alive){
+        const pp=proj(psDraw.x,psDraw.y,figureZ(psDraw)+10);
+        drawFigure(g,pp[0],pp[1],psDraw.angle-cam.rot,figurePal(psDraw),
+          {moving:false,walkPh:psDraw.walkPh,seed:psDraw.idx*2.3,
+           maskChip:psDraw.id==='rene'&&!psDraw.disguised,
+           tanks:psDraw.id==='fins',
+           pack:psDraw.id==='hancock'?'#54402a':psDraw.id==='jack'?'#2a4423':null,
+           skin:psDraw.id==='rene'?'#d3ae88':'#c69c72'});
+      }
+      const lampP=proj(fk.x+19,fk.y+38,64);
       g.fillStyle=locked?(Math.sin(t*5)>0?'#e05a3a':'#8c2b1d'):'#7fc46a';
-      g.beginPath(); g.arc(body[0]+17,body[1]-60,3.2,0,7);
+      g.beginPath(); g.arc(lampP[0],lampP[1],3.4,0,7);
       g.fill(); cut(g,1.1);
-      const cabEnd=proj(fk.x+38,fk.y+22,0);
+      /* 電源電纜垂到地面（機關台供電） */
+      const cabS=proj(fk.x+22,fk.y+30,12), cabEnd=proj(fk.x+44,fk.y+44,0);
       g.strokeStyle=INK; g.lineWidth=4;
-      g.beginPath(); g.moveTo(body[0]+22,body[1]-8);
-      g.quadraticCurveTo(body[0]+40,body[1]+4,cabEnd[0],cabEnd[1]);
+      g.beginPath(); g.moveTo(cabS[0],cabS[1]);
+      g.quadraticCurveTo(cabS[0]+18,cabS[1]+12,cabEnd[0],cabEnd[1]);
       g.stroke();
       g.strokeStyle='#2c343c'; g.lineWidth=2.3;
-      g.beginPath(); g.moveTo(body[0]+22,body[1]-8);
-      g.quadraticCurveTo(body[0]+40,body[1]+4,cabEnd[0],cabEnd[1]);
+      g.beginPath(); g.moveTo(cabS[0],cabS[1]);
+      g.quadraticCurveTo(cabS[0]+18,cabS[1]+12,cabEnd[0],cabEnd[1]);
       g.stroke();
       if(locked){
-        g.strokeStyle=INK; g.lineWidth=4.6;
-        g.setLineDash([5,3.4]);
-        g.beginPath(); g.moveTo(mastBot[0]-19,mastBot[1]-36);
-        g.lineTo(mastBot[0]+19,mastBot[1]-24); g.stroke();
-        g.setLineDash([]);
+        const chL=proj(fk.x-16,fk.y-3,32), chR=proj(fk.x+16,fk.y-3,24);
+        g.strokeStyle=INK; g.lineWidth=4.6; g.setLineDash([5,3.4]);
+        g.beginPath(); g.moveTo(chL[0],chL[1]);
+        g.lineTo(chR[0],chR[1]); g.stroke();
         g.strokeStyle='#c8d2da'; g.lineWidth=2.6;
-        g.setLineDash([5,3.4]);
-        g.beginPath(); g.moveTo(mastBot[0]-19,mastBot[1]-36);
-        g.lineTo(mastBot[0]+19,mastBot[1]-24); g.stroke();
+        g.beginPath(); g.moveTo(chL[0],chL[1]);
+        g.lineTo(chR[0],chR[1]); g.stroke();
         g.setLineDash([]);
+        const lk=[(chL[0]+chR[0])/2,(chL[1]+chR[1])/2];
         g.strokeStyle=INK; g.lineWidth=3.4;
-        g.beginPath(); g.arc(mastBot[0],mastBot[1]-32,5,Math.PI,0);
-        g.stroke();
+        g.beginPath(); g.arc(lk[0],lk[1]-2,5,Math.PI,0); g.stroke();
         g.fillStyle='#c9a43e'; g.beginPath();
-        g.roundRect(mastBot[0]-6,mastBot[1]-32,12,11,2);
-        g.fill(); cut(g,1.4);
+        g.roundRect(lk[0]-6,lk[1]-2,12,11,2); g.fill(); cut(g,1.4);
         g.fillStyle='#39414a'; g.beginPath();
-        g.arc(mastBot[0],mastBot[1]-27,1.9,0,7); g.fill();
+        g.arc(lk[0],lk[1]+3,1.9,0,7); g.fill();
       }
-      paperTag(g,base[0],base[1]-78,locked?'堆高機 · 電源被機關鎖住':'堆高機 · 司機操作',
+      const tagP=proj(fk.x,fk.y+4,88);
+      paperTag(g,tagP[0],tagP[1],locked?'堆高機 · 電源被機關鎖住'
+        :seated?'堆高機 · 司機駕駛中':'堆高機 · 司機點車上車',
         {size:11.5,bg:locked?'#d8c8b0':'#e6cf8e',stripe:'#8a6d2f',
          prio:62,cat:'interact',wx:fk.x,wy:fk.y});
     }
-    if(S.m.ropePull&&vis(S.m.ropePull.x,S.m.ropePull.y,110)){
+    if(S.m.ropePull&&vis(S.m.ropePull.x,S.m.ropePull.y,110)&&
+       !shellCovered(S.m.ropePull.x,S.m.ropePull.y)){
       const rp=S.m.ropePull;
       const p=pulse(rp.x,rp.y,0,'rgba(126,200,220,.95)');
       const pb=proj(rp.below.x,rp.below.y,0);
@@ -12957,7 +13442,8 @@ function render(now){
       paperTag(g,p[0],p[1]-30,'屋頂勾索點 · 水鬼放索拉人',
         {size:11.5,bg:'#cfe6ee',stripe:'#2e7a8a',prio:60,cat:'interact',wx:rp.x,wy:rp.y});
     }
-    if(S.m.brokenLadder&&vis(S.m.brokenLadder.x,S.m.brokenLadder.y,110)){
+    if(S.m.brokenLadder&&vis(S.m.brokenLadder.x,S.m.brokenLadder.y,110)&&
+       !shellCovered(S.m.brokenLadder.x,S.m.brokenLadder.y)){
       const bl=S.m.brokenLadder, p=proj(bl.x,bl.y,0);
       /* 固定橫桿＋螺栓（索梯原本掛在這裡） */
       g.lineCap='round';
@@ -12998,7 +13484,8 @@ function render(now){
         ?'鑰匙守衛 · 間諜易容套話':'鑰匙守衛 · 間諜搜身',
         {size:11.5,bg:'#f7e3c2',stripe:'#c9a43e',prio:64,cat:'interact',wx:kg.x,wy:kg.y});
     }
-    if(S.m.roofDeck&&vis(S.m.roofDeck.x+80,S.m.roofDeck.y+24,160)){
+    if(S.m.roofDeck&&vis(S.m.roofDeck.x+80,S.m.roofDeck.y+24,160)&&
+       !shellCovered(S.m.roofDeck.x+80,S.m.roofDeck.y+24)){
       const rd=S.m.roofDeck, p=proj(rd.x+86,rd.y+22,0);
       paperTag(g,p[0],p[1],'山洞機庫屋頂',
         {size:12,stripe:'#5d7a94',prio:40,wx:rd.x+86,wy:rd.y+22});
@@ -13036,6 +13523,7 @@ function render(now){
   /* demolition targets: dynamite bundle card + tag */
   for(const pl of S.plants){
     if(!vis(pl.x,pl.y,90))continue;
+    if(shellCovered(pl.x,pl.y))continue;
     if(!floorVisibleAt(pl.x,pl.y))continue;
     const p=proj(pl.x,pl.y,tierZAt(pl.x,pl.y));
     inkRing(g,p[0],p[1]+6,23+Math.sin(t*4.5)*2,
@@ -13327,7 +13815,8 @@ function render(now){
     g.globalAlpha=1;
   }
   /* prisoner tag */
-  if(pr&&pr.alive&&!pr.aboard&&!pr.freed&&vis(pr.x,pr.y,80)){
+  if(pr&&pr.alive&&!pr.aboard&&!pr.freed&&vis(pr.x,pr.y,80)&&
+     !shellCovered(pr.x,pr.y)){
     const hd=personHead(pr.x,pr.y,unitZ(pr),'stand');
     inkRing(g,hd[2][0],hd[2][1]+3,21,'rgba(146,205,112,.9)',t*0.8);
     paperTag(g,hd[0],hd[1]-13,'戰俘',{size:11.5,stripe:'#5c8a44',prio:64,cat:'interact',wx:pr.x,wy:pr.y});
@@ -13336,8 +13825,7 @@ function render(now){
   for(const e of S.enemies){
     if(!e.alive||e.stunned>0||!vis(e.x,e.y,90))continue;
     if(!unitVisible(e))continue;
-    if(S.m.interior&&(S.roofFade||0)<0.35&&pointInInterior(e.x,e.y,S.m)&&
-       e.state!=='alert')continue;
+    if(shellCovered(e.x,e.y)&&e.state!=='alert')continue;
     const hd=personHead(e.x,e.y,unitZ(e),'stand');
     const p=[hd[0],hd[1]];   /* head top: indicators stack above it */
     if(S.pendingAbility&&S.pendingAbility.kind==='stone'&&aimWorld&&
@@ -13409,7 +13897,7 @@ function render(now){
     const posture=submerged?'submerged':swimming?'swim'
       :c.crouched&&!c.climbing?'crouch':'stand';
     const hd=personHead(c.x,c.y,figureZ(c),posture);
-    const label=c.role+(c.locked?'（被關押）':'')+(c.disguised?'（易容）':'')+(submerged?'（潛水·無聲）':swimming?'（游泳）':'')+(c.climbing?'（攀爬）':c.crouched&&!submerged?'（蹲）':isRunning(c)&&c.queue.length?'（奔跑）':'');
+    const label=c.role+(c.locked?'（被關押）':'')+(c.disguised?'（易容）':'')+(submerged?'（潛水·無聲）':swimming?'（游泳）':'')+(c.climbing?'（攀爬）':c.crouched&&!submerged?'（蹲）':isRunning(c)&&c.queue.length?'（奔跑）':'')+(c.onFork?'（駕駛座）':c.forkReady?'（乘員就緒 ✓）':'');
     const tagHidden=c.idx===S.primary&&S._primaryOccluded;
     if(!tagHidden)paperTag(g,hd[0],hd[1]-13,label,
       {size:11.5,stripe:c.color,bg:S.selected.has(c.idx)?'#eee0b8':CREAM,
@@ -13555,7 +14043,7 @@ function orderPoint(o){
   if(o.type==='grapplePull'){ const tg=S.commandos[o.targetIdx]; return tg?{x:tg.x,y:tg.y}:null; }
   if(o.type==='console'){ const cn=consoleDef(o.consoleId); return cn?{x:cn.x,y:cn.y}:null; }
   if(o.type==='ladder'&&S.m.ladderWinch) return {x:S.m.ladderWinch.x,y:S.m.ladderWinch.y};
-  if(o.type==='forkOp'||o.type==='forkRide'){ const fk=forkliftDef(o.forkId); return fk?{x:fk.x,y:fk.y}:null; }
+  if(o.type==='forkOp'||o.type==='forkRide'||o.type==='forkBoard'){ const fk=forkliftDef(o.forkId); return fk?{x:fk.x,y:fk.y}:null; }
   if(o.type==='unlock'){ const d=gateDef(o.gateId);
     return d?{x:d.approach[0],y:d.approach[1]}:null; }
   if(o.type==='interact'&&S.m.ammoBox)
@@ -13574,9 +14062,9 @@ function worldToScreen(x,y){
 function drawOffscreenArrows(g){
   if(cam.scale<=cam.fit*1.05) return;
   const targets=[];
-  for(const it of S.items) if(!it.taken) targets.push({x:it.x,y:it.y,label:it.label,color:'#6da653'});
-  for(const p of S.plants) if(!p.planted&&!p.exploded) targets.push({x:p.x,y:p.y,label:p.label,color:'#c9862b'});
-  if(S.prisoner&&!S.prisoner.freed) targets.push({x:S.prisoner.x,y:S.prisoner.y,label:'戰俘',color:'#6da653'});
+  for(const it of S.items) if(!it.taken&&!shellCovered(it.x,it.y)) targets.push({x:it.x,y:it.y,label:it.label,color:'#6da653'});
+  for(const p of S.plants) if(!p.planted&&!p.exploded&&!shellCovered(p.x,p.y)) targets.push({x:p.x,y:p.y,label:p.label,color:'#c9862b'});
+  if(S.prisoner&&!S.prisoner.freed&&!shellCovered(S.prisoner.x,S.prisoner.y)) targets.push({x:S.prisoner.x,y:S.prisoner.y,label:'戰俘',color:'#6da653'});
   if(S.prison){ const cur=currentPrisonTarget();
     if(cur&&floorVisibleAt(cur.x,cur.y))
       targets.push({x:cur.x,y:cur.y,label:cur.label,color:'#c9862b'}); }
@@ -13677,7 +14165,7 @@ function selectCommando(i,add){
     duke:'<b>狙擊手：</b>點敵人進行遠程狙擊（彈藥有限）；「觀測敵情」揭露巡邏路線。',
     fins:'<b>水鬼：</b>入水自動俯臥游泳，水中按 C 蹲伏＝潛水（更快、無聲）。魚叉無聲射殺；「魚叉勾索」點勾點建攀爬繩、點物品勾回、屋頂點下方隊友放索拉人。',
     hancock:'<b>工兵：</b>安裝炸藥、拆地雷、投手榴彈；「操作機關」點機關台／電腦開門解鎖。移動慢，注意掩護。',
-    brooklyn:'<b>司機：</b>機槍聲響巨大；點吉普上車駕駛；「操作堆高機」點堆高機再點乘員，貨叉送隊友上高處。',
+    brooklyn:'<b>司機：</b>機槍聲響巨大；點吉普上車駕駛；堆高機比照載具先點車上車，「堆高機升降」上車後才啟用，隊員站上貨叉腳印站位後按升降送上高處。',
     rene:'<b>間諜：</b>先易容再混入據點；套話引開守衛、騙取鑰匙；搬屍先選屍體、再選放置地點。'
   };
   if(S.playing&&!S.planning){
@@ -13696,7 +14184,7 @@ function selectCommando(i,add){
 }
 function refreshSquad(){
   if(!S) return;
-  const selC=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard);
+  const selC=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard&&!c.onFork);
   const runOn=selC.length&&selC.every(c=>isRunning(c));
   const crouchOn=selC.length&&selC.every(c=>c.crouched);
   const rb=$('runBtn'), cb=$('crouchBtn');
@@ -13715,6 +14203,8 @@ function refreshSquad(){
     if(c.locked) st='🔒 被關押 · 待救援';
     else if(!c.alive) st='陣亡';
     else if(c.aboard) st='乘車中'+(S.vehicle&&S.vehicle.driver===c?'（駕駛）':'');
+    else if(c.onFork) st='堆高機駕駛座';
+    else if(c.forkReady) st='貨叉站位就緒 ✓';
     else if(c.carrying) st='搬運屍體中';
     else if(c.disguised) st='易容滲透中';
     else if(c.id==='fins'&&c.inWater) st=c.crouched?'潛水中（快·無聲）':((c.swim||0)>=0.55?'游泳中（水花聲）':'涉水中');
@@ -13732,7 +14222,11 @@ let selSig='';
 function refreshSelPanel(force){
   if(!S) return;
   const c=S.commandos[S.primary];
+  const fkSig=(S.m.forklifts||[]).map(fk=>{
+    const ps=forkPassengerReady(fk);
+    return fk.id+':'+(ps?ps.idx:'-')+':'+(forkLocked()?'L':''); }).join(',');
   const sig=[c.idx,c.ammo,c.grenades,c.minesLeft,c.disguised,c.aboard,c.carrying?1:0,
+    c.onFork||'',fkSig,
     S.pendingAbility?S.pendingAbility.kind:'',c.alive].join('|');
   if(!force&&sig===selSig) return;
   selSig=sig;
@@ -13744,6 +14238,8 @@ function refreshSelPanel(force){
   if(c.id==='hancock') stats+='<span>手榴彈 '+c.grenades+'</span><span>地雷 '+c.minesLeft+'</span>';
   stats+='<span>速度 '+(c.speed>=90?'快':c.speed>=78?'中':'慢')+'</span>';
   if(c.disguised) stats+='<span style="color:var(--red)">易容中</span>';
+  if(c.onFork) stats+='<span>堆高機駕駛座</span>';
+  if(c.forkReady) stats+='<span>貨叉站位就緒 ✓</span>';
   $('selStats').innerHTML=stats;
   const box=$('abilities');
   box.innerHTML='';
@@ -13756,12 +14252,42 @@ function refreshSelPanel(force){
     box.appendChild(b);
     return;
   }
+  if(c.onFork){
+    /* 在堆高機駕駛座：下車（Z）＋堆高機升降（V，此時才啟用） */
+    const fk=forkliftDef(c.onFork);
+    const ps=fk?forkPassengerReady(fk):null;
+    const exitB=document.createElement('button');
+    exitB.className='abtn';
+    exitB.innerHTML='<kbd class="keycap">Z</kbd>下車<small>離開堆高機駕駛座</small>';
+    exitB.title='下車（Z）';
+    exitB.addEventListener('click',()=>exitForklift(c));
+    box.appendChild(exitB);
+    const liftB=document.createElement('button');
+    liftB.className='abtn'+(S.pendingAbility&&
+      S.pendingAbility.kind==='forklift'?' active':'');
+    liftB.innerHTML='<kbd class="keycap">V</kbd>堆高機升降<small>'+
+      (forkLocked()?'電源被機關鎖住'
+        :ps?'乘員就緒 ✓ 送上屋頂':'缺乘員 · 點隊員站上站位')+'</small>';
+    liftB.title='堆高機升降（V）';
+    liftB.addEventListener('click',()=>activateAbility(c,
+      ABILITIES.brooklyn.find(a=>a.id==='forklift')));
+    box.appendChild(liftB);
+    return;
+  }
   ABILITIES[c.id].forEach((ab,ai)=>{
     const b=document.createElement('button');
     b.className='abtn'+(S.pendingAbility&&S.pendingAbility.kind===ab.id?' active':'');
+    let sub=ab.sub, title=ab.label+'（'+ABILITY_KEYS[ai].toUpperCase()+'）';
+    if(ab.id==='forklift'){
+      /* 未上堆高機：升降按鈕灰階 disabled，先上車才啟用 */
+      b.disabled=true;
+      sub=(S.m.forklifts&&S.m.forklifts.length)
+        ?'先讓司機上堆高機':'本關無堆高機';
+      title='堆高機升降（V）— 先讓司機點堆高機上車，上車後才啟用';
+    }
     b.innerHTML='<kbd class="keycap">'+ABILITY_KEYS[ai].toUpperCase()+'</kbd>'+ab.label+
-      '<small>'+ab.sub+'</small>';
-    b.title=ab.label+'（'+ABILITY_KEYS[ai].toUpperCase()+'）';
+      '<small>'+sub+'</small>';
+    b.title=title;
     if(ab.id==='snipe'&&c.ammo<=0) b.disabled=true;
     if(ab.id==='harpoon'&&c.ammo<=0) b.disabled=true;
     if(ab.id==='grenade'&&c.grenades<=0) b.disabled=true;
@@ -13806,7 +14332,7 @@ let joyPlanCalcAt=0;
 const ABILITY_SHORT={knife:'匕首',punch:'拳擊',stone:'投石',carry:'搬屍',
   snipe:'狙擊',observe:'觀測',harpoon:'魚叉',plant:'炸藥',grenade:'手榴彈',
   mine:'地雷',disarm:'拆雷',mg:'機槍',suppress:'壓制',disguise:'易容',
-  syringe:'毒針',distract:'套話',grapple:'勾索',console:'機關',forklift:'堆高機',exit:'下車',crouch:'蹲伏',run:'奔跑'};
+  syringe:'毒針',distract:'套話',grapple:'勾索',console:'機關',forklift:'升降',exit:'下車',crouch:'蹲伏',run:'奔跑'};
 const ABILITY_ICONS={
   knife:'<path d="M5 19L15 9M14 4l6 6-8 2-2-8zM5 19l-1 1"/>',
   punch:'<path d="M7 11V6a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6c0 5-3 8-7 8s-7-3-7-8v-1zM7 11h12"/>',
@@ -13965,14 +14491,17 @@ function touchActionButton(id,label,sub,opts){
 function buildTouchActions(force){
   if(!S) return;
   const c=S.commandos[S.primary];
-  const sig=[c.idx,c.alive,c.aboard,c.ammo,c.grenades,c.minesLeft,
+  const fkReadySig=(S.m.forklifts||[]).map(fk=>{
+    const ps=forkPassengerReady(fk); return ps?ps.idx:'-'; }).join(',');
+  const sig=[c.idx,c.alive,c.aboard,c.onFork||'',fkReadySig,
+    c.ammo,c.grenades,c.minesLeft,
     S.pendingAbility?S.pendingAbility.kind+':'+S.pendingAbility.commando:'',
     S.vehicle&&S.vehicle.driver===c?'driver':''].join('|');
   const box=$('touchActions');
   if(!force&&sig===touchActionSig){
     /* posture toggles sync in place so a held button is never rebuilt */
     const sel=[...S.selected].map(i=>S.commandos[i])
-      .filter(q=>q.alive&&!q.aboard);
+      .filter(q=>q.alive&&!q.aboard&&!q.onFork);
     const crouchOn=sel.length&&sel.every(q=>q.crouched);
     const runOn=sel.length&&sel.every(q=>isRunning(q));
     box.querySelectorAll('[data-posture]').forEach(b=>{
@@ -13989,21 +14518,37 @@ function buildTouchActions(force){
     box.appendChild(touchActionButton('exit','下車',
       '離開'+(S.vehicle?S.vehicle.label:'載具'),
       {onClick:()=>{ exitVehicle(c); refreshTouchHud(true); }}));
+  }else if(c.onFork){
+    box.appendChild(touchActionButton('exit','下車','離開堆高機駕駛座',
+      {onClick:()=>{ exitForklift(c); refreshTouchHud(true); }}));
+    const fk=forkliftDef(c.onFork);
+    const ps=fk?forkPassengerReady(fk):null;
+    box.appendChild(touchActionButton('forklift','升降',
+      forkLocked()?'電源被機關鎖住'
+        :ps?'乘員就緒，送上屋頂':'缺乘員，點隊員站上站位',{
+        active:!!(S.pendingAbility&&S.pendingAbility.kind==='forklift'&&
+          S.pendingAbility.commando===c.idx),
+        disabled:!c.alive,
+        onClick:()=>{ activateAbility(c,
+          ABILITIES.brooklyn.find(a=>a.id==='forklift'));
+          refreshTouchHud(true); }}));
   }else{
     for(const ab of ABILITIES[c.id]){
       const lacking=(ab.id==='snipe'||ab.id==='harpoon')&&c.ammo<=0||
         ab.id==='grenade'&&c.grenades<=0||ab.id==='mine'&&c.minesLeft<=0;
+      const forkOff=ab.id==='forklift';
       box.appendChild(touchActionButton(ab.id,ABILITY_SHORT[ab.id]||ab.label,
-        ab.sub,{
+        forkOff?((S.m.forklifts&&S.m.forklifts.length)
+          ?'先讓司機上堆高機':'本關無堆高機'):ab.sub,{
           active:!!(S.pendingAbility&&S.pendingAbility.kind===ab.id&&
             S.pendingAbility.commando===c.idx),
-          disabled:!c.alive||lacking,
+          disabled:!c.alive||lacking||forkOff,
           onClick:()=>{ activateAbility(c,ab); refreshTouchHud(true); }
         }));
     }
   }
   const sel=[...S.selected].map(i=>S.commandos[i])
-    .filter(q=>q.alive&&!q.aboard);
+    .filter(q=>q.alive&&!q.aboard&&!q.onFork);
   box.appendChild(touchActionButton('crouch','蹲伏','蹲伏／起身切換',{
     posture:'crouch',disabled:!sel.length,
     postureOn:!!(sel.length&&sel.every(q=>q.crouched)),
@@ -14063,7 +14608,8 @@ function refreshTouchHud(force){
   if(!joyInput.active){
     const c=S.commandos[S.primary];
     $('joyKnob').textContent=c.aboard
-      ?(S.vehicle&&S.vehicle.driver===c?'駕駛':'乘車'):c.role;
+      ?(S.vehicle&&S.vehicle.driver===c?'駕駛':'乘車')
+      :c.onFork?'堆高機':c.role;
     $('joyLabel').textContent=S.planning
       ?'計劃：推搖桿預覽移動段，放開排入'
       :(c.id==='fins'&&c.inWater)
@@ -14322,6 +14868,26 @@ function activateAbility(c,ab){
   if(!c.alive){ addLog(c.role+' 已陣亡，無法行動。','warn'); sfx.bad(); return; }
   if(c.locked){ addLog(c.role+'被關押中，無法行動。','warn'); sfx.bad(); return; }
   audio();
+  if(ab.id==='forklift'){
+    /* 堆高機升降：未上車按鈕 disabled（熱鍵按到給提示）；
+       上車後才啟用——乘員就緒直接升起，缺乘員進點選乘員 */
+    if(!c.onFork){
+      const hasFork=S.m.forklifts&&S.m.forklifts.length;
+      setHint(hasFork
+        ?'<b>先讓司機上堆高機</b>——點堆高機，司機走過去上車坐進駕駛座後，「堆高機升降」才啟用。'
+        :'<b>本關沒有堆高機。</b>');
+      addLog(hasFork?'堆高機升降未啟用——司機先上堆高機。':'本關沒有堆高機。','warn');
+      floater(c.x,c.y-28,hasFork?'先上堆高機':'無堆高機','#e08a6e');
+      sfx.bad(); return;
+    }
+    const fk=forkliftDef(c.onFork);
+    if(S.pendingAbility&&S.pendingAbility.kind==='forklift'&&
+       !(fk&&forkPassengerReady(fk))){
+      S.pendingAbility=null; sfx.click(); refreshSelPanel(true);
+      setHint('<b>堆高機升降</b>已取消選乘員。'); return;
+    }
+    sfx.click(); forkLiftPress(c); return;
+  }
   /* pressing the same targeted ability again cancels aiming */
   if(ab.target&&S.pendingAbility&&S.pendingAbility.kind===ab.id&&
      S.pendingAbility.commando===c.idx){
@@ -14357,11 +14923,6 @@ function activateAbility(c,ab){
     }
     if(ab.id==='console'){
       setHint('<b>操作機關：</b>點機關台／電腦終端標記，工兵會走近操作（進度條）觸發開門／解鎖。（Esc／右鍵取消）');
-      refreshSelPanel(true); return;
-    }
-    if(ab.id==='forklift'){
-      S.pendingAbility.stage='fork';
-      setHint('<b>操作堆高機（1/2）：</b>點堆高機標記。（Esc／右鍵取消）');
       refreshSelPanel(true); return;
     }
     if(ab.id==='stone'){
@@ -14471,25 +15032,18 @@ function resolvePending(wx,wy,shift,sx,sy){
     sfx.order(); return;
   }
   if(kind==='forklift'){
-    if(p.stage==='fork'){
-      const hit=pickAt(sx,sy,S.m.forklifts||[],56,-14);
-      if(!hit){ setHint('<b>操作堆高機（1/2）：</b>未點中堆高機——點堆高機標記。（Esc 取消）');
-        sfx.bad(); return; }
-      if(S.mi===6&&!S.mech.consoles.hangarGate){
-        setHint('<b>堆高機電源被機關鎖住</b>——先由工兵（4）鑽岩縫進機庫操作機關台開大門解鎖。');
-        addLog('堆高機電源未解鎖。','warn'); sfx.bad();
-        S.pendingAbility=null; refreshSelPanel(true); return; }
-      p.stage='passenger'; p.forkId=hit.id; sfx.click();
-      setHint('<b>操作堆高機（2/2）：</b>點一名乘員（司機留在地面操作，不能載自己）——乘員會站上貨叉，司機操作送他上屋頂。（Esc／右鍵取消）');
-      refreshSelPanel(true); return;
-    }
-    S.pendingAbility=null; refreshSelPanel(true);
+    /* 司機已在駕駛座、缺乘員時點選乘員：乘員走去站上貨叉
+       腳印站位，就緒後司機再按「堆高機升降」（計劃模式則
+       直接排入升降指令，同步執行時自動等乘員就緒） */
     const ps=pickCommandoAt(sx,sy);
-    if(!ps||ps.id==='brooklyn'){
-      setHint('<b>操作堆高機：</b>乘員不能是司機本人——點其他隊員當乘員。'); sfx.bad(); return; }
+    if(!ps||ps.id==='brooklyn'||ps.aboard||onRoofDeck(ps)){
+      setHint('<b>缺乘員：</b>點一名隊員（不能是司機本人），他會站上貨叉腳印站位。（Esc 取消）');
+      sfx.bad(); return; }
+    S.pendingAbility=null; refreshSelPanel(true);
     giveOrder(ps,{type:'forkRide',forkId:p.forkId},shift);
-    giveOrder(c,{type:'forkOp',forkId:p.forkId,passengerIdx:ps.idx},shift);
-    setHint('<b>堆高機：</b>'+ps.role+'站上貨叉，司機操作送他上屋頂。');
+    if(S.planning)
+      giveOrder(c,{type:'forkOp',forkId:p.forkId,passengerIdx:ps.idx},true);
+    setHint('<b>堆高機：</b>'+ps.role+'前往站上貨叉<b>腳印站位</b>，就緒打勾後司機再按「堆高機升降」（V）送他上屋頂。');
     sfx.order(); return;
   }
   if(kind==='grapple'){
@@ -14726,14 +15280,25 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     }
     const fkHit=pickAt(sx,sy,S.m.forklifts||[],52,-14);
     if(fkHit){
-      if(S.mi===6&&!S.mech.consoles.hangarGate){
-        setHint('<b>堆高機電源被機關鎖住</b>——工兵先操作機關台開大門解鎖。'+mechStageHint());
-        sfx.bad(); return; }
       const drv=commandoById('brooklyn');
+      const standClick=Math.hypot(wx-fkHit.stand.x,wy-fkHit.stand.y)<=34;
+      /* 選著其他隊員點貨叉站位：他走去站上腳印站位就緒 */
+      if(standClick&&primary.id!=='brooklyn'&&primary.alive&&
+         !primary.aboard&&!onRoofDeck(primary)&&sel.length===1){
+        giveOrder(primary,{type:'forkRide',forkId:fkHit.id},shift);
+        setHint('<b>貨叉站位：</b>'+primary.role+'前往站上腳印站位，就緒打勾後司機按「堆高機升降」送他上屋頂。');
+        sfx.order(); return;
+      }
       selectCommando(drv.idx,false);
-      S.pendingAbility={kind:'forklift',commando:drv.idx,stage:'passenger',forkId:fkHit.id};
-      setHint('<b>操作堆高機（2/2）：</b>點一名乘員，司機操作貨叉送他上屋頂（先送水鬼）。（Esc 取消）');
-      refreshSelPanel(true); sfx.click(); return;
+      if(drv.onFork===fkHit.id){
+        /* 司機已在駕駛座點車＝按升降（就緒升起／缺乘員選人） */
+        forkLiftPress(drv); refreshSelPanel(true); return;
+      }
+      giveOrder(drv,{type:'forkBoard',forkId:fkHit.id},shift);
+      setHint(forkLocked()
+        ?'<b>上堆高機：</b>司機前往上車坐進駕駛座；但電源被機關鎖住，工兵先操作機關台開大門解鎖。'+mechStageHint()
+        :'<b>上堆高機：</b>司機走過去上車坐進駕駛座（上車後「堆高機升降」才啟用）；隊員站上貨叉腳印站位，就緒後按升降送上屋頂。');
+      sfx.order(); return;
     }
     if(S.m.ropePull&&pickAt(sx,sy,[S.m.ropePull],44,-12)){
       const fins=commandoById('fins');
@@ -14801,9 +15366,22 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     }
   }
   if(plant&&plant.id==='crack'&&S.prison){ orderPrisonPlant(shift); return; }
+  /* 點貨叉站位附近地面（單選隊員）＝站上站位，自動吸附就緒 */
+  if(!enemy&&!rightBtn&&sel.length===1&&primary.id!=='brooklyn'&&
+     primary.alive&&!primary.aboard&&!onRoofDeck(primary)&&
+     (S.m.forklifts||[]).length){
+    const fkNear=(S.m.forklifts||[]).find(fk=>
+      Math.hypot(wx-fk.stand.x,wy-fk.stand.y)<=30&&
+      !(S.mech.fork&&S.mech.fork.forkId===fk.id));
+    if(fkNear){
+      giveOrder(primary,{type:'forkRide',forkId:fkNear.id},shift);
+      setHint('<b>貨叉站位：</b>'+primary.role+'站上腳印站位，就緒打勾後司機按「堆高機升降」送他上屋頂。');
+      sfx.order(); return;
+    }
+  }
   const groundMove=!enemy&&!item&&!plant&&!mine&&!barrel&&!prisonerHit&&!vehicleHit;
   let primaryRoute=null, primaryFrom=null, primaryTarget=null;
-  if(groundMove&&!primary.aboard){
+  if(groundMove&&!primary.aboard&&!primary.onFork){
     const psi=Math.max(0,sel.indexOf(primary));
     const poff=FORMATION[psi%FORMATION.length];
     primaryTarget={x:clamp(wx+poff[0],16,W-16),y:clamp(wy+poff[1],16,H-16)};
@@ -14827,7 +15405,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
   }
   let issued=0;
   sel.forEach((c,si)=>{
-    if(c.aboard) return;
+    if(c.aboard||c.onFork) return;
     const off=FORMATION[si%FORMATION.length];
     let order=null;
     if(enemy) order={type:'attack',enemyId:enemy.id,kind:smartKind(c)};
@@ -14877,6 +15455,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
         '），檢視樓層會自動跟隨。');
     }
   }
+  else if(primary.onFork) setHint('<b>司機在堆高機駕駛座：</b>按「堆高機升降」（V）送乘員上屋頂，或按 Z 下車。');
   else if(primary.aboard) setHint('<b>乘車中：</b>先按 Z 下車，或選取司機駕駛載具。');
 }
 
@@ -15096,7 +15675,8 @@ function updateInteriorTransition(rawDt){
   }
   if(!S.m.interior) return;
   const inn=S.m.interior;
-  const insideC=S.commandos.find(c=>c.alive&&!c.aboard&&pointInInterior(c.x,c.y,S.m));
+  const insideC=S.commandos.find(c=>c.alive&&
+    (pointInInterior(c.x,c.y,S.m)||onRoofDeck(c)));
   const inside=!!insideC;
   const target=inside?1:0;
   if(S.roofFade!==target){
@@ -15117,7 +15697,7 @@ function updateInteriorTransition(rawDt){
         if(kind==='cave'){
           addLog('進入山洞——岩頂淡出，洞內一覽無遺。','good');
           setHint(S.mi===6
-            ?'<b>山洞機庫：</b>岩頂已淡出、鏡頭拉近。直升機停在洞廳停機坪，點直升機全員上機（司機必須駕駛），全員上機後自動起飛。低矮隧道內必須蹲伏，進洞廳才能起身；岩柱與岩隔完全擋視線。'
+            ?'<b>山洞機庫：</b>岩頂已淡出、鏡頭拉近。直升機停在機庫屋頂停機坪：司機上堆高機、隊員站貨叉站位送上屋頂，全員上機後自動起飛。低矮岩縫必須蹲伏，進洞廳才能起身；岩壁完全擋視線。'
             :'<b>洞內：</b>岩頂與上層岩壁已淡出、鏡頭拉近。岩柱與岩隔完全擋視線，彈藥箱後方是死角；洞口與岩縫是真開口，視線可穿、岩壁照常擋。全員離開山洞後岩頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
         }else if(kind==='fort'){
           addLog('進入堡壘——屋頂淡出，內院與房間一覽無遺。','good');
@@ -15522,6 +16102,12 @@ function abilityHotkey(i){
   if(!S||!S.playing||S.over)return;
   const c=S.commandos[S.primary];
   if(c.aboard){ if(i===0)exitVehicle(c); return; }
+  if(c.onFork){
+    if(i===0)exitForklift(c);
+    else if(i===2)activateAbility(c,
+      ABILITIES.brooklyn.find(a=>a.id==='forklift'));
+    return;
+  }
   const ab=ABILITIES[c.id][i];
   if(ab)activateAbility(c,ab);
 }
@@ -15544,7 +16130,7 @@ function updateAimUI(){
     const stg=S.pendingAbility.stage;
     txt=c.role+'「'+(ab?ab.label:S.pendingAbility.kind)+'」'+
       (S.pendingAbility.kind==='carry'?(stg==='corpse'?'（1/2）點選要搬的屍體':'（2/2）點地面選放置地點'):
-       S.pendingAbility.kind==='forklift'?(stg==='fork'?'（1/2）點堆高機':'（2/2）點乘員'):
+       S.pendingAbility.kind==='forklift'?'缺乘員 — 點隊員站上貨叉站位':
        '瞄準中 — 點目標執行')+'，'+
       (touchHudOn?'再點一次動作鈕取消':'Esc／右鍵取消');
     if(AIM_RANGES[S.pendingAbility.kind]){
@@ -15705,7 +16291,7 @@ function togglePause(){
 }
 function toggleCrouch(){
   if(!S||!S.playing) return;
-  const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard&&!c.locked);
+  const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard&&!c.onFork&&!c.locked);
   const target=!sel.every(c=>c.crouched);
   let blockedStand=false;
   for(const c of sel){
@@ -15748,7 +16334,7 @@ function setShiftHeld(on){
 }
 function toggleRun(){
   if(!S||!S.playing) return;
-  const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard&&!c.locked);
+  const sel=[...S.selected].map(i=>S.commandos[i]).filter(c=>c.alive&&!c.aboard&&!c.onFork&&!c.locked);
   if(!sel.length) return;
   const target=!sel.every(c=>c.running);
   for(const c of sel){
@@ -16031,7 +16617,8 @@ function serializeSave(){
       x:r1(c.x),y:r1(c.y),angle:r1(c.angle),hp:r1(c.hp),alive:!!c.alive,
       crouched:!!c.crouched,disguised:!!c.disguised,running:!!c.running,
       ammo:c.ammo,grenades:c.grenades,minesLeft:c.minesLeft,
-      aboard:!!c.aboard,inWater:!!c.inWater,swim:r1(c.swim||0),locked:!!c.locked,
+      aboard:!!c.aboard,onFork:c.onFork||null,forkReady:c.forkReady||null,
+      inWater:!!c.inWater,swim:r1(c.swim||0),locked:!!c.locked,
       floor:(typeof c.floor==='number'?c.floor:floorOf(c.x,c.y)),
       carrying:c.carrying?c.carrying.id:null,
       observeAt:c.observeAt||0,stoneAt:c.stoneAt||0,warned:!!c.warned,
@@ -16084,7 +16671,9 @@ function serializeSave(){
     boat:S.boat?{phase:S.boat.phase,t:r1(S.boat.t||0)}:null,
     mech:S.mech?{ropes:Object.assign({},S.mech.ropes),
       ladderDown:!!S.mech.ladderDown,
-      consoles:Object.assign({},S.mech.consoles),key:!!S.mech.key}:null,
+      consoles:Object.assign({},S.mech.consoles),key:!!S.mech.key,
+      forkDriver:(typeof S.mech.forkDriver==='number'
+        ?S.mech.forkDriver:null)}:null,
     patrol:S.patrol?{s:r1(S.patrol.s||0),detect:r1(S.patrol.detect||0)}:null,
     floorManual:(S.floorManual===undefined?null:S.floorManual),
     footprints:S.footprints.filter(p=>S.time-p.t0<p.life).slice(-400)
@@ -16166,6 +16755,8 @@ function applySave(d){
     S.mech.ladderT=S.mech.ladderDown?1:0;
     S.mech.consoles=Object.assign({},d.mech.consoles||{});
     S.mech.key=!!d.mech.key;
+    S.mech.forkDriver=(typeof d.mech.forkDriver==='number'
+      ?d.mech.forkDriver:null);
     S.mech.lift=null; S.mech.fork=null;
     S._occKey=null; S._solidKey=null; S._gridCache=null;
   }
@@ -16200,7 +16791,8 @@ function applySave(d){
     Object.assign(c,{x:sc.x,y:sc.y,angle:sc.angle,hp:sc.hp,alive:sc.alive,
       crouched:sc.crouched,disguised:sc.disguised,running:sc.running,
       ammo:sc.ammo,grenades:sc.grenades,minesLeft:sc.minesLeft,
-      aboard:sc.aboard,inWater:sc.inWater,swim:sc.swim||0,
+      aboard:sc.aboard,onFork:sc.onFork||null,forkReady:sc.forkReady||null,
+      inWater:sc.inWater,swim:sc.swim||0,
       observeAt:sc.observeAt||0,stoneAt:sc.stoneAt||0,warned:!!sc.warned,
       queue:sc.queue||[],planQueue:sc.planQueue||[],
       floor:(typeof sc.floor==='number'?sc.floor:floorOf(sc.x,sc.y)),
@@ -16210,6 +16802,18 @@ function applySave(d){
       enemyById[sc.carrying])?enemyById[sc.carrying]:null;
     if(c.carrying){ c.carrying.x=c.x; c.carrying.y=c.y; }
   });
+  /* 堆高機狀態還原校驗：駕駛座／站位就緒只在對應堆高機存在時保留 */
+  if(S.mech){
+    let seated=null;
+    for(const c of S.commandos){
+      if(c.onFork&&!forkliftDef(c.onFork)) c.onFork=null;
+      if(c.forkReady&&!forkliftDef(c.forkReady)) c.forkReady=null;
+      if(c.onFork) seated=c;
+    }
+    S.mech.forkDriver=seated?seated.idx:null;
+    if(seated){ const fk=forkliftDef(seated.onFork);
+      seated.x=fk.x; seated.y=fk.y+18; seated.angle=-Math.PI/2; }
+  }
   d.enemies.forEach((se,i)=>{
     const e=S.enemies[i];
     if(e&&se.target!==null&&se.target!==undefined&&S.commandos[se.target])

@@ -582,6 +582,260 @@
   kbd.keycap{border-color:#7a6c4c}
   @media (prefers-reduced-motion:reduce){
     details.keysDetails summary::after{transition:none} }
+
+  /* ===== touch HUD: joystick + thumb cluster + squad strip =====
+     Small screens / coarse pointers (or the manual 搖桿 toggle) get a
+     resident thumb-zone HUD so the detail panel never has to be opened
+     just to move, switch operative, or fire an ability. The aside
+     becomes a half-screen detail drawer that stays clear of the
+     joystick (bottom-left) and the action cluster (bottom-right).
+     Desktop layout and mouse/keyboard controls are untouched. */
+  #touchHud{display:none}
+  #detailHead,#secTouchInfo{display:none}
+  body.touch-hud{
+    --touch-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + .55rem);
+    --touch-left:max(.55rem,env(safe-area-inset-left,0px));
+    --touch-right:max(.55rem,env(safe-area-inset-right,0px));
+    --touch-top:calc(env(safe-area-inset-top,0px) + .5rem);
+  }
+  body.touch-hud header{display:none}
+  body.touch-hud #app{height:100dvh;min-height:0}
+  body.touch-hud #main{flex-direction:row}
+  body.touch-hud #stageWrap{flex:1 1 auto;min-width:0;min-height:0}
+  body.touch-hud #touchHud{display:block;position:absolute;inset:0;z-index:6;
+    pointer-events:none;font-size:.8rem}
+  #stageWrap:has(.overlay.on) #touchHud{display:none}
+  body.touch-hud #hintBar,body.touch-hud #hintOpenBtn{display:none!important}
+  body.touch-hud #planBanner{display:none}
+  body.touch-hud #aimBanner{
+    top:calc(var(--touch-top) + 3.35rem);max-width:calc(100% - 1rem);
+    white-space:normal;text-align:center;line-height:1.35}
+  /* camera steppers shrink into a right-edge stack under the top bar;
+     pinch / twist gestures remain the primary camera control */
+  body.touch-hud #pitchCtl,body.touch-hud #rotCtl,body.touch-hud #zoomCtl{
+    right:var(--touch-right);bottom:auto;gap:.3rem}
+  body.touch-hud #pitchCtl{top:calc(var(--touch-top) + 3.35rem)}
+  body.touch-hud #rotCtl{top:calc(var(--touch-top) + 6.05rem)}
+  body.touch-hud #zoomCtl{top:calc(var(--touch-top) + 8.75rem)}
+  body.touch-hud #pitchCtl button,body.touch-hud #rotCtl button,
+  body.touch-hud #zoomCtl button{width:2.55rem;height:2.55rem;min-height:2.55rem;
+    background-color:rgba(34,45,49,.88)}
+  /* --- compact top status row --- */
+  #touchTop{position:absolute;top:var(--touch-top);left:var(--touch-left);
+    right:var(--touch-right);display:flex;align-items:center;gap:.32rem;
+    pointer-events:auto;padding:.3rem .35rem;border:2px solid var(--click-edge);
+    border-radius:3px;background-color:rgba(34,45,49,.9);background-image:var(--fibre);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28)}
+  #touchMission{font-family:"Noto Serif TC",serif;font-weight:900;font-size:.9rem;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+    flex:1 1 auto;padding:0 .25rem}
+  .touchTopBtn,.touchPill{flex:none;min-height:2.75rem;border-radius:3px;
+    font:inherit;font-weight:900;white-space:nowrap}
+  .touchTopBtn{border:2px solid var(--click-edge);color:var(--ink);
+    background-color:var(--paper2);
+    background-image:linear-gradient(180deg,rgba(255,246,224,.10),rgba(255,246,224,0) 45%),var(--fibre);
+    box-shadow:2.5px 2.5px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);
+    padding:.3rem .5rem;cursor:pointer;touch-action:none;user-select:none;
+    -webkit-user-select:none;-webkit-touch-callout:none}
+  .touchTopBtn:active{transform:translate(2px,2px) scale(.985);filter:brightness(1.22);
+    box-shadow:1px 1px 0 var(--shadow)}
+  .touchTopBtn[aria-pressed="true"],.touchTopBtn.on{background-color:#4a6636;color:#f6efce}
+  .touchTopBtn.planOn{background-color:var(--red);color:#fff6e0}
+  .touchPill{display:flex;align-items:center;padding:.3rem .45rem;
+    border:2px solid var(--info-edge);background:rgba(24,32,36,.92);color:var(--ink)}
+  #touchAlert[data-level="0"]{background:#2c4a34;color:#cfe6bc}
+  #touchAlert[data-level="1"]{background:#5c4a1e;color:#f2dc9a}
+  #touchAlert[data-level="2"]{background:#6e3f1c;color:#f6c98a}
+  #touchAlert[data-level="3"]{background:var(--red);color:#fff6e0}
+  #touchTimer{font-family:"Black Ops One",sans-serif;font-size:.78rem}
+  #touchExecBtn{position:absolute;top:calc(var(--touch-top) + 6.1rem);left:50%;
+    transform:translateX(-50%);display:none;pointer-events:auto;min-height:3rem;
+    white-space:nowrap;max-width:calc(100vw - 1rem);
+    padding:.55rem 1.2rem;border:2px solid #ffd98a;border-radius:3px;
+    background:var(--red);color:#fff6e0;font:inherit;font-weight:900;
+    letter-spacing:.12em;cursor:pointer;touch-action:none;
+    box-shadow:3px 3px 0 var(--shadow),inset 0 0 0 2px rgba(255,217,138,.55)}
+  #touchExecBtn.on{display:block}
+  #touchExecBtn:active{transform:translateX(-50%) translate(2px,2px) scale(.985);
+    filter:brightness(1.18)}
+  /* --- virtual joystick (bottom-left thumb) --- */
+  #joyWrap{position:absolute;left:var(--touch-left);
+    bottom:calc(var(--touch-bottom) + 4.65rem);width:8.25rem;height:8.25rem;
+    pointer-events:auto;touch-action:none;user-select:none;
+    -webkit-user-select:none;-webkit-touch-callout:none}
+  #joystick{position:absolute;inset:0;border-radius:50%;cursor:grab;
+    border:2.5px solid var(--click-edge);
+    background:radial-gradient(circle,rgba(24,32,36,.34) 0 34%,rgba(24,32,36,.5) 35% 66%,rgba(24,32,36,.68) 67% 100%);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.3)}
+  #joystick:active{cursor:grabbing}
+  .joyRing{position:absolute;left:50%;top:50%;border-radius:50%;
+    transform:translate(-50%,-50%);pointer-events:none;
+    border:2px dashed rgba(216,198,144,.42)}
+  .joyRing.rCrouch{width:3.1rem;height:3.1rem;border-color:rgba(127,176,201,.55)}
+  .joyRing.rWalk{width:5.5rem;height:5.5rem;border-color:rgba(138,168,100,.55)}
+  .joyRing.rRun{width:7.55rem;height:7.55rem;border-color:rgba(224,168,62,.5)}
+  #joystick[data-segment="crouch"] .rCrouch{border-style:solid;border-color:#9fd0e8;
+    box-shadow:0 0 0 3px rgba(127,176,201,.28)}
+  #joystick[data-segment="walk"] .rWalk{border-style:solid;border-color:#b7d18a;
+    box-shadow:0 0 0 3px rgba(138,168,100,.3)}
+  #joystick[data-segment="run"] .rRun{border-style:solid;border-color:#ffd98a;
+    box-shadow:0 0 0 3px rgba(224,168,62,.34)}
+  .joySegLabel{position:absolute;pointer-events:none;font-size:.66rem;
+    font-weight:900;letter-spacing:.08em;color:var(--muted);
+    text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  .joySegLabel.run{top:.28rem;left:50%;transform:translateX(-50%);color:#f0c979}
+  .joySegLabel.walk{right:.42rem;top:50%;transform:translateY(-50%);color:#b7d18a}
+  .joySegLabel.crouch{left:.55rem;bottom:1.05rem;color:#9fd0e8}
+  #joyKnob{position:absolute;left:50%;top:50%;width:3.55rem;height:3.55rem;
+    margin:-1.775rem 0 0 -1.775rem;border-radius:50%;pointer-events:none;
+    border:2.5px solid var(--click-edge);
+    background-color:rgba(53,67,74,.94);
+    background-image:linear-gradient(180deg,rgba(255,246,224,.16),rgba(255,246,224,0) 48%),var(--fibre);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.35);
+    display:grid;place-items:center;color:var(--ink);
+    font-size:.72rem;font-weight:900;letter-spacing:.06em;text-align:center;
+    line-height:1.15;padding:.2rem}
+  #joystick[data-segment="crouch"] #joyKnob{border-color:#9fd0e8;background-color:rgba(43,72,88,.95)}
+  #joystick[data-segment="walk"] #joyKnob{border-color:#b7d18a;background-color:rgba(62,82,48,.95)}
+  #joystick[data-segment="run"] #joyKnob{border-color:#ffd98a;background-color:rgba(112,66,28,.96);color:#fff6e0}
+  #joyLabel{position:absolute;left:0;bottom:.12rem;width:100%;
+    pointer-events:none;padding:.18rem .25rem;border-radius:999px;
+    border:1.5px solid var(--info-edge);background:rgba(16,24,29,.92);
+    color:var(--ink);font-size:.66rem;font-weight:900;letter-spacing:.03em;
+    text-align:center;line-height:1.25}
+  /* --- action cluster (bottom-right thumb) --- */
+  #touchActions{position:absolute;right:var(--touch-right);
+    bottom:calc(var(--touch-bottom) + 4.65rem);width:11.75rem;
+    display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.38rem;
+    pointer-events:auto}
+  .touchAct{width:3.65rem;height:3.65rem;min-height:3.65rem;flex:none;
+    border-radius:50%;border:2.5px solid var(--click-edge);cursor:pointer;
+    background-color:rgba(42,54,59,.93);color:var(--ink);font:inherit;
+    background-image:linear-gradient(180deg,rgba(255,246,224,.12),rgba(255,246,224,0) 46%),var(--fibre);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.3);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.05rem;padding:.25rem;touch-action:none;user-select:none;
+    -webkit-user-select:none;-webkit-touch-callout:none}
+  .touchAct svg{width:1.35rem;height:1.35rem;flex:none}
+  .touchAct span{font-size:.68rem;font-weight:900;line-height:1.05;letter-spacing:.02em}
+  .touchAct:active{transform:translate(2px,2px) scale(.96);filter:brightness(1.24);
+    box-shadow:1px 1px 0 var(--shadow)}
+  .touchAct.active{background-color:var(--red);color:#fff6e0;border-color:#ffd98a;
+    box-shadow:3px 3px 0 rgba(217,79,51,.55),inset 0 0 0 2px rgba(255,217,138,.7)}
+  .touchAct.postureOn{background-color:#4a6636;color:#f6efce;border-color:#b7d18a}
+  .touchAct:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.8);
+    box-shadow:none;border-color:var(--info-edge);
+    background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.25) 0 7px,transparent 7px 14px)}
+  /* --- squad strip (bottom, always reachable) --- */
+  #touchSquad{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:var(--touch-bottom);display:flex;gap:.35rem;pointer-events:auto;
+    padding:.3rem;border:2px solid var(--click-edge);border-radius:3px;
+    background-color:rgba(34,45,49,.9);background-image:var(--fibre);
+    box-shadow:3px 3px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.25)}
+  .touchMate{position:relative;width:3.35rem;height:3.55rem;min-height:3.55rem;
+    flex:none;border:2px solid var(--click-edge);border-radius:3px;cursor:pointer;
+    background-color:rgba(42,54,59,.95);color:var(--ink);font:inherit;
+    background-image:linear-gradient(180deg,rgba(255,246,224,.1),rgba(255,246,224,0) 45%),var(--fibre);
+    box-shadow:2.5px 2.5px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.28);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.12rem;padding:.22rem .12rem;touch-action:none;user-select:none;
+    -webkit-user-select:none;-webkit-touch-callout:none}
+  .touchMate:active{transform:translate(2px,2px) scale(.97);filter:brightness(1.22);
+    box-shadow:1px 1px 0 var(--shadow)}
+  .touchMate .avatar{width:1.75rem;height:1.75rem}
+  .touchMate .avatar svg{width:1.15rem;height:1.15rem}
+  .touchMate .mateRole{font-size:.66rem;font-weight:900;line-height:1;white-space:nowrap}
+  .touchMate .mateHp{width:88%;height:.32rem;border:1px solid var(--info-edge);
+    background:rgba(0,0,0,.4);overflow:hidden}
+  .touchMate .mateHp i{display:block;height:100%;background:#7ab54e}
+  .touchMate .mateHp i.low{background:var(--red)}
+  .touchMate.sel{border-color:var(--amber);background-color:rgba(53,67,74,.97);
+    box-shadow:3px 3px 0 rgba(224,168,62,.55),inset 0 0 0 2px rgba(224,168,62,.65)}
+  .touchMate.primary{outline:2px solid #fff6e0;outline-offset:1px}
+  .touchMate.sel::after{content:"✓";position:absolute;top:-.42rem;right:-.42rem;
+    width:1.15rem;height:1.15rem;display:grid;place-items:center;border-radius:50%;
+    background:var(--amber);color:#241c10;font-weight:900;font-size:.74rem;
+    border:1.5px solid var(--ink)}
+  .touchMate.dead{opacity:.5;filter:grayscale(1);box-shadow:none;
+    border-color:var(--info-edge);
+    background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.25) 0 7px,transparent 7px 14px)}
+  .mateDot{position:absolute;top:.22rem;left:.22rem;width:.62rem;height:.62rem;
+    border-radius:50%;border:1.5px solid rgba(10,16,20,.85);display:none}
+  .mateDot.hurt{display:block;background:var(--amber)}
+  .mateDot.critical{display:block;background:var(--red)}
+  .mateDot.alert{display:block;background:var(--red);
+    box-shadow:0 0 0 3px rgba(217,79,51,.35)}
+  .mateDot.busy{display:block;background:#9fd0e8}
+  #touchAllBtn .allGlyph{font-family:"Black Ops One",sans-serif;font-size:1rem;
+    line-height:1;color:var(--khaki)}
+  /* --- detail drawer: half screen, clear of both thumbs --- */
+  body.touch-hud aside{position:fixed;z-index:8;
+    top:calc(var(--touch-top) + 3.6rem);left:50%;right:auto;
+    width:min(640px,calc(100vw - 1.1rem));
+    height:auto;max-height:min(54dvh,calc(100dvh - 15.5rem));
+    border:2px solid var(--click-edge);border-radius:3px;
+    box-shadow:5px 5px 0 var(--shadow),inset 0 1px 0 rgba(255,246,224,.25);
+    overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:.65rem .75rem .9rem;
+    display:none;transform:translateX(-50%)}
+  body.touch-hud.detail-open aside{display:flex;
+    animation:drawerIn .2s ease}
+  @keyframes drawerIn{from{opacity:0;transform:translate(-50%,-.7rem)}
+    to{opacity:1;transform:translate(-50%,0)}}
+  body.touch-hud .overlay{overflow-x:hidden}
+  body.touch-hud .sheet{transform:none}
+  body.touch-hud #panelToggle{display:none!important}
+  body.touch-hud aside .panelSec{display:block!important;order:0!important}
+  body.touch-hud #secSquad h3{display:flex!important}
+  body.touch-hud #squad{grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.45rem;padding-top:0}
+  body.touch-hud .card{min-height:64px;padding:.45rem .5rem}
+  body.touch-hud .card .status{display:block}
+  body.touch-hud .card .key{display:none}
+  body.touch-hud #secSquad .rowbtns{display:grid!important}
+  body.touch-hud #detailHead{display:block;margin:-.65rem 0 .55rem;
+    position:sticky;top:-.65rem;z-index:3;padding:.65rem 0 .55rem;
+    background-color:var(--paper);background-image:var(--fibre);
+    border-bottom:2px solid var(--rule-edge)}
+  #detailHeadRow{display:flex;align-items:center;gap:.5rem}
+  #detailTitle{font-family:"Noto Serif TC",serif;font-weight:900;font-size:1.02rem;
+    letter-spacing:.14em;margin-right:auto}
+  #detailCloseBtn{min-width:3rem}
+  #detailTools{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+  #detailTools .abtn{flex:1 1 auto;min-height:2.75rem}
+  body.touch-hud #secTouchInfo{display:block}
+  #touchHintText{font-size:.86rem;line-height:1.6;padding:.55rem .65rem;
+    border:2px solid var(--info-edge);border-radius:3px;background:var(--info-bg)}
+  #touchHintText b{color:var(--red)}
+  /* phone portrait: top row sheds the mission title, squad strip
+     spans the bottom, thumbs sit directly above it */
+  @media (max-width:640px){
+    #touchMission{display:none}
+    #touchTop{gap:.26rem;padding:.28rem}
+    .touchTopBtn,.touchPill{padding:.28rem .36rem;font-size:.78rem}
+    #touchSquad{width:calc(100vw - 1rem);max-width:26rem}
+    .touchMate{flex:1 1 0;width:auto;min-width:3rem}
+    #joyWrap{width:7.75rem;height:7.75rem}
+    #touchActions{width:11.75rem}
+  }
+  /* landscape phones + wide screens: squad strip shares the bottom
+     row between the two thumbs instead of stacking above it */
+  @media (min-width:700px) and (max-height:620px), (min-width:1100px){
+    #joyWrap{bottom:var(--touch-bottom)}
+    #touchActions{bottom:var(--touch-bottom)}
+    body.touch-hud aside{max-height:calc(100dvh - 13.5rem)}
+  }
+  @media (max-height:500px) and (orientation:landscape){
+    #joyWrap{width:7.25rem;height:7.25rem}
+    .touchMate{width:3.15rem;height:3.35rem;min-height:3.35rem}
+    body.touch-hud aside{width:min(680px,74vw);
+      max-height:calc(100dvh - 12.75rem)}
+    body.touch-hud #pitchCtl{top:calc(var(--touch-top) + 3.25rem)}
+    body.touch-hud #rotCtl{top:calc(var(--touch-top) + 5.9rem)}
+    body.touch-hud #zoomCtl{top:calc(var(--touch-top) + 8.55rem)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    body.touch-hud.detail-open aside{animation:none} }
 </style>
 </head>
 <body>
@@ -601,6 +855,7 @@
       <button class="hbtn" id="hintBtn" aria-pressed="true" title="顯示／隱藏提示框">提示</button>
       <button class="hbtn" id="keysBtn" title="操作與快捷鍵說明（H）">鍵位</button>
       <button class="hbtn" id="menuBtn" title="回到作戰室" aria-label="回到作戰室">作戰室</button>
+      <button class="hbtn" id="hudBtn" aria-pressed="false" title="切換觸控操作模式（虛擬搖桿＋拇指區 HUD）">搖桿</button>
     </div>
   </header>
 
@@ -644,6 +899,35 @@
         <button id="zoomIn" aria-label="放大地圖">＋</button>
       </div>
 
+      <div id="touchHud" aria-label="觸控操作區">
+        <div id="touchTop">
+          <button class="touchTopBtn" id="touchObjectiveBtn" aria-expanded="false" title="任務目標詳情">◎ 目標</button>
+          <span id="touchMission">作戰室</span>
+          <span class="touchPill" id="touchAlert" data-level="0">平靜</span>
+          <span class="touchPill" id="touchTimer">00:00</span>
+          <button class="touchTopBtn" id="touchPauseBtn" aria-pressed="false" title="暫停／繼續">❚❚</button>
+          <button class="touchTopBtn" id="touchPlanBtn" aria-pressed="false" title="同步計劃">計劃</button>
+          <button class="touchTopBtn" id="touchHearBtn" aria-pressed="true" title="聽覺圈／噪音圈開關">聽覺</button>
+          <button class="touchTopBtn" id="touchDetailBtn" aria-expanded="false" title="詳情抽屜">詳情</button>
+        </div>
+        <button id="touchExecBtn">執行同步行動</button>
+        <div id="joyWrap">
+          <div id="joystick" data-segment="idle" tabindex="0" role="application"
+               aria-label="虛擬搖桿：拖曳直接移動目前隊員，小推蹲伏潛行、中推步行、推滿奔跑，放開即停">
+            <div class="joyRing rRun"></div>
+            <div class="joyRing rWalk"></div>
+            <div class="joyRing rCrouch"></div>
+            <span class="joySegLabel run">跑</span>
+            <span class="joySegLabel walk">走</span>
+            <span class="joySegLabel crouch">蹲</span>
+            <div id="joyKnob">搖桿</div>
+          </div>
+          <div id="joyLabel">小推蹲·中推走·推滿跑</div>
+        </div>
+        <div id="touchActions" aria-label="目前隊員動作"></div>
+        <div id="touchSquad" aria-label="隊員切換"></div>
+      </div>
+
       <div class="overlay on" id="briefing" role="dialog" aria-label="作戰室">
         <div class="sheet">
           <span class="stamp">作戰室 · 機密 TOP SECRET</span>
@@ -659,8 +943,8 @@
 
           <h3>地圖情報與操作說明</h3>
           <ul class="howto">
-            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4–7 關的室內／洞內／堡壘內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控則是單指點按／拖曳框選、雙指拖曳平移。滾輪／雙指捏合縮放。</li>
-            <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右下角「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
+            <li><b>下令與平移分開：</b>左鍵點選隊員（或按 1–6／Tab）後，點地面移動、點敵人攻擊；移動令會在地面顯示實際路線預覽（繞路立刻看得見），點到不可進入的建築內部（前三關）／水中／不可達處會出現紅叉提示、不會默默改走別處（第 4–7 關的室內／洞內／堡壘內可直接點選下令）；左鍵拖曳是框選隊員，不會平移地圖。平移地圖只用按住 Ctrl（Mac 用 Cmd）＋左鍵拖曳，或方向鍵（Shift 加速）；觸控模式則是單指點按＝下令、單指拖曳＝平移地圖、長按拖曳＝框選，雙指拖曳平移／捏合縮放／扭轉方位，左下搖桿可直接操控隊員。滾輪縮放保留。</li>
+            <li><b>旋轉視角（水平 360°＋垂直俯仰）：</b>按住 Q／E 轉方位，PageUp／PageDown（或 [ ]）調俯仰；中鍵或右鍵拖曳、Alt＋拖曳可同時轉方位（左右）與俯仰（上下，往上拖更俯視），觸控雙指扭轉方位、右側「平視／俯視」按鈕步進俯仰。俯仰範圍 10°（接近平視）到 90°（正上方俯視），預設方位 45°、俯仰 51°，點指北針同時回復兩者（針尖仍指示正北）。任意角度點選與下令照常精確，標籤保持正向；低角度時高物件遮住後方的人是正確視覺，邏輯遮擋不變。</li>
             <li><b>全動作快捷鍵：</b>目前隊員的動作依序是 Z／X／V／B，C 永遠是蹲伏、按住 Shift 奔跑（放開即停）、R 是奔跑切換（按鈕上都有鍵帽徽章）；需選目標的動作按鍵後點目標執行、Esc 或右鍵取消，即時動作按鍵立即執行。S 停止、Space 暫停、P 同步計劃、Enter 執行計劃、H 開關快捷鍵說明。</li>
             <li><b>視野錐：</b>黃色扇形是敵人視線，變紅代表正在察覺你。建築、牆、樹木、大型木箱與密集灌木叢都會完全擋下視線——扇形被截斷處後方的陰影楔形完全安全，站著蹲著都看不見，灌木叢是不可進入的實體，躲在它後方的陰影楔形內同樣安全。只有明顯矮的沙包、單個油桶與岩石是低掩體：後方深色影區蹲伏完全隱蔽，站著只會被很慢地察覺。物件底部深色接觸影的輪廓就是它實際的遮擋範圍，陰影楔形的邊緣與底面輪廓切齊——躲在輪廓後方、楔形之內就安全。</li>
             <li><b>門與柵門：</b>前三關的建築不可進入，門一律是關閉齊平的門板（情報與戰俘都在門口外取得，第一關的無線電天線也在戶外），視線與腳步都穿不過建築。圍牆柵門則是真開口——門扇開啟靠在牆邊，門洞處角色可走過、視線也可穿過，兩側牆段照常完全擋視線。</li>
@@ -675,7 +959,8 @@
             <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。腳步聲同理——見上方「腳步聲與聽覺圈」，蹲伏移動是壓低噪音的主要手段；雪地與沙地則要留意腳印——見「腳印追蹤」。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入、水中蹲伏潛入水下）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
             <li><b>部署區：</b>藍色虛線框是起始部署區，六名隊員與載具的位置都在所有敵人視野之外——不操作也不會被發現或射擊。先在區內觀測巡邏與視野錐，再離開部署區行動；警戒升高後敵人仍可能搜索進來，部署區不是無敵區。</li>
-            <li><b>提示與面板：</b>提示框右上角「—」收合、「×」關閉；收合後點地圖左下「提示」展開，關閉後點上方工具列「提示」重新開啟。直式螢幕上任務目標與突擊隊在下方抽屜，點抽屜標題列展開技能與同步計劃。</li>
+            <li><b>手機／平板觸控模式：</b>觸控裝置或小螢幕自動啟用拇指區 HUD（桌機可用上方「搖桿」手動開關）——左下<b>虛擬搖桿</b>直接操控目前隊員（推向＝畫面方向，小推蹲伏潛行、中推步行、推滿奔跑，放開即停；噪音圈、腳印、地表滑行與減速照常），右下是目前隊員的動作大圓鈕與蹲伏／奔跑切換，底部隊員條點按換人（雙擊鏡頭對準），頂部精簡列有目標、警戒、暫停、同步計劃與聽覺開關。單指點地圖仍可下移動令、單指拖曳平移地圖、<b>長按拖曳框選</b>、雙指捏合縮放／扭轉方位；搖桿與動作鈕可同時多點操作。目標詳情、隊員詳情、提示與操作表收在「詳情」半屏抽屜，預設關閉，開啟不遮搖桿與動作區。同步計劃中搖桿改為預覽移動段，放開即排入計劃，執行鈕常駐畫面上方。</li>
+            <li><b>提示與面板（桌機）：</b>提示框右上角「—」收合、「×」關閉；收合後點地圖左下「提示」展開，關閉後點上方工具列「提示」重新開啟。</li>
             <li><b>撤離：</b>完成主要目標後，全員（乘車亦可）抵達綠色撤離區即任務成功。</li>
           </ul>
           <details class="keysDetails">
@@ -723,6 +1008,22 @@
     </section>
 
     <aside id="panel">
+      <div id="detailHead">
+        <div id="detailHeadRow">
+          <span id="detailTitle">詳情</span>
+          <button class="abtn" id="detailCloseBtn" aria-label="關閉詳情抽屜">關閉 ×</button>
+        </div>
+        <div id="detailTools">
+          <button class="abtn" id="toolHudBtn">搖桿：開</button>
+          <button class="abtn" id="toolSpeedBtn">速度 1×</button>
+          <button class="abtn" id="toolConeBtn">視野：開</button>
+          <button class="abtn" id="toolSoundBtn">音效：開</button>
+          <button class="abtn" id="toolHintBtn">提示</button>
+          <button class="abtn" id="toolKeysBtn">操作說明</button>
+          <button class="abtn" id="toolRestartBtn">重啟任務</button>
+          <button class="abtn" id="toolMenuBtn">作戰室</button>
+        </div>
+      </div>
       <button id="panelToggle" aria-expanded="false" aria-controls="panel">任務目標 · 突擊隊 · 行動<span class="chev" aria-hidden="true">▴</span></button>
       <section class="panelSec" id="secObjectives">
         <h3>任務目標 <span>OBJECTIVES</span></h3>
@@ -753,6 +1054,14 @@
         <button class="abtn" id="planBtn">進入同步計劃（凍結時間）</button>
         <button class="abtn" id="execBtn">執行同步行動</button>
         <p class="planNote" id="planNote">計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點並指定奔跑段），按下執行後全隊同時動作。</p>
+      </section>
+      <section class="panelSec" id="secTouchInfo">
+        <h3>提示與操作 <span>FIELD NOTES</span></h3>
+        <div id="touchHintText"></div>
+        <details class="keysDetails">
+          <summary>操作與快捷鍵表</summary>
+          <div class="keysGrid" id="touchKeys"></div>
+        </details>
       </section>
       <section class="panelSec" id="secLog">
         <h3>戰況紀錄 <span>LOG</span></h3>
@@ -1331,6 +1640,17 @@ let selectedMission = 0;
 let cleared = {};           // 本次開啟期間的通關紀錄
 let showCones = true, showHearing = true, soundOn = true;
 let shiftHeld = false;      // Shift held = momentary run (R toggles c.running)
+/* touch HUD / virtual joystick state. The joystick drives the current
+   selection directly (a pseudo 'direct' order) through the same
+   moveAlong collision, surface-speed, noise and footprint systems as
+   RTS orders; magnitude selects posture: small push = crouch-sneak,
+   mid push = walk, full push = run. In sync-plan mode the same push
+   previews a movement leg instead (joyPlanPreview) and releasing the
+   stick queues it. */
+let touchHudOn = false;
+let joyInput = {active:false,pointerId:null,x:0,y:0,mag:0,segment:'idle',
+  suppressDirect:false};
+let joyPlanPreview = null;
 const DEFAULT_ROT=Math.PI/4;   /* default camera azimuth: 45 degrees */
 const DEFAULT_PITCH=Math.asin(0.78); /* default pitch ~51.3deg: the original
    tactical-elevation look (ground foreshortening 0.78, full height) */
@@ -2887,7 +3207,10 @@ let hintState=(typeof window!=='undefined'&&window.matchMedia&&
   (window.matchMedia('(max-width: 820px)').matches||
    window.matchMedia('(max-height: 500px) and (orientation: landscape)').matches))
   ?'collapsed':'open';
-function setHint(html){ const t=$('hintText'); if(t) t.innerHTML=html; }
+function setHint(html){
+  const t=$('hintText'); if(t) t.innerHTML=html;
+  const tt=$('touchHintText'); if(tt) tt.innerHTML=html;
+}
 function setHintState(state){
   hintState=state;
   const bar=$('hintBar'), pill=$('hintOpenBtn'), btn=$('hintBtn');
@@ -2919,7 +3242,7 @@ function warmPathCache(){
 
 /* ---------- 指令系統 ---------- */
 function orderLabel(o){
-  return {move:'移動',attack:'攻擊',plant:'安裝炸藥',collect:'拾取',grenade:'手榴彈',
+  return {move:'移動',direct:'直接操控',attack:'攻擊',plant:'安裝炸藥',collect:'拾取',grenade:'手榴彈',
     distract:'套話',disarm:'拆雷',rescue:'救援',board:'上車',suppress:'壓制'}[o.type]||o.type;
 }
 function giveOrder(c,order,append){
@@ -3022,7 +3345,7 @@ function applySlide(u,mode,dt){
     }
   }
 }
-function moveAlong(u,path,pi,speed,dt,mode){
+function moveAlong(u,path,pi,speed,dt,mode,opts){
   if(!path||pi>=path.length) return {done:true,pi};
   u._movedTick=true;
   const commando=isCommandoMode(mode);
@@ -3101,6 +3424,9 @@ function moveAlong(u,path,pi,speed,dt,mode){
     }
   }
   if(lowGate) return {done:false,pi,blocked:true,lowGate:true};
+  /* direct joystick drive: slide along the footprint and stop there —
+     no auto-detour sidestep, the player's thumb owns the route */
+  if(blocked&&opts&&opts.direct){ u._stuckT=0; return {done:false,pi,blocked:true}; }
   if(blocked){
     u._stuckT=(u._stuckT||0)+dt;
     if(u._stuckT>0.9){
@@ -3231,6 +3557,7 @@ function isRunning(c,order){
   if(!c||c.crouched||c.carrying||c.aboard) return false;
   if(c.id==='fins'&&c.inWater) return false;
   if(order&&order.run) return true;      /* leg ordered to run (plan / Shift+click) */
+  if(c._joyRun) return true;             /* joystick pushed to the run segment */
   if(c.running) return true;             /* R toggle */
   /* Shift held: momentary run for the current selection; releasing
      Shift stops it unless the R toggle above is also on */
@@ -3457,7 +3784,7 @@ function detectRate(e,c){
 function damageCommando(c,dmg,src){
   if(!c.alive||c.aboard) return;
   c.hp-=dmg; c.flash=0.15;
-  if(c.hp<=0){ c.hp=0; c.alive=false; c.queue=[]; c.planQueue=[];
+  if(c.hp<=0){ c.hp=0; c.alive=false; c.queue=[]; c.planQueue=[]; c._joyRun=false;
     addLog(c.role+' '+c.name+' 陣亡！','warn'); sfx.bad();
     endMission(false,c.role+'「'+c.name+'」陣亡，突擊隊無法承受這樣的損失。');
   }else if(c.hp<35&&!c.warned){ c.warned=true; addLog(c.role+' 重傷，需要掩護！','warn'); }
@@ -3512,6 +3839,103 @@ function commandoSpeed(c,order){
 /* enemy ground speed through the same surface table (powder/sand/
    scree slow patrols and pursuers exactly like commandos) */
 function enemySpeed(e,base){ return base*surfaceSpeedMul(e.x,e.y); }
+/* ---------- 虛擬搖桿直接操控 ----------
+   Screen push -> world direction through the inverse ground
+   projection, so pushing up always moves toward the top of the
+   screen at any azimuth/pitch. Movement itself is moveAlong with a
+   short ahead-point: identical collision (wall sliding, low-tunnel
+   refusal), ice inertia, surface speed, climbing slowdown, noise
+   (from actual speed in update) and footprints as an RTS move order.
+   Magnitude segments own posture while the stick is held:
+   crouch (quiet, slow) / walk / run (1.7x, noise ring ~2.5x). */
+function joyWorldDir(){
+  const sx=joyInput.x, sy=joyInput.y;
+  if(Math.hypot(sx,sy)<0.001) return null;
+  const u=sx, v=sy/Math.max(0.12,TILT);
+  const dx=u*RC-v*RS, dy=u*RS+v*RC, d=Math.hypot(dx,dy)||1;
+  return {x:dx/d,y:dy/d};
+}
+function joySpeedFactor(){
+  const m=joyInput.mag;
+  if(joyInput.segment==='crouch') return 0.55+0.45*clamp((m-0.14)/0.32,0,1);
+  if(joyInput.segment==='walk') return 0.72+0.28*clamp((m-0.46)/0.36,0,1);
+  if(joyInput.segment==='run') return 0.84+0.16*clamp((m-0.82)/0.18,0,1);
+  return 0;
+}
+function applyJoyPosture(c){
+  if(!c.alive||c.aboard){ c._joyRun=false; return; }
+  const seg=joyInput.segment;
+  if(seg==='crouch'){
+    c.crouched=true; c.running=false; c._joyRun=false;
+  }else if(seg==='walk'||seg==='run'){
+    /* standing is refused inside the low tunnel: stay crouched and
+       crawl out, then the same push stands the commando up */
+    if(!lowZoneAt(c.x,c.y)) c.crouched=false;
+    c.running=false;
+    c._joyRun=(seg==='run'&&!c.crouched);
+  }else c._joyRun=false;
+}
+function directUnits(){
+  if(!S) return [];
+  return [...S.selected].map(i=>S.commandos[i])
+    .filter(c=>c&&c.alive&&!c.aboard);
+}
+function joyDrivingVehicle(){
+  if(!S||!S.vehicle||S.vehicle.kind==='heli'||!S.vehicle.driver) return false;
+  const d=S.vehicle.driver;
+  return d.alive&&d.aboard&&S.selected.has(d.idx);
+}
+/* (re)assert direct control: on stick-down / selection change this
+   cancels existing orders of the controlled units; during play it
+   only fills an empty queue, so an ability order tapped with the
+   other thumb executes first and direct drive resumes after it. */
+function ensureDirectOrders(cancelExisting){
+  if(!S||!joyInput.active||joyInput.suppressDirect||S.planning||
+     !S.playing||S.over) return;
+  if(joyDrivingVehicle()){
+    if(cancelExisting) S.vehicle.queue=[];
+    for(const c of S.commandos)
+      c.queue=c.queue.filter(o=>o.type!=='direct');
+    return;
+  }
+  const units=directUnits();
+  for(const c of S.commandos){
+    if(units.indexOf(c)<0){
+      c.queue=c.queue.filter(o=>o.type!=='direct');
+      c._joyRun=false;
+    }
+  }
+  for(const c of units){
+    applyJoyPosture(c);
+    if(cancelExisting) c.queue=[{type:'direct'}];
+    else if(!c.queue.length) c.queue=[{type:'direct'}];
+  }
+}
+function clearDirectOrders(){
+  if(!S) return;
+  for(const c of S.commandos){
+    c.queue=c.queue.filter(o=>o.type!=='direct');
+    c._joyRun=false;
+  }
+}
+function updateDirectCommando(c,dt){
+  if(!joyInput.active||joyInput.segment==='idle'){
+    c._joyRun=false;
+    return;
+  }
+  const dir=joyWorldDir();
+  if(!dir){ c._joyRun=false; return; }
+  applyJoyPosture(c);
+  const speed=commandoSpeed(c)*joySpeedFactor();
+  const target={x:clamp(c.x+dir.x*90,8,W-8),y:clamp(c.y+dir.y*90,8,H-8)};
+  const r=moveAlong(c,[target],0,speed,dt,c.id,{direct:true});
+  if(r.lowGate&&S.time-(c._lowLogT||-99)>4){
+    c._lowLogT=S.time;
+    floater(c.x,c.y-28,'需蹲伏（小推搖桿）','#f0d27a');
+    addLog(c.role+' 被低矮岩縫擋下——小推搖桿蹲伏後再鑽入。','warn');
+    sfx.bad();
+  }
+}
 function updateCommando(c,dt){
   if(!c.alive) return;
   c.flash=Math.max(0,c.flash-dt); c.cool=Math.max(0,c.cool-dt);
@@ -3531,10 +3955,19 @@ function updateCommando(c,dt){
   }
   if(c.aboard&&S.vehicle){ c.x=S.vehicle.x; c.y=S.vehicle.y; return; }
   if(c.carrying){ c.carrying.x=c.x; c.carrying.y=c.y; }
+  /* joystick held and nothing queued (e.g. an ability just finished):
+     direct drive resumes without waiting for the stick to re-engage */
+  if(!c.queue.length&&joyInput.active&&!joyInput.suppressDirect&&
+     S.selected.has(c.idx)&&!joyDrivingVehicle())
+    c.queue=[{type:'direct'}];
   const o=c.queue[0];
   if(!o){ c.channel=0; return; }
   const finish=()=>{ c.queue.shift(); c.channel=0; };
-  if(o.type==='move'){
+  if(o.type==='direct'){
+    if(!joyInput.active||joyInput.suppressDirect) finish();
+    else updateDirectCommando(c,dt);
+  }
+  else if(o.type==='move'){
     ensurePath(c,o,o.x,o.y);
     const r=moveAlong(c,o.path,o.pi,commandoSpeed(c,o),dt,c.id); o.pi=r.pi;
     if(r.lowGate&&S.time-(c._lowLogT||-99)>4){
@@ -3713,7 +4146,7 @@ function updateCommando(c,dt){
     if(!v){ finish(); return; }
     const boardRange=v.kind==='heli'?68:46;
     if(dist(c,v)<=boardRange){
-      c.aboard=true; c.queue=[]; c.crouched=false; c.running=false;
+      c.aboard=true; c.queue=[]; c.crouched=false; c.running=false; c._joyRun=false;
       if(c.id==='brooklyn'){ v.driver=c;
         addLog(v.kind==='heli'
           ?'司機已登上直升機駕駛座——全員上機後自動起飛。'
@@ -3825,30 +4258,46 @@ function updateVehicle(dt){
   }
   const o=v.queue[0];
   v.moving=false;
-  if(o&&driver&&driver.alive){
+  /* shared driving consequences for RTS orders and joystick drive:
+     engine noise, crushing, mines, barrels, lamp posts */
+  const driveEffects=before=>{
+    v.moving=Math.hypot(v.x-before.x,v.y-before.y)>0.1;
+    if(!v.moving) return;
+    emitNoise(v.x,v.y,150,false);
+    for(const e of S.enemies) if(e.alive&&e.stunned<=0&&Math.hypot(e.x-v.x,e.y-v.y)<30){
+      killEnemy(e,'車輛輾壓',false); raiseAlarm(3,'車輛衝撞');
+    }
+    for(const mn of S.mines) if(mn.active&&Math.hypot(mn.x-v.x,mn.y-v.y)<26){
+      mn.active=false; v.hp-=60; explode(mn.x,mn.y,70,30,'地雷炸傷車輛');
+    }
+    for(const b of S.barrels) if(b.alive&&Math.hypot(b.x-v.x,b.y-v.y)<38){
+      b.alive=false; v.hp-=40;
+      addLog(v.label+'撞上油桶並引爆！','warn');
+      explode(b.x,b.y,84,58,'油桶被車輛引爆');
+    }
+    for(const lp of S.lamps) if(lp.post&&Math.hypot(lp.x-v.x,lp.y-v.y)<34){
+      lp.post=false; addLog(v.label+'撞倒了路燈。');
+    }
+  };
+  if(joyInput.active&&!joyInput.suppressDirect&&joyInput.segment!=='idle'&&
+     joyDrivingVehicle()){
+    /* joystick drive: push direction is screen-relative, magnitude is
+       throttle; same footprint collision as a drive order */
+    const dir=joyWorldDir();
+    if(dir){
+      const before={x:v.x,y:v.y};
+      moveAlong(v,[{x:clamp(v.x+dir.x*150,20,W-20),
+                    y:clamp(v.y+dir.y*150,20,H-20)}],0,
+        168*(0.42+0.68*joyInput.mag),dt,'vehicle',{direct:true});
+      driveEffects(before);
+    }
+  }else if(o&&driver&&driver.alive){
     if(!o.path){ o.path=findPath(v.x,v.y,o.x,o.y,'vehicle'); o.pi=0;
       if(!o.path) addLog(v.label+'無法到達該位置。','warn'); }
     if(o.path){
       const before={x:v.x,y:v.y};
       const r=moveAlong(v,o.path,o.pi,168,dt,'vehicle'); o.pi=r.pi;
-      v.moving=Math.hypot(v.x-before.x,v.y-before.y)>0.1;
-      if(v.moving){
-        emitNoise(v.x,v.y,150,false);
-        for(const e of S.enemies) if(e.alive&&e.stunned<=0&&Math.hypot(e.x-v.x,e.y-v.y)<30){
-          killEnemy(e,'車輛輾壓',false); raiseAlarm(3,'車輛衝撞');
-        }
-        for(const mn of S.mines) if(mn.active&&Math.hypot(mn.x-v.x,mn.y-v.y)<26){
-          mn.active=false; v.hp-=60; explode(mn.x,mn.y,70,30,'地雷炸傷車輛');
-        }
-        for(const b of S.barrels) if(b.alive&&Math.hypot(b.x-v.x,b.y-v.y)<38){
-          b.alive=false; v.hp-=40;
-          addLog(v.label+'撞上油桶並引爆！','warn');
-          explode(b.x,b.y,84,58,'油桶被車輛引爆');
-        }
-        for(const lp of S.lamps) if(lp.post&&Math.hypot(lp.x-v.x,lp.y-v.y)<34){
-          lp.post=false; addLog(v.label+'撞倒了路燈。');
-        }
-      }
+      driveEffects(before);
       if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)) v.queue.shift();
     }else v.queue.shift();
   }
@@ -4156,6 +4605,8 @@ function checkObjectives(){
 function endMission(win,reason){
   if(S.over) return;
   S.over=true; S.playing=false;
+  if(typeof cancelJoystick==='function') cancelJoystick();
+  if(typeof setDetailOpen==='function') setDetailOpen(false);
   const stars=win?(S.alarm===0?3:S.alarm<=1?2:1):0;
   if(win) cleared[S.mi]=Math.max(cleared[S.mi]||0,stars);
   $('endStamp').textContent=win?'任務完成 · MISSION COMPLETE':'任務失敗 · MISSION FAILED';
@@ -8040,7 +8491,8 @@ function render(now){
     for(const c of S.commandos){
       if(!c.alive||c.aboard||!vis(c.x,c.y,160)) continue;
       if(c.noiseR>0) drawNoise(c.x,c.y,c.noiseR,false,true);
-      else if((S.planning&&c.planQueue.some(moveish))||
+      else if((S.planning&&(c.planQueue.some(moveish)||
+                (joyPlanPreview&&joyPlanPreview.commando===c.idx)))||
               (S.paused&&c.queue.some(moveish)))
         drawNoise(c.x,c.y,predictedNoise(c),true,false);
     }
@@ -8205,6 +8657,28 @@ function render(now){
     };
     for(const c of S.commandos) drawPlan(c,alpha(c.color,0.95));
     if(S.vehicle) drawPlan(S.vehicle,'rgba(232,201,138,.95)');
+    /* joystick plan preview: the leg being aimed with the stick,
+       drawn at the real pathfinding route; release queues it */
+    if(joyPlanPreview&&joyPlanPreview.pts&&joyPlanPreview.pts.length>1){
+      const pts=joyPlanPreview.pts;
+      const col=joyPlanPreview.segment==='run'?'#f0a35c'
+        :joyPlanPreview.segment==='crouch'?'#9fd0e8':'#cfe8a8';
+      g.lineCap='round'; g.lineJoin='round';
+      g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=6.4;
+      g.setLineDash([10,7]); g.lineDashOffset=-t*34;
+      g.beginPath();
+      pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      g.stroke();
+      g.strokeStyle=col; g.lineWidth=3.8;
+      g.beginPath();
+      pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      g.stroke(); g.setLineDash([]);
+      const end=pts[pts.length-1];
+      g.strokeStyle=joyPlanPreview.adjusted?'#f0a35c':col; g.lineWidth=2.8;
+      g.beginPath(); g.arc(end.x,end.y,14+Math.sin(t*6)*1.8,0,7); g.stroke();
+      g.fillStyle=col;
+      g.beginPath(); g.arc(end.x,end.y,3.6,0,7); g.fill();
+    }
   }
   g.restore();
   /* mines: small disc cards with prongs, flat under the figures */
@@ -8859,8 +9333,11 @@ function selectCommando(i,add){
     brooklyn:'<b>司機：</b>機槍掃射與壓制射擊聲響巨大；點吉普／卡車上車後，點地面駕駛。',
     rene:'<b>間諜：</b>先易容再混入據點；套話可引開守衛並揭露巡邏路線；搬走屍體避免被發現。'
   };
-  if(S.playing&&!S.planning) setHint(tips[c.id]+' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，Shift 按住／R 切換奔跑，S 停止。');
+  if(S.playing&&!S.planning) setHint(tips[c.id]+(touchHudOn
+    ?' 左下搖桿直接移動（小推蹲／中推走／推滿跑），右下大圓鈕是他的動作。'
+    :' 動作鍵 Z／X／V／B（按鈕上有鍵帽），C 蹲伏，Shift 按住／R 切換奔跑，S 停止。'));
   refreshSquad(); refreshSelPanel();
+  onSelectionChangedForJoystick();
 }
 function refreshSquad(){
   if(!S) return;
@@ -8954,6 +9431,517 @@ function refreshPlanUI(){
     ?'計劃模式：依序選取隊員（1–6／Tab）並在地圖下令，動作鍵 Z／X／V／B 也可排入計劃（Shift＋點擊串連路徑點並指定奔跑段）。按 Enter 或執行按鈕全隊同時開始。'
     :'計劃模式中可為每位隊員下達移動／攻擊／技能指令（Shift＋點擊可串連多個路徑點並指定奔跑段），按下執行（Enter）後全隊同時動作。';
   refreshSquad();
+}
+
+/* ---------- 觸控 HUD（虛擬搖桿＋拇指區） ----------
+   Auto-on for coarse pointers or width <=1024; the header 搖桿 button
+   (and the detail-drawer tool) manually overrides for desktop testing.
+   Everything here drives the same order/ability functions as the
+   desktop panel — the panel itself becomes a detail drawer. */
+let touchOverride=null;       /* null = auto, true/false = manual */
+let detailOpen=false;
+let touchActionSig='';
+let touchActionPointer=false;
+let touchFollow=null;
+let lastMateTap={idx:-1,t:0};
+let joyPlanCalcAt=0;
+const ABILITY_SHORT={knife:'匕首',punch:'拳擊',stone:'投石',carry:'搬屍',
+  snipe:'狙擊',observe:'觀測',harpoon:'魚叉',plant:'炸藥',grenade:'手榴彈',
+  mine:'地雷',disarm:'拆雷',mg:'機槍',suppress:'壓制',disguise:'易容',
+  syringe:'毒針',distract:'套話',exit:'下車',crouch:'蹲伏',run:'奔跑'};
+const ABILITY_ICONS={
+  knife:'<path d="M5 19L15 9M14 4l6 6-8 2-2-8zM5 19l-1 1"/>',
+  punch:'<path d="M7 11V6a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6c0 5-3 8-7 8s-7-3-7-8v-1zM7 11h12"/>',
+  stone:'<circle cx="8" cy="15" r="4"/><circle cx="16" cy="9" r="3"/><path d="M4 20h16M13 4l2 2M18 3v3"/>',
+  carry:'<path d="M6 20v-6l6-4 6 4v6M12 10V4M8 7l4-3 4 3"/>',
+  snipe:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4"/>',
+  observe:'<path d="M2 12c3-5 7-7 10-7s7 2 10 7c-3 5-7 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  harpoon:'<path d="M4 20L16 8M13 4l7 7-6-1-1-6zM4 20l3-1-2-2z"/>',
+  plant:'<circle cx="11" cy="14" r="7"/><path d="M15 8l3-3M18 2l1 3M21 4l-3 1"/>',
+  grenade:'<path d="M9 8h6l1 3c2 1 3 3 3 5a7 7 0 1 1-14 0c0-2 1-4 3-5l1-3zM10 8V5h4v3M12 5V3"/>',
+  mine:'<path d="M4 17a8 5 0 0 1 16 0zM12 12V6M8 8l2 4M16 8l-2 4M3 20h18"/>',
+  disarm:'<path d="M14 5a4 4 0 0 0-5 5L4 15l5 5 5-5a4 4 0 0 0 5-5l-3 3-3-1-1-3 2-4z"/>',
+  mg:'<path d="M3 15h13l5-4M8 15l-2 6M14 15l2 6M6 11h7M18 8l3-2"/>',
+  suppress:'<path d="M4 6h16M4 12h11M4 18h14M18 10l3 2-3 2"/>',
+  disguise:'<path d="M3 8c6-3 12-3 18 0-1 6-4 9-9 9S4 14 3 8z"/><ellipse cx="8.5" cy="11" rx="2" ry="1.4"/><ellipse cx="15.5" cy="11" rx="2" ry="1.4"/>',
+  syringe:'<path d="M14 4l6 6M12 6l6 6-7 7H5v-6l7-7zM5 19l-2 2M9 9l6 6"/>',
+  distract:'<path d="M4 5h16v11H9l-5 4zM8 10h8M8 13h5"/>',
+  exit:'<path d="M14 4h6v16h-6M3 12h11M10 7l5 5-5 5"/>',
+  crouch:'<circle cx="15" cy="5" r="2.4"/><path d="M14 8l-5 4 4 3v6M9 12l-4 3M13 15l5 2v4"/>',
+  run:'<circle cx="16" cy="4.5" r="2.4"/><path d="M13 8l-4 5 4 3 1 5M9 13l-5 2M13 16l-4 4M13 8l4 3 4 1"/>'
+};
+function abilityIcon(id){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+    'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" '+
+    'aria-hidden="true">'+(ABILITY_ICONS[id]||ABILITY_ICONS.observe)+'</svg>';
+}
+function autoTouchHud(){
+  return (window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)||
+    window.innerWidth<=1024;
+}
+function setTouchHud(on,manual){
+  if(manual) touchOverride=on;
+  touchHudOn=on;
+  document.body.classList.toggle('touch-hud',on);
+  const hb=$('hudBtn');
+  if(hb) hb.setAttribute('aria-pressed',String(on));
+  if(!on){ setDetailOpen(false); cancelJoystick(); }
+  resize();
+  refreshTouchHud(true);
+}
+function updateTouchHudMode(){
+  const on=touchOverride!==null?touchOverride:autoTouchHud();
+  if(on!==touchHudOn||document.body.classList.contains('touch-hud')!==on)
+    setTouchHud(on,false);
+}
+function setDetailOpen(open,sectionId){
+  detailOpen=!!open&&touchHudOn;
+  document.body.classList.toggle('detail-open',detailOpen);
+  for(const id of ['touchObjectiveBtn','touchDetailBtn']){
+    const b=$(id); if(b) b.setAttribute('aria-expanded',String(detailOpen));
+  }
+  if(detailOpen&&sectionId){
+    const panel=$('panel'), sec=$(sectionId);
+    if(panel&&sec) panel.scrollTop=Math.max(0,sec.offsetTop-168);
+  }
+  refreshTouchHud(true);
+}
+/* Tap activation on pointerup, not click: with one thumb holding the
+   joystick, browsers suppress the compatibility click for the second
+   finger's tap, which would make abilities/squad/top buttons dead
+   exactly when multi-touch matters. Mouse and keyboard still work
+   through the click path, de-duplicated against the pointerup. */
+function bindTap(el,handler){
+  let down=null, suppressUntil=0;
+  el.addEventListener('pointerdown',ev=>{
+    down={id:ev.pointerId,x:ev.clientX,y:ev.clientY,t:performance.now()};
+  });
+  el.addEventListener('pointerup',ev=>{
+    if(!down||ev.pointerId!==down.id) return;
+    const ok=Math.hypot(ev.clientX-down.x,ev.clientY-down.y)<28&&
+      performance.now()-down.t<900;
+    down=null;
+    if(ok){ suppressUntil=performance.now()+700; handler(ev); }
+  });
+  el.addEventListener('pointercancel',()=>{ down=null; });
+  el.addEventListener('click',ev=>{
+    if(performance.now()<suppressUntil) return;
+    handler(ev);
+  });
+}
+function buildTouchSquad(){
+  const box=$('touchSquad');
+  box.innerHTML=CHARS.map((c,i)=>
+    '<button class="touchMate" data-idx="'+i+'" aria-label="選取'+c.role+
+    '（雙擊鏡頭對準）"><span class="mateDot"></span>'+
+    '<span class="avatar" style="background:'+c.color+'">'+
+    '<svg viewBox="0 0 24 24">'+ICONS[c.icon]+'</svg></span>'+
+    '<span class="mateRole">'+c.role+'</span>'+
+    '<span class="mateHp"><i></i></span></button>').join('')+
+    '<button class="touchMate" id="touchAllBtn" aria-label="全隊選取">'+
+    '<span class="allGlyph">ALL</span><span class="mateRole">全隊</span>'+
+    '<span class="mateHp"><i style="width:100%"></i></span></button>';
+  box.querySelectorAll('.touchMate[data-idx]').forEach(el=>{
+    bindTap(el,()=>{
+      const i=+el.dataset.idx, now=performance.now();
+      const dbl=lastMateTap.idx===i&&now-lastMateTap.t<380;
+      lastMateTap={idx:i,t:now};
+      selectCommando(i,false); sfx.click();
+      if(dbl) focusPrimary();
+      else maybeFollowPrimary(false);
+      refreshTouchHud(true);
+    });
+  });
+  bindTap($('touchAllBtn'),()=>{
+    selectAll(); maybeFollowPrimary(false); refreshTouchHud(true);
+  });
+}
+function maybeFollowPrimary(force){
+  if(!S) return;
+  const c=S.commandos[S.primary];
+  const t=c.aboard&&S.vehicle?S.vehicle:c;
+  const sc=worldToScreen(t.x,t.y);
+  if(force||sc.x<76||sc.x>view.w-76||sc.y<96||sc.y>view.h-170)
+    touchFollow={x:t.x,y:t.y};
+}
+function updateTouchCamera(rawDt){
+  if(!touchHudOn||!S||!S.playing) return;
+  if(touchFollow){
+    const k=1-Math.exp(-rawDt*5.2);
+    cam.x+=(touchFollow.x-cam.x)*k;
+    cam.y+=(touchFollow.y-cam.y)*k;
+    clampCam();
+    if(Math.hypot(touchFollow.x-cam.x,touchFollow.y-cam.y)<3) touchFollow=null;
+    return;
+  }
+  /* while driving with the stick, glide the camera just enough to
+     keep the operative out from under the thumb HUD */
+  if(joyInput.active&&!S.planning&&!(typeof pinchInfo!=='undefined'&&pinchInfo)){
+    const c=S.commandos[S.primary];
+    const t=c.aboard&&S.vehicle?S.vehicle:c;
+    const sc=worldToScreen(t.x,t.y);
+    if(sc.x<92||sc.x>view.w-92||sc.y<104||sc.y>view.h-196){
+      const k=Math.min(1,rawDt*2.4);
+      cam.x+=(t.x-cam.x)*k;
+      cam.y+=(t.y-cam.y)*k;
+      clampCam();
+    }
+  }
+}
+function touchActionButton(id,label,sub,opts){
+  opts=opts||{};
+  const b=document.createElement('button');
+  b.className='touchAct'+(opts.active?' active':'')+
+    (opts.postureOn?' postureOn':'');
+  b.innerHTML=abilityIcon(id)+'<span>'+label+'</span>';
+  b.title=label+(sub?' — '+sub:'');
+  b.setAttribute('aria-label',label+(sub?'，'+sub:''));
+  if(opts.posture) b.dataset.posture=opts.posture;
+  if(opts.disabled) b.disabled=true;
+  if(opts.onClick) bindTap(b,opts.onClick);
+  return b;
+}
+function buildTouchActions(force){
+  if(!S) return;
+  const c=S.commandos[S.primary];
+  const sig=[c.idx,c.alive,c.aboard,c.ammo,c.grenades,c.minesLeft,
+    S.pendingAbility?S.pendingAbility.kind+':'+S.pendingAbility.commando:'',
+    S.vehicle&&S.vehicle.driver===c?'driver':''].join('|');
+  const box=$('touchActions');
+  if(!force&&sig===touchActionSig){
+    /* posture toggles sync in place so a held button is never rebuilt */
+    const sel=[...S.selected].map(i=>S.commandos[i])
+      .filter(q=>q.alive&&!q.aboard);
+    const crouchOn=sel.length&&sel.every(q=>q.crouched);
+    const runOn=sel.length&&sel.every(q=>isRunning(q));
+    box.querySelectorAll('[data-posture]').forEach(b=>{
+      const on=b.dataset.posture==='crouch'?crouchOn:runOn;
+      b.classList.toggle('postureOn',!!on);
+      b.setAttribute('aria-pressed',String(!!on));
+    });
+    return;
+  }
+  if(touchActionPointer&&!force) return;
+  touchActionSig=sig;
+  box.innerHTML='';
+  if(c.aboard){
+    box.appendChild(touchActionButton('exit','下車',
+      '離開'+(S.vehicle?S.vehicle.label:'載具'),
+      {onClick:()=>{ exitVehicle(c); refreshTouchHud(true); }}));
+  }else{
+    for(const ab of ABILITIES[c.id]){
+      const lacking=(ab.id==='snipe'||ab.id==='harpoon')&&c.ammo<=0||
+        ab.id==='grenade'&&c.grenades<=0||ab.id==='mine'&&c.minesLeft<=0;
+      box.appendChild(touchActionButton(ab.id,ABILITY_SHORT[ab.id]||ab.label,
+        ab.sub,{
+          active:!!(S.pendingAbility&&S.pendingAbility.kind===ab.id&&
+            S.pendingAbility.commando===c.idx),
+          disabled:!c.alive||lacking,
+          onClick:()=>{ activateAbility(c,ab); refreshTouchHud(true); }
+        }));
+    }
+  }
+  const sel=[...S.selected].map(i=>S.commandos[i])
+    .filter(q=>q.alive&&!q.aboard);
+  box.appendChild(touchActionButton('crouch','蹲伏','蹲伏／起身切換',{
+    posture:'crouch',disabled:!sel.length,
+    postureOn:!!(sel.length&&sel.every(q=>q.crouched)),
+    onClick:()=>{ toggleCrouch(); refreshTouchHud(true); }}));
+  box.appendChild(touchActionButton('run','奔跑','奔跑切換，噪音約 2.5 倍',{
+    posture:'run',disabled:!sel.length,
+    postureOn:!!(sel.length&&sel.every(q=>isRunning(q))),
+    onClick:()=>{ toggleRun(); refreshTouchHud(true); }}));
+}
+function refreshTouchHud(force){
+  if(!touchHudOn||!S) return;
+  $('touchMission').textContent=S.playing||S.over
+    ?'任務 0'+(S.mi+1)+'：'+S.m.name:'作戰室';
+  const badge=$('alertBadge'), ta=$('touchAlert');
+  ta.dataset.level=badge.dataset.level||'0';
+  ta.textContent=['平靜','可疑','警戒','警報'][+ta.dataset.level]||'平靜';
+  $('touchTimer').textContent=$('timerBadge').textContent;
+  const pb=$('touchPauseBtn');
+  pb.textContent=S.paused?'▶':'❚❚';
+  pb.classList.toggle('on',S.paused);
+  pb.setAttribute('aria-pressed',String(S.paused));
+  pb.title=S.paused?'繼續行動':'暫停';
+  const plb=$('touchPlanBtn');
+  plb.textContent=S.planning?'取消':'計劃';
+  plb.classList.toggle('planOn',S.planning);
+  plb.setAttribute('aria-pressed',String(S.planning));
+  $('touchHearBtn').classList.toggle('on',showHearing);
+  $('touchHearBtn').setAttribute('aria-pressed',String(showHearing));
+  const n=S.commandos.reduce((a,c)=>a+c.planQueue.length,0)+
+    (S.vehicle?S.vehicle.planQueue.length:0);
+  const ex=$('touchExecBtn');
+  ex.classList.toggle('on',S.planning);
+  ex.textContent='執行同步行動（已下達 '+n+' 道）';
+  /* detail-drawer tool labels mirror the hidden header buttons */
+  $('toolHudBtn').textContent='搖桿：'+(touchHudOn?'開':'關');
+  $('toolSpeedBtn').textContent='速度 '+S.speed+'×';
+  $('toolConeBtn').textContent='視野：'+(showCones?'開':'關');
+  $('toolSoundBtn').textContent='音效：'+(soundOn?'開':'關');
+  /* squad strip state */
+  document.querySelectorAll('#touchSquad .touchMate[data-idx]').forEach(el=>{
+    const c=S.commandos[+el.dataset.idx];
+    el.classList.toggle('sel',S.selected.has(c.idx));
+    el.classList.toggle('primary',S.primary===c.idx);
+    el.classList.toggle('dead',!c.alive);
+    const bar=el.querySelector('.mateHp i');
+    bar.style.width=clamp(c.hp/c.maxHp*100,0,100)+'%';
+    bar.classList.toggle('low',c.hp<35);
+    const dot=el.querySelector('.mateDot');
+    const alerted=c.alive&&S.enemies.some(e=>e.alive&&e.stunned<=0&&
+      e.state==='alert'&&e.target===c);
+    dot.className='mateDot'+(!c.alive?'':alerted?' alert'
+      :c.hp<35?' critical':c.hp<65?' hurt'
+      :(c.aboard||c.carrying||c.disguised||c.climbing)?' busy':'');
+  });
+  buildTouchActions(force);
+  if(!joyInput.active){
+    const c=S.commandos[S.primary];
+    $('joyKnob').textContent=c.aboard
+      ?(S.vehicle&&S.vehicle.driver===c?'駕駛':'乘車'):c.role;
+    $('joyLabel').textContent=S.planning
+      ?'計劃：推搖桿預覽移動段，放開排入'
+      :'小推蹲·中推走·推滿跑';
+  }
+}
+/* --- joystick input --- */
+function segmentForMag(mag,current){
+  if(current==='run') return mag<0.12?'idle':mag<0.42?'crouch':mag<0.74?'walk':'run';
+  if(current==='walk') return mag<0.12?'idle':mag<0.40?'crouch':mag>=0.82?'run':'walk';
+  if(current==='crouch') return mag<0.12?'idle':mag>=0.82?'run':mag>=0.46?'walk':'crouch';
+  return mag<0.14?'idle':mag>=0.82?'run':mag>=0.46?'walk':'crouch';
+}
+const SEG_LABEL={idle:'待命',crouch:'蹲伏潛行',walk:'步行',run:'奔跑'};
+function setJoyVector(dx,dy){
+  const joy=$('joystick'), knob=$('joyKnob');
+  const travel=Math.max(24,joy.clientWidth/2-knob.clientWidth/2-2);
+  const dist=Math.hypot(dx,dy);
+  const mag=clamp(dist/travel,0,1);
+  const ux=dist>0.001?dx/dist:0, uy=dist>0.001?dy/dist:0;
+  joyInput.mag=mag;
+  joyInput.segment=segmentForMag(mag,joyInput.segment);
+  if(joyInput.segment==='idle'){ joyInput.x=0; joyInput.y=0; }
+  else{ joyInput.x=ux; joyInput.y=uy; }
+  const off=Math.min(dist,travel);
+  knob.style.transform='translate('+(ux*off).toFixed(1)+'px,'+
+    (uy*off).toFixed(1)+'px)';
+  joy.dataset.segment=joyInput.segment;
+  const c=S?S.commandos[S.primary]:null;
+  knob.textContent=joyInput.segment==='idle'
+    ?(c?c.role:'搖桿'):SEG_LABEL[joyInput.segment].slice(0,2);
+  $('joyLabel').textContent=c
+    ?c.role+' · '+SEG_LABEL[joyInput.segment]+
+      (S.planning&&joyInput.segment!=='idle'?'（預覽）':'')
+    :SEG_LABEL[joyInput.segment];
+  joy.setAttribute('aria-valuetext',SEG_LABEL[joyInput.segment]);
+  if(S&&S.planning) updateJoyPlanPreview(false);
+  else if(S){
+    for(const q of directUnits()) applyJoyPosture(q);
+    ensureDirectOrders(false);
+  }
+  buildTouchActions(false);
+}
+function joyPointerVector(ev){
+  const r=$('joystick').getBoundingClientRect();
+  setJoyVector(ev.clientX-(r.left+r.width/2),ev.clientY-(r.top+r.height/2));
+}
+function startJoystick(pointerId){
+  joyInput.active=true;
+  joyInput.pointerId=pointerId;
+  joyInput.suppressDirect=false;
+  joyInput.segment='idle';
+  audio();
+  if(S&&!S.planning) ensureDirectOrders(true);
+}
+function finishJoystick(commitPlan){
+  if(!joyInput.active){ joyPlanPreview=null; return; }
+  if(commitPlan&&S&&S.planning&&joyInput.segment!=='idle')
+    commitJoyPlan();
+  joyInput.active=false;
+  joyInput.pointerId=null;
+  joyInput.x=0; joyInput.y=0; joyInput.mag=0; joyInput.segment='idle';
+  joyInput.suppressDirect=false;
+  joyPlanPreview=null;
+  clearDirectOrders();
+  const joy=$('joystick');
+  if(joy) joy.dataset.segment='idle';
+  const knob=$('joyKnob');
+  if(knob) knob.style.transform='';
+  refreshTouchHud(true);
+}
+function cancelJoystick(){ finishJoystick(false); }
+function onSelectionChangedForJoystick(){
+  if(joyInput.active&&S&&!S.planning) ensureDirectOrders(true);
+  if(joyInput.active&&S&&S.planning) updateJoyPlanPreview(true);
+  refreshTouchHud(true);
+}
+/* --- sync-plan joystick preview / commit --- */
+function updateJoyPlanPreview(force){
+  if(!S||!S.planning||!joyInput.active||joyInput.segment==='idle'){
+    joyPlanPreview=null; return;
+  }
+  const dir=joyWorldDir();
+  if(!dir){ joyPlanPreview=null; return; }
+  const c=S.commandos[S.primary];
+  const driving=joyDrivingVehicle();
+  if(c.aboard&&!driving){ joyPlanPreview=null; return; }
+  const unit=driving?S.vehicle:c;
+  if(!driving) applyJoyPosture(c);
+  const now=performance.now();
+  if(!force&&joyPlanPreview&&now-joyPlanCalcAt<90&&
+     joyPlanPreview.unit===unit) return;
+  joyPlanCalcAt=now;
+  const from=queueEnd(unit,true);
+  const base=joyInput.segment==='crouch'?105:
+    joyInput.segment==='walk'?170:240;
+  const dist=base*(0.55+0.45*joyInput.mag);
+  const end={x:clamp(from.x+dir.x*dist,16,W-16),
+             y:clamp(from.y+dir.y*dist,16,H-16)};
+  const route=findPath(from.x,from.y,end.x,end.y,driving?'vehicle':c.id);
+  if(route&&route.length){
+    const endPt=route[route.length-1];
+    joyPlanPreview={unit:unit,commando:c.idx,vehicle:driving,
+      segment:joyInput.segment,end:end,pts:[from].concat(route),
+      adjusted:Math.hypot(endPt.x-end.x,endPt.y-end.y)>20,noRoute:false};
+  }else{
+    joyPlanPreview={unit:unit,commando:c.idx,vehicle:driving,
+      segment:joyInput.segment,end:end,pts:[from,end],
+      adjusted:true,noRoute:true};
+  }
+}
+function commitJoyPlan(){
+  updateJoyPlanPreview(true);
+  const p=joyPlanPreview;
+  if(!p) return;
+  if(p.noRoute){
+    markBlocked(p.end.x,p.end.y,'該方向無法抵達，計劃段未排入。');
+    return;
+  }
+  const order=p.vehicle
+    ?{type:'drive',x:p.end.x,y:p.end.y}
+    :{type:'move',x:p.end.x,y:p.end.y,run:p.segment==='run'};
+  order.preview=p.pts;
+  order.adjusted=p.adjusted;
+  giveOrder(p.unit,order,true);
+  sfx.order();
+  setHint('<b>同步計劃：</b>已排入'+
+    (p.vehicle?'駕駛':S.commandos[p.commando].role+'的'+
+      SEG_LABEL[p.segment])+'移動段，可繼續推搖桿串連下一段，'+
+    '或切換隊員下令；按「執行同步行動」全隊同時開始。');
+  refreshPlanUI();
+}
+function initTouchHud(){
+  buildTouchSquad();
+  const joy=$('joystick');
+  joy.addEventListener('pointerdown',ev=>{
+    if(joyInput.active) return;
+    ev.preventDefault();
+    try{ joy.setPointerCapture(ev.pointerId); }catch(e){}
+    startJoystick(ev.pointerId);
+    joyPointerVector(ev);
+  });
+  joy.addEventListener('pointermove',ev=>{
+    if(!joyInput.active||ev.pointerId!==joyInput.pointerId) return;
+    ev.preventDefault();
+    joyPointerVector(ev);
+  });
+  const joyEnd=ev=>{
+    if(!joyInput.active||ev.pointerId!==joyInput.pointerId) return;
+    ev.preventDefault();
+    finishJoystick(true);
+  };
+  joy.addEventListener('pointerup',joyEnd);
+  joy.addEventListener('pointercancel',joyEnd);
+  joy.addEventListener('contextmenu',ev=>ev.preventDefault());
+  /* keyboard drive when the stick itself is focused (desktop testing):
+     arrows push, Shift = run segment, Alt = crouch segment */
+  const joyKeys=new Set();
+  const applyJoyKeys=ev=>{
+    let dx=0,dy=0;
+    if(joyKeys.has('arrowleft'))dx-=1;
+    if(joyKeys.has('arrowright'))dx+=1;
+    if(joyKeys.has('arrowup'))dy-=1;
+    if(joyKeys.has('arrowdown'))dy+=1;
+    if(!dx&&!dy){ finishJoystick(true); return; }
+    if(!joyInput.active) startJoystick('keyboard');
+    const travel=joy.clientWidth/2-$('joyKnob').clientWidth/2-2;
+    const mag=ev.shiftKey?1:ev.altKey?0.3:0.65;
+    const d=Math.hypot(dx,dy);
+    setJoyVector(dx/d*travel*mag,dy/d*travel*mag);
+  };
+  joy.addEventListener('keydown',ev=>{
+    const k=ev.key.toLowerCase();
+    if(k.indexOf('arrow')!==0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    joyKeys.add(k); applyJoyKeys(ev);
+  });
+  joy.addEventListener('keyup',ev=>{
+    const k=ev.key.toLowerCase();
+    if(k.indexOf('arrow')!==0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    joyKeys.delete(k); applyJoyKeys(ev);
+  });
+  joy.addEventListener('blur',()=>{
+    joyKeys.clear();
+    if(joyInput.pointerId==='keyboard') finishJoystick(true);
+  });
+  const actions=$('touchActions');
+  actions.addEventListener('pointerdown',()=>{ touchActionPointer=true; });
+  const releaseAction=()=>setTimeout(()=>{ touchActionPointer=false; },90);
+  actions.addEventListener('pointerup',releaseAction);
+  actions.addEventListener('pointercancel',releaseAction);
+  bindTap($('touchPauseBtn'),()=>{ togglePause(); refreshTouchHud(true); });
+  bindTap($('touchPlanBtn'),()=>{ togglePlan(); refreshTouchHud(true); });
+  bindTap($('touchHearBtn'),()=>{ toggleHearing(); refreshTouchHud(true); });
+  bindTap($('touchExecBtn'),()=>{ executePlan(); refreshTouchHud(true); });
+  bindTap($('touchObjectiveBtn'),()=>{
+    setDetailOpen(!(detailOpen&&$('panel').scrollTop<40),'secObjectives');
+  });
+  bindTap($('touchDetailBtn'),()=>{
+    setDetailOpen(!detailOpen,'secSel');
+  });
+  bindTap($('detailCloseBtn'),()=>setDetailOpen(false));
+  bindTap($('toolHudBtn'),()=>{
+    setTouchHud(!touchHudOn,true); sfx.click();
+  });
+  bindTap($('toolSpeedBtn'),()=>{
+    $('speedBtn').click(); refreshTouchHud(true);
+  });
+  bindTap($('toolConeBtn'),()=>{
+    $('coneBtn').click(); refreshTouchHud(true);
+  });
+  bindTap($('toolSoundBtn'),()=>{
+    $('soundBtn').click(); refreshTouchHud(true);
+  });
+  bindTap($('toolHintBtn'),()=>{
+    const sec=$('secTouchInfo'), panel=$('panel');
+    if(sec&&panel) panel.scrollTop=Math.max(0,sec.offsetTop-10);
+  });
+  bindTap($('toolKeysBtn'),()=>{
+    setDetailOpen(false); toggleKeys(true);
+  });
+  bindTap($('toolRestartBtn'),()=>{
+    setDetailOpen(false); if(S) loadMission(S.mi,S.diff,true);
+  });
+  bindTap($('toolMenuBtn'),()=>{
+    setDetailOpen(false);
+    if(S) loadMission(S.mi,S.diff,false);
+    buildMissionCards();
+  });
+  $('hudBtn').addEventListener('click',()=>{
+    setTouchHud(!touchHudOn,true); sfx.click();
+    if(touchHudOn&&S&&S.playing)
+      setHint('<b>觸控模式：</b>左下搖桿直接操控目前隊員（小推蹲伏、中推步行、推滿奔跑），右下動作大圓鈕，底部隊員條換人；單指拖曳平移地圖、長按拖曳框選，詳情收在上方抽屜。');
+  });
+  window.addEventListener('resize',updateTouchHudMode);
+  if(window.matchMedia){
+    const mq=window.matchMedia('(pointer: coarse)');
+    if(mq.addEventListener) mq.addEventListener('change',updateTouchHudMode);
+  }
+  window.addEventListener('blur',cancelJoystick);
 }
 
 /* ---------- 技能 ---------- */
@@ -9237,6 +10225,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
 function togglePlan(){
   if(!S||!S.playing||S.over) return;
   audio();
+  joyPlanPreview=null;
   if(S.planning){
     S.planning=false;
     for(const c of S.commandos) c.planQueue=[];
@@ -9248,10 +10237,16 @@ function togglePlan(){
     for(const c of S.commandos) c.planQueue=[];
     if(S.vehicle) S.vehicle.planQueue=[];
     addLog('進入同步計劃——時間凍結。');
-    setHint('<b>同步計劃：</b>依序選取隊員（1–6／Tab）並在地圖下令，動作鍵 Z／X／V／B 可排技能，Shift＋點擊串連路徑點。完成後按 Enter 執行。');
+    setHint(touchHudOn
+      ?'<b>同步計劃：</b>時間凍結。推搖桿預覽目前隊員的移動段（小推蹲／中推走／推滿跑），放開排入計劃；也可點地圖下令、點右下動作排技能、底部隊員條換人。完成後按上方「執行同步行動」。'
+      :'<b>同步計劃：</b>依序選取隊員（1–6／Tab）並在地圖下令，動作鍵 Z／X／V／B 可排技能，Shift＋點擊串連路徑點。完成後按 Enter 執行。');
     sfx.click();
   }
-  refreshPlanUI(); refreshSelPanel(true);
+  /* entering plan mode parks direct drive; cancelling with the stick
+     still held hands control straight back to the thumb */
+  if(S.planning) clearDirectOrders();
+  else if(joyInput.active) ensureDirectOrders(true);
+  refreshPlanUI(); refreshSelPanel(true); refreshTouchHud(true);
 }
 function executePlan(){
   if(!S||!S.planning) return;
@@ -9269,14 +10264,20 @@ function executePlan(){
     S.vehicle.queue=S.vehicle.planQueue; S.vehicle.planQueue=[]; n++;
   }
   S.planning=false;
+  joyPlanPreview=null;
+  /* a stick still held at execute must not replace the plan queues;
+     direct drive re-engages on the next stick-down */
+  if(joyInput.active){ joyInput.suppressDirect=true; clearDirectOrders(); }
   addLog('同步行動執行！（'+n+' 名隊員同時動作）','good');
   setHint('<b>同步行動進行中。</b>可隨時再次進入計劃模式調整。');
   sfx.good();
-  refreshPlanUI(); refreshSquad();
+  refreshPlanUI(); refreshSquad(); refreshTouchHud(true);
 }
 
 /* ---------- 任務載入 ---------- */
 function loadMission(mi,diff,autostart){
+  cancelJoystick();
+  setDetailOpen(false);
   S=newState(mi,diff);
   S.objectives=objectivesFor(mi);
   warmPathCache();
@@ -9297,13 +10298,16 @@ function loadMission(mi,diff,autostart){
     addLog(mi===6?'全員登上直升機起飛前，任一隊員陣亡即任務失敗。'
       :'全員抵達撤離區前，任一隊員陣亡即任務失敗。');
     selectCommando(0,false);
-    setHint(S.m.hint);
+    setHint(S.m.hint+(touchHudOn
+      ?'<br><b>觸控：</b>左下搖桿直接移動（小推蹲伏潛行、中推步行、推滿奔跑），右下動作鈕、底部隊員條換人；單指點地圖下令、拖曳平移、長按拖曳框選。'
+      :''));
   }else{
     S.playing=false;
     $('briefing').classList.add('on');
     setHint(S.m.hint);
   }
   updateHeader(true);
+  refreshTouchHud(true);
 }
 function updateHeader(force){
   if(!S) return;
@@ -9505,7 +10509,10 @@ function updateCursor(){
 }
 const pointers=new Map();
 let aimWorld=null;   /* last pointer world position (stone aiming ring) */
-let downInfo=null, pinchInfo=null, boxSel=null;
+let downInfo=null, pinchInfo=null, boxSel=null, longPressTimer=null;
+function clearLongPress(){
+  if(longPressTimer){ clearTimeout(longPressTimer); longPressTimer=null; }
+}
 function boxSelect(rect,add){
   if(!S||!S.playing||S.over)return;
   const x0=Math.min(rect.x0,rect.x1), x1=Math.max(rect.x0,rect.x1);
@@ -9524,6 +10531,7 @@ function boxSelect(rect,add){
   sfx.click(); refreshSquad(); refreshSelPanel(true);
   if(S.selected.size>1)
     setHint('<b>框選：</b>已選取 '+S.selected.size+' 名隊員，點地面以隊形移動、點敵人全隊攻擊。');
+  onSelectionChangedForJoystick();
 }
 canvas.addEventListener('pointerdown',ev=>{
   aimWorld=screenToWorld(ev.offsetX,ev.offsetY);
@@ -9531,6 +10539,7 @@ canvas.addEventListener('pointerdown',ev=>{
   pointers.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});
   if(ev.button===1)ev.preventDefault();
   if(pointers.size===2){
+    clearLongPress();
     const pts=[...pointers.values()];
     const cx=(pts[0].x+pts[1].x)/2, cy=(pts[0].y+pts[1].y)/2;
     pinchInfo={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
@@ -9540,14 +10549,30 @@ canvas.addEventListener('pointerdown',ev=>{
   }else{
     const panMod=ev.ctrlKey||ev.metaKey;
     /* Ctrl/Cmd+drag pans (incl. Mac Ctrl+click, which reports button 2);
-       middle/right/Alt drag orbits; plain left/touch drag box-selects */
-    const mode=(panMod&&ev.button!==1)?'pan'
+       middle/right/Alt drag orbits; plain left drag box-selects.
+       Touch HUD mode swaps the one-finger grammar: tap = order,
+       drag = pan the map, long-press then drag = box-select (the
+       squad strip's ALL button covers the common case). */
+    let mode=(panMod&&ev.button!==1)?'pan'
       :(ev.button===1||ev.button===2||ev.altKey)?'rotate':'box';
+    if(touchHudOn&&mode==='box') mode='touchmap';
     downInfo={x:ev.offsetX,y:ev.offsetY,camX:cam.x,camY:cam.y,
       rot:cam.rot,pitch:cam.pitch,moved:false,shift:ev.shiftKey,
-      button:ev.button,mode:mode,t:performance.now()};
+      button:ev.button,mode:mode,t:performance.now(),longPress:false};
     if(mode!=='box')rotAnim=null;
     boxSel=null;
+    if(mode==='touchmap'){
+      const info=downInfo;
+      clearLongPress();
+      longPressTimer=setTimeout(()=>{
+        longPressTimer=null;
+        if(downInfo!==info||info.moved||pointers.size!==1) return;
+        info.mode='box'; info.longPress=true;
+        boxSel={x0:info.x,y0:info.y,x1:info.x,y1:info.y};
+        if(navigator.vibrate) navigator.vibrate(15);
+        setHint('<b>框選：</b>拖曳圈選隊員，放開完成選取。');
+      },420);
+    }
   }
   updateCursor();
 });
@@ -9575,8 +10600,17 @@ canvas.addEventListener('pointermove',ev=>{
   }
   if(downInfo){
     const dx=ev.offsetX-downInfo.x, dy=ev.offsetY-downInfo.y;
-    if(Math.hypot(dx,dy)>7)downInfo.moved=true;
-    if(downInfo.moved){
+    const threshold=downInfo.mode==='touchmap'?10:7;
+    if(Math.hypot(dx,dy)>threshold)downInfo.moved=true;
+    if(downInfo.moved)clearLongPress();
+    if(downInfo.mode==='touchmap'&&downInfo.moved){
+      /* one-finger drag in touch mode pans; re-anchor so the camera
+         does not jump by the tap threshold */
+      downInfo.mode='pan';
+      downInfo.x=ev.offsetX; downInfo.y=ev.offsetY;
+      downInfo.camX=cam.x; downInfo.camY=cam.y;
+      rotAnim=null;
+    }else if(downInfo.moved||downInfo.longPress){
       if(downInfo.mode==='rotate'){
         setRot(downInfo.rot-dx*0.006);
         setPitch(downInfo.pitch-dy*0.005);   /* drag up = more top-down */
@@ -9586,7 +10620,7 @@ canvas.addEventListener('pointermove',ev=>{
         cam.x=downInfo.camX-(u*RC-v*RS);
         cam.y=downInfo.camY-(u*RS+v*RC);
         clampCam();
-      }else{
+      }else if(downInfo.mode==='box'){
         boxSel={x0:downInfo.x,y0:downInfo.y,x1:ev.offsetX,y1:ev.offsetY};
       }
     }
@@ -9595,10 +10629,20 @@ canvas.addEventListener('pointermove',ev=>{
 });
 function pointerEnd(ev){
   pointers.delete(ev.pointerId);
+  clearLongPress();
   if(pointers.size<2)pinchInfo=null;
   if(downInfo){
-    if(downInfo.mode==='box'){
+    if(downInfo.mode==='touchmap'){
+      if(!downInfo.moved){
+        const w=screenToWorld(ev.offsetX,ev.offsetY);
+        handleTap(w.x,w.y,downInfo.shift||ev.shiftKey,false,ev.offsetX,ev.offsetY);
+      }
+    }else if(downInfo.mode==='box'){
       if(downInfo.moved&&boxSel)boxSelect(boxSel,downInfo.shift||ev.shiftKey);
+      else if(downInfo.longPress){
+        const hit=S&&S.playing?pickCommandoAt(ev.offsetX,ev.offsetY):null;
+        if(hit){ selectCommando(hit.idx,false); sfx.click(); }
+      }
       else if(!downInfo.moved){
         const w=screenToWorld(ev.offsetX,ev.offsetY);
         handleTap(w.x,w.y,downInfo.shift||ev.shiftKey,false,ev.offsetX,ev.offsetY);
@@ -9615,7 +10659,8 @@ function pointerEnd(ev){
 }
 canvas.addEventListener('pointerup',pointerEnd);
 canvas.addEventListener('pointercancel',ev=>{
-  pointers.delete(ev.pointerId); downInfo=null; pinchInfo=null; boxSel=null;
+  pointers.delete(ev.pointerId); clearLongPress();
+  downInfo=null; pinchInfo=null; boxSel=null;
   updateCursor();
 });
 canvas.addEventListener('contextmenu',ev=>ev.preventDefault());
@@ -9629,15 +10674,15 @@ canvas.addEventListener('wheel',ev=>{
   cam.x+=before.x-after.x; cam.y+=before.y-after.y;
   clampCam();
 },{passive:false});
-$('zoomIn').addEventListener('click',()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale*1.3,cam.fit,2.6);clampCam();});
-$('zoomOut').addEventListener('click',()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale/1.3,cam.fit,2.6);clampCam();});
-$('zoomFit').addEventListener('click',()=>fitCamera(false));
-$('rotCCW').addEventListener('click',()=>animateRot(Math.PI/4));
-$('rotCW').addEventListener('click',()=>animateRot(-Math.PI/4));
-$('compassBtn').addEventListener('click',animateDefault);
-$('pitchUp').addEventListener('click',()=>animatePitch(Math.PI/12));
-$('pitchDown').addEventListener('click',()=>animatePitch(-Math.PI/12));
-$('pitchReadout').addEventListener('click',()=>animatePitch(DEFAULT_PITCH-cam.pitch));
+bindTap($('zoomIn'),()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale*1.3,cam.fit,2.6);clampCam();});
+bindTap($('zoomOut'),()=>{cancelCamAnim(true);cam.scale=clamp(cam.scale/1.3,cam.fit,2.6);clampCam();});
+bindTap($('zoomFit'),()=>fitCamera(false));
+bindTap($('rotCCW'),()=>animateRot(Math.PI/4));
+bindTap($('rotCW'),()=>animateRot(-Math.PI/4));
+bindTap($('compassBtn'),animateDefault);
+bindTap($('pitchUp'),()=>animatePitch(Math.PI/12));
+bindTap($('pitchDown'),()=>animatePitch(-Math.PI/12));
+bindTap($('pitchReadout'),()=>animatePitch(DEFAULT_PITCH-cam.pitch));
 
 /* ---------- 快捷鍵 ---------- */
 function cycleCommando(dir){
@@ -9671,7 +10716,8 @@ function updateAimUI(){
   if(S&&S.pendingAbility&&S.playing&&!S.over){
     const c=S.commandos[S.pendingAbility.commando];
     const ab=(ABILITIES[c.id]||[]).find(a=>a.id===S.pendingAbility.kind);
-    txt=c.role+'「'+(ab?ab.label:S.pendingAbility.kind)+'」瞄準中 — 點目標執行，Esc／右鍵取消';
+    txt=c.role+'「'+(ab?ab.label:S.pendingAbility.kind)+'」瞄準中 — 點目標執行，'+
+      (touchHudOn?'再點一次動作鈕取消':'Esc／右鍵取消');
   }
   if(txt!==aimBannerCache){
     aimBannerCache=txt;
@@ -9703,7 +10749,10 @@ const KEY_HELP=[
    ['滾輪／'+K('+')+K('-'),'縮放地圖'],
    [K('F'),'鏡頭對準目前隊員'],
    [K('Home')+'／指北針','回預設視角（方位 45°、俯仰 51°）'],
-   ['觸控','單指點按＝下令、單指拖曳＝框選；雙指拖曳平移、捏合縮放、扭轉方位；俯仰用右下「平視／俯視」按鈕'],
+   ['觸控搖桿','左下虛擬搖桿直接移動目前隊員：推向＝畫面方向，小推蹲伏潛行（安靜）、中推步行、推滿奔跑（噪音大），放開即停；司機在車上時搖桿直接駕駛'],
+   ['觸控 HUD','右下動作大圓鈕（點動作後點地圖目標，再點一次取消）＋蹲伏／奔跑切換；底部隊員條換人（雙擊鏡頭對準）；頂部列目標／警戒／暫停／計劃／聽覺／詳情，詳情抽屜預設關閉'],
+   ['觸控手勢','單指點按＝下令、單指拖曳＝平移地圖、長按拖曳＝框選；雙指拖曳平移、捏合縮放、扭轉方位；俯仰用右側「平視／俯視」按鈕；搖桿與動作鈕可同時多點操作'],
+   ['觸控計劃','同步計劃中推搖桿預覽移動段、放開排入計劃，執行鈕常駐畫面上方'],
  ]],
  ['系統',[
    [K('Space'),'暫停／繼續'],
@@ -9721,6 +10770,7 @@ function buildKeyHelp(){
     '</table></div>').join('');
   $('keysTable').innerHTML=html;
   $('briefKeys').innerHTML=html;
+  const tk=$('touchKeys'); if(tk) tk.innerHTML=html;
 }
 function keysOpen(){ return $('keysOverlay').classList.contains('on'); }
 function toggleKeys(force){
@@ -9874,6 +10924,7 @@ function selectAll(){
   if(!S) return;
   S.selected=new Set(S.commandos.filter(c=>c.alive).map(c=>c.idx));
   refreshSquad(); sfx.click();
+  onSelectionChangedForJoystick();
   setHint('<b>全隊選取：</b>點地面以隊形移動，點敵人全隊攻擊；撤離時很好用。');
 }
 
@@ -9953,6 +11004,7 @@ function loop(now){
     clampCam();
   }
   updateInteriorTransition(rawDt);
+  updateTouchCamera(rawDt);
   updateAimUI();
   if(S){
     const dt=rawDt*S.speed;
@@ -9964,6 +11016,7 @@ function loop(now){
     hudT+=rawDt;
     if(hudT>0.16){
       hudT=0; updateHeader(false); refreshSquad(); refreshSelPanel(false);
+      refreshTouchHud(false);
       if(S.boomTimer>0&&S.playing)
         setHint('<b>引爆倒數 '+Math.ceil(S.boomTimer)+' 秒！</b>全員撤往'+S.m.extract.label.replace('撤離點 · ','')+'，遠離爆炸範圍。');
     }
@@ -9975,6 +11028,8 @@ buildMissionCards();
 buildSquad();
 buildKeyHelp();
 initHint();
+initTouchHud();
+updateTouchHudMode();
 $('panelToggle').addEventListener('click',()=>{
   const panel=$('panel'), open=panel.classList.toggle('open');
   $('panelToggle').setAttribute('aria-expanded',String(open));

@@ -1214,7 +1214,7 @@
               <li>狙擊手先殺峭壁勾點守衛，水鬼魚叉勾索建攀爬繩。</li>
               <li>綠扁帽沿繩爬上高原放下樓梯，全員走樓梯上高原。</li>
               <li>間諜易容套話騙鑰匙守衛，取得直升機鑰匙。</li>
-              <li>工兵蹲伏鑽低矮岩縫進機庫，操作機關從裡面開大門。</li>
+              <li>工兵鑽低矮岩縫進機庫（會自動蹲伏），操作機關從裡面開大門。</li>
               <li>直升機在機庫屋頂、索梯已斷：司機先上堆高機，隊員站上貨叉站位，逐一送上屋頂。</li>
               <li>水鬼在屋頂放勾索拉司機上來，全員上機起飛。</li>
               <li class="sub">第 8 關・海上監牢</li>
@@ -1344,7 +1344,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 03:35';
+const BUILD_VERSION = '2026-12-26 04:15';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1822,7 +1822,7 @@ const MISSIONS = [
   roads:[{x:8,y:0,w:96,h:700},{x:0,y:620,w:1100,h:64}],
   water:[], bridges:[],
   scree:[{x:248,y:298,w:132,h:92},{x:486,y:518,w:142,h:92}],
-  plateau:{x:476,y:0,w:624,h:700},
+  plateau:{x:476,y:0,w:624,h:700,z:38},
   fixedDecor:[{x:238,y:420,kind:'pine',s:1.05},{x:296,y:58,kind:'pine',s:1.0},
               {x:548,y:648,kind:'pine',s:1.0},{x:1024,y:524,kind:'pine',s:1.1},
               {x:706,y:646,kind:'pine',s:0.95},{x:330,y:612,kind:'pine',s:1.0}],
@@ -1874,7 +1874,7 @@ const MISSIONS = [
     SEG(700,205,700,238,20,'rockwall'), SEG(700,272,700,322,20,'rockwall'),
     SEG(700,372,700,415,20,'rockwall'), SEG(700,415,1062,415,20,'rockwall'),
     Object.assign(O(688,322,24,50,'mechdoor','機庫大門'),{mechGate:'gate:hangarGate'}),
-    O(636,238,124,34,'lowgate','低矮岩縫 · 需蹲伏'),
+    O(636,238,124,34,'lowgate','低矮岩縫 · 自動蹲伏'),
     /* 洞廳家具／掩體（避開堆高機、機關台與通道） */
     O(736,282,24,18,'desk','機關台'),
     O(900,250,54,32,'crate'), O(968,356,54,32,'crate'),
@@ -1902,7 +1902,7 @@ const MISSIONS = [
     E(920,330,[[862,330],[990,330]]),
     E(1012,120,[[1012,84],[1012,158]],'guard',Math.PI)
   ],
-  hint:'<b>全隊接力（依目標順序）：</b>①狙擊手（2）先殺峭壁勾點守衛（高原邊緣、面朝山谷）。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩。③綠扁帽（1）沿繩爬上高原，點<b>樓梯絞盤</b>放下樓梯，全員走樓梯上高原。④間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。⑤工兵（4）蹲伏（C）鑽低矮岩縫進機庫，選「操作機關」點<b>機關台</b>從裡面開大門（同時解鎖堆高機電源），隊員站著走入。⑥直升機在機庫屋頂、索梯已被破壞：司機（5）點堆高機走過去<b>上車坐進駕駛座</b>（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉的<b>腳印站位</b>（標籤「站這裡」）就緒後，司機按「堆高機升降」把乘員送上屋頂，貨叉降回接下一人（先送水鬼）。⑦水鬼上屋頂後，司機下堆高機走到牆下方勾索點，水鬼選「魚叉勾索」點司機，放索把他拉上來。⑧全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
+  hint:'<b>全隊接力（依目標順序）：</b>①狙擊手（2）先殺峭壁勾點守衛（高原邊緣、面朝山谷）。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩。③綠扁帽（1）沿繩爬上高原，點<b>樓梯絞盤</b>放下樓梯，全員走樓梯上高原。④間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。⑤工兵（4）鑽低矮岩縫進機庫（移動時會自動蹲伏通過、出來自動起身），選「操作機關」點<b>機關台</b>從裡面開大門（同時解鎖堆高機電源）；大門開後隊員會優先站著走大門，不再鑽岩縫。⑥直升機在機庫屋頂、索梯已被破壞：司機（5）點堆高機走過去<b>上車坐進駕駛座</b>（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉的<b>腳印站位</b>（標籤「站這裡」）就緒後，司機按「堆高機升降」把乘員送上屋頂，貨叉降回接下一人（先送水鬼）。⑦水鬼上屋頂後，司機下堆高機走到牆下方勾索點，水鬼選「魚叉勾索」點司機，放索把他拉上來。⑧全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
 },
 { id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
   brief:'三層海上監牢，開局只控綠扁帽。依序救出狙擊手、水鬼、間諜、工兵、司機（選執行者有黃色引導線），取得艇鑰匙後六人上潛水艇下潛逃離。',
@@ -2659,7 +2659,7 @@ function mechStageHint(){
     return '④間諜（6）易容（Z）後對營地鑰匙守衛「套話引開」，騙到直升機鑰匙'+
       (kg&&(!kg.alive||kg.stunned>0)?'（守衛已倒下：選間諜點守衛屍體搜身拿鑰匙）':'')+'。';
   if(!m.consoles.hangarGate)
-    return '⑤工兵（4）蹲伏（C）鑽低矮岩縫進機庫，選「操作機關」點機關台從裡面開大門（同時解鎖堆高機電源）。';
+    return '⑤工兵（4）鑽低矮岩縫進機庫（會自動蹲伏），選「操作機關」點機關台從裡面開大門（同時解鎖堆高機電源）。';
   const drv=commandoById('brooklyn'), fins=commandoById('fins');
   if(!onRoofDeck(fins)&&!fins.aboard){
     const fk=forkliftDef('hangarLift');
@@ -2702,7 +2702,7 @@ function mechGuideInfo(){
   if(!m.consoles.hangarGate&&con)
     return {actor:'hancock',stage:'mConsole',target:con,
       approach:con.approach,label:'機關台',orderTypes:['console'],
-      steps:'工兵蹲伏（C）鑽過低矮岩縫進機庫，選「操作機關」點機關台（或直接點機關台標記）從裡面開大門，隊員不用再蹲伏鑽洞'};
+      steps:'工兵鑽過低矮岩縫進機庫（移動時自動蹲伏通過），選「操作機關」點機關台（或直接點機關台標記）從裡面開大門；大門開後隊員優先走大門'};
   const fins=commandoById('fins'), drv=commandoById('brooklyn');
   if(fk&&!onRoofDeck(fins)&&!fins.aboard)
     return {actor:'brooklyn',stage:'mFork',target:fk,
@@ -2904,8 +2904,24 @@ function tierRawZ(x,y,m){
   for(const r of m.tiers.upper) if(inRect(x,y,r,0)) z=m.tiers.top;
   return z;
 }
+/* mountain plateau (mission 7): the east sheet is real raised
+   ground, z=plateau.z above the valley. The climb band west of
+   the plateau rect (the cliff footprint, x 424-476) ramps 0->z
+   with a smoothstep, so a figure on the rope / ladder rises
+   continuously and everything standing on the plateau — figures,
+   obstacles, decor, cones, tags, route ink — reads the same
+   ground height through tierZAt/unitZ. Logic (collision, LOS,
+   pathfinding) stays 2D; the cliff footprint is what blocks. */
+function plateauZAt(x,y,m){
+  m=m||(S&&S.m);
+  if(!m||!m.plateau) return 0;
+  const pl=m.plateau, z=pl.z||38;
+  const t=clamp((x-(pl.x-52))/52,0,1);
+  return z*t*t*(3-2*t);
+}
 function tierZAt(x,y,m){
   m=m||(S&&S.m);
+  if(m&&m.plateau) return plateauZAt(x,y,m);
   if(!m||!m.tiers) return 0;
   let sum=0,wsum=0; const R=15;
   for(const o of [[0,0],[-R,0],[R,0],[0,-R],[0,R],[-R,-R],[R,-R],[-R,R],[R,R]]){
@@ -2973,7 +2989,9 @@ function unitFloor(u,m){
 /* 人物高度：自身樓層高度；portal 內沿樓梯平滑插值（夾在兩層
    之間）。站在平台旁的地面不會被 tierZAt 採樣抬升。 */
 function unitZ(u){
-  if(!u||!S||!S.m.tiers) return 0;
+  if(!u||!S) return 0;
+  if(S.m.plateau) return plateauZAt(u.x,u.y);
+  if(!S.m.tiers) return 0;
   const pt=floorPortalAt(u.x,u.y);
   if(pt&&pt.f[0]!==pt.f[1])
     return clamp(tierZAt(u.x,u.y),
@@ -4361,6 +4379,57 @@ const aStamp=new Int32Array(ASTAR_MAX), aClosed=new Int32Array(ASTAR_MAX);
 const aCost=new Float64Array(ASTAR_MAX), aCostStamp=new Int32Array(ASTAR_MAX);
 const heapF=new Float64Array(524288), heapId=new Int32Array(524288);
 let aIter=0;
+/* ---------- 低矮通道：尋路成本＋自動蹲伏 ----------
+   岩縫不是免費捷徑：蹲伏速度 0.55 倍＋進出姿態切換＋在洞口
+   暴露的時間，尋路給每個岩縫節點高額成本——大門開啟時寧可
+   繞大門站著走，大門未開（岩縫是唯一路）才鑽。路徑真的經過
+   岩縫時 moveAlong 自動蹲伏通過、出來自動恢復原姿態（原本
+   蹲伏就保持蹲伏），不需手動按 C；同步計劃與搖桿直接操控
+   走同一條 moveAlong，行為一致。 */
+const LOW_NODE_COST=34;   /* per 8px node inside a lowgate */
+function hasLowGate(){ return S.m.obstacles.some(o=>o.type==='lowgate'); }
+/* segment vs lowgate rects (Liang-Barsky), exact */
+function segCrossesLow(ax,ay,bx,by){
+  for(const o of S.m.obstacles){
+    if(o.type!=='lowgate') continue;
+    const dx=bx-ax, dy=by-ay; let t0=0, t1=1;
+    const clip=(pp,q)=>{ if(Math.abs(pp)<1e-9) return q>=0;
+      const r=q/pp;
+      if(pp<0){ if(r>t1) return false; if(r>t0) t0=r; }
+      else { if(r<t0) return false; if(r<t1) t1=r; }
+      return true; };
+    if(clip(-dx,ax-o.x)&&clip(dx,o.x+o.w-ax)&&
+       clip(-dy,ay-o.y)&&clip(dy,o.y+o.h-ay)) return true;
+  }
+  return false;
+}
+/* auto-crouch state machine, run at the head of every commando
+   moveAlong tick: engage when the remaining path enters a lowgate
+   within a short lookahead (or the unit is already inside), restore
+   the posture captured at engagement once clear of the tunnel */
+function autoCrouchStep(u,path,pi){
+  let entering=!!lowZoneAt(u.x,u.y);
+  if(!entering){
+    let px=u.x, py=u.y, left=30;
+    for(let i=pi;i<path.length&&left>0;i++){
+      const q=path[i], d=Math.hypot(q.x-px,q.y-py);
+      const ex=d>left?px+(q.x-px)*left/d:q.x;
+      const ey=d>left?py+(q.y-py)*left/d:q.y;
+      if(segCrossesLow(px,py,ex,ey)){ entering=true; break; }
+      left-=d; px=q.x; py=q.y;
+    }
+  }
+  if(entering){
+    if(!u._autoCrouch){
+      u._autoCrouch={restore:!!u.crouched};
+      if(!u.crouched){ u.crouched=true;
+        floater(u.x,u.y-28,'自動蹲伏','#9fd0e8'); }
+    }else if(!u.crouched) u.crouched=true;
+  }else if(u._autoCrouch){
+    u.crouched=!!u._autoCrouch.restore;
+    u._autoCrouch=null;
+  }
+}
 function findPath(sx,sy,tx,ty,mode){
   const grid=blockedGrid(mode);
   const blocked=(cx,cy)=>cx<0||cy<0||cx>=GW||cy>=GH||grid[cy*GW+cx]===1;
@@ -4380,9 +4449,12 @@ function findPath(sx,sy,tx,ty,mode){
     return null;
   };
   const targetFree=!cellBlocked(tx,ty,mode);
+  const lowCost=isCommandoMode(mode)&&hasLowGate();
   /* direct line when it is genuinely clear — the common case, and it
-     keeps short orders through a narrow throat exact */
-  if(targetFree&&(mode==='vehicle'
+     keeps short orders through a narrow throat exact. A straight
+     line through a lowgate is NOT taken blindly: it goes through
+     A* so the crouch cost can route it via an open gate instead. */
+  if(targetFree&&!(lowCost&&segCrossesLow(sx,sy,tx,ty))&&(mode==='vehicle'
       ? vehicleSegmentClear(sx,sy,tx,ty)
       : segmentClear(sx,sy,tx,ty,mode)))
     return [{x:tx,y:ty}];
@@ -4446,6 +4518,12 @@ function findPath(sx,sy,tx,ty,mode){
     if(mode==='fins'&&S.m.tiers&&!inWaterAt(px,py)) c+=60;
     if(mode==='jack') for(const o of S.m.obstacles)
       if((o.type==='low'||o.type==='crate'||o.type==='climbwall'||o.type==='bank')&&inRect(px,py,o,11)) c+=16;
+    /* low crawl tunnel: crouch speed + posture switches + exposure.
+       High enough that an open gate wins even from the tunnel mouth;
+       when the gate is shut the tunnel is the only route and is
+       still taken (auto-crouch handles the posture). */
+    if(lowCost) for(const o of S.m.obstacles)
+      if(o.type==='lowgate'&&inRect(px,py,o,2)) c+=LOW_NODE_COST;
     aCostStamp[id]=aIter; aCost[id]=c;
     return c;
   };
@@ -4491,6 +4569,7 @@ function findPath(sx,sy,tx,ty,mode){
     const d=Math.hypot(p.x-sx,p.y-sy);
     if(d>56) continue;
     if(!portalFree[pi]) continue;
+    if(lowCost&&segCrossesLow(sx,sy,p.x,p.y)&&!lowZoneAt(sx,sy)) continue;
     if(!segmentClear(sx,sy,p.x,p.y,mode)) continue;
     const id=GW*GH+pi;
     aStamp[id]=aIter; aG[id]=d; aCame[id]=-2;
@@ -4506,6 +4585,8 @@ function findPath(sx,sy,tx,ty,mode){
     const pos=nodePos(id);
     /* exact-target finish from any nearby node */
     if(targetFree&&Math.hypot(pos.x-tx,pos.y-ty)<=56&&
+       !(lowCost&&segCrossesLow(pos.x,pos.y,tx,ty)&&
+         !lowZoneAt(pos.x,pos.y)&&!lowZoneAt(tx,ty))&&
        (mode==='vehicle'?vehicleSegmentClear(pos.x,pos.y,tx,ty)
                         :segmentClear(pos.x,pos.y,tx,ty,mode))){
       foundId=id; break;
@@ -4557,12 +4638,22 @@ function findPath(sx,sy,tx,ty,mode){
   const smooth=[]; let from={x:sx,y:sy};
   if(cellBlocked(sx,sy,mode)&&pts.length){ smooth.push(pts[0]); from=pts[0]; }
   let i=smooth.length?1:0;
+  /* a smoothing shortcut may cross a lowgate only when the A* span
+     it replaces already crosses it — otherwise string-pulling would
+     undo the cost decision and cut back through the tunnel */
+  const spanCrossesLow=(a,b)=>{ let px=from.x, py=from.y;
+    for(let k=a;k<=b;k++){
+      if(segCrossesLow(px,py,pts[k].x,pts[k].y)) return true;
+      px=pts[k].x; py=pts[k].y; }
+    return false; };
   while(i<pts.length){
     let j=pts.length-1;
     /* vehicle shortcuts must fit the real OBB along the segment */
-    while(j>i&&!(mode==='vehicle'
+    while(j>i&&!((mode==='vehicle'
         ? vehicleSegmentClear(from.x,from.y,pts[j].x,pts[j].y)
-        : segmentClear(from.x,from.y,pts[j].x,pts[j].y,mode))) j--;
+        : segmentClear(from.x,from.y,pts[j].x,pts[j].y,mode))&&
+        !(lowCost&&segCrossesLow(from.x,from.y,pts[j].x,pts[j].y)&&
+          !spanCrossesLow(i,j)))) j--;
     smooth.push(pts[j]); from=pts[j]; i=j+1;
   }
   if(!smooth.length) smooth.push({x:gx*CELL+CELL/2,y:gy*CELL+CELL/2});
@@ -4683,6 +4774,36 @@ function showRoute(pts,color,adjusted){
     adjusted:!!adjusted,born:performance.now()/1000,ttl:4});
   if(S.routeMarks.length>6) S.routeMarks.shift();
 }
+/* route preview legibility: the stretch of a previewed route that
+   passes through a lowgate is inked in crouch blue, so the player
+   sees at order time whether the unit will crawl the tunnel or
+   walk the gate (the cost decision findPath already made) */
+function drawLowStretch(g,pts,t){
+  if(!pts||pts.length<2||!hasLowGate()) return;
+  g.save(); g.lineCap='round'; g.lineJoin='round';
+  const seg=(w,col,dash,off)=>{
+    g.strokeStyle=col; g.lineWidth=w;
+    g.setLineDash(dash||[]); g.lineDashOffset=off||0;
+    g.beginPath(); let pen=false;
+    for(let i=1;i<pts.length;i++){
+      const a=pts[i-1], b=pts[i], d=Math.hypot(b.x-a.x,b.y-a.y);
+      const n=Math.max(1,Math.ceil(d/6));
+      for(let k=0;k<n;k++){
+        const mx=a.x+(b.x-a.x)*(k+0.5)/n, my=a.y+(b.y-a.y)*(k+0.5)/n;
+        if(!lowZoneAt(mx,my)){ pen=false; continue; }
+        const p0=gzPt(a.x+(b.x-a.x)*k/n,a.y+(b.y-a.y)*k/n);
+        const p1=gzPt(a.x+(b.x-a.x)*(k+1)/n,a.y+(b.y-a.y)*(k+1)/n);
+        if(!pen){ g.moveTo(p0[0],p0[1]); pen=true; }
+        g.lineTo(p1[0],p1[1]);
+      }
+    }
+    g.stroke(); g.setLineDash([]);
+  };
+  seg(5.4,'rgba(10,16,28,.85)');
+  seg(3.2,'#9fd0e8');
+  seg(1.4,'rgba(240,248,255,.9)',[4,5],-t*26);
+  g.restore();
+}
 function markBlocked(x,y,msg){
   S.blockMarks.push({x:x,y:y,born:performance.now()/1000,ttl:2.4});
   floater(x,y-12,'無法抵達','#e07a5a');
@@ -4775,6 +4896,9 @@ function moveAlong(u,path,pi,speed,dt,mode,opts){
   /* skip reached waypoints */
   while(pi<path.length&&Math.hypot(path[pi].x-u.x,path[pi].y-u.y)<5) pi++;
   if(pi>=path.length) return {done:true,pi};
+  /* path enters a lowgate: crouch before the mouth, stand back up
+     (or stay crouched, if that was the original posture) after it */
+  if(commando) autoCrouchStep(u,path,pi);
   const t=path[pi];
   const dxT=t.x-u.x, dyT=t.y-u.y, dT=Math.hypot(dxT,dyT)||1;
   const dirX=dxT/dT, dirY=dyT/dT;
@@ -5382,8 +5506,11 @@ function applyJoyPosture(c){
     c.crouched=true; c.running=false; c._joyRun=false;
   }else if(seg==='walk'||seg==='run'){
     /* standing is refused inside the low tunnel: stay crouched and
-       crawl out, then the same push stands the commando up */
-    if(!lowZoneAt(c.x,c.y)) c.crouched=false;
+       crawl out, then the same push stands the commando up.
+       While auto-crouch owns the posture (approaching / inside the
+       tunnel) the stick segment does not stand him up either —
+       moveAlong restores the segment posture after the exit. */
+    if(!lowZoneAt(c.x,c.y)&&!c._autoCrouch) c.crouched=false;
     c.running=false;
     c._joyRun=(seg==='run'&&!c.crouched);
   }else c._joyRun=false;
@@ -5448,8 +5575,8 @@ function updateDirectCommando(c,dt){
   const r=moveAlong(c,[target],0,speed,dt,c.id,{direct:true});
   if(r.lowGate&&S.time-(c._lowLogT||-99)>4){
     c._lowLogT=S.time;
-    floater(c.x,c.y-28,'需蹲伏（小推搖桿）','#f0d27a');
-    addLog(c.role+' 被低矮岩縫擋下——小推搖桿蹲伏後再鑽入。','warn');
+    floater(c.x,c.y-28,'需蹲伏','#f0d27a');
+    addLog(c.role+' 被低矮岩縫擋下——朝洞口推搖桿會自動蹲伏鑽入。','warn');
     sfx.bad();
   }
 }
@@ -5497,8 +5624,8 @@ function updateCommando(c,dt){
     const r=moveAlong(c,o.path,o.pi,commandoSpeed(c,o),dt,c.id); o.pi=r.pi;
     if(r.lowGate&&S.time-(c._lowLogT||-99)>4){
       c._lowLogT=S.time;
-      floater(c.x,c.y-28,'需蹲伏（C）','#f0d27a');
-      addLog(c.role+' 被低矮岩縫擋下——站姿進不去，按 C 蹲伏後再鑽入。','warn');
+      floater(c.x,c.y-28,'需蹲伏','#f0d27a');
+      addLog(c.role+' 被低矮岩縫擋下——重新點擊移動會自動蹲伏鑽入。','warn');
       sfx.bad();
     }
     if(r.done&&((o.path&&o.path.length)||(o.fails||0)>4)){
@@ -5910,7 +6037,7 @@ function updateCommando(c,dt){
     if(c.id!=='hancock'){
       addLog('機關台只有工兵（4）能操作。','warn'); sfx.bad(); finish(); return; }
     if(Math.hypot(c.x-con.approach.x,c.y-con.approach.y)<=30){
-      c.crouched=false;
+      c.crouched=false; c._autoCrouch=null;
       c.angle=lerpAng(c.angle,Math.atan2(con.y-c.y,con.x-c.x),dt*12);
       c.channelMax=2.2; c.channel+=dt;
       if(c.channel>=2.2){ c.channel=0; S.mech.consoles[con.id]=true;
@@ -5921,15 +6048,13 @@ function updateCommando(c,dt){
         if(typeof queueSave==='function') queueSave();
         finish(); }
     }else{
-      /* 工兵自動蹲伏鑽岩縫（站姿會被低矮隧道擋下） */
-      if(!pointInInterior(c.x,c.y,S.m)&&!c.crouched){
-        c.crouched=true; c.running=false;
-        addLog('工兵蹲伏鑽入低矮岩縫，前往機關台。'); }
+      /* 前往機關台：大門未開時路徑鑽岩縫，moveAlong 自動蹲伏
+         通過、進洞後自動起身；大門已開則站著走大門 */
       ensurePath(c,o,con.approach.x,con.approach.y);
       const r=moveAlong(c,o.path,o.pi,commandoSpeed(c),dt,c.id); o.pi=r.pi;
       if(r.done&&Math.hypot(c.x-con.approach.x,c.y-con.approach.y)>42){
         o.tries=(o.tries||0)+1;
-        if(o.tries>8){ addLog('工兵無法抵達機關台——先蹲伏（C）鑽過低矮岩縫進機庫。','warn'); finish(); }
+        if(o.tries>8){ addLog('工兵無法抵達機關台——先鑽過低矮岩縫進機庫（會自動蹲伏）。','warn'); finish(); }
         else o.path=null; } }
   }
   else if(o.type==='ladder'){
@@ -6646,7 +6771,7 @@ function figureZ(c){
   const base=unitZ(c)+(c.liftZ||0);
   const cz=climbZoneAt(c.x,c.y);
   if(cz) return base+Math.sin(Math.PI*clamp((c.x-cz.x)/cz.w,0,1))*
-    (S.m.tiers?10:30);
+    (S.m.tiers?10:S.m.plateau?0:30);
   if(c.id!=='jack') return base;
   for(const o of S.m.obstacles){
     if(o.type!=='crate'&&o.type!=='low'&&o.type!=='climbwall'&&o.type!=='bank') continue;
@@ -7171,7 +7296,9 @@ function cliffHookRope(g,o){
     {x:ex-26,y:ry,z:6},{x:ex-36,y:ry+2,z:0.5},
     {x:ex-46,y:ry+5,z:0}], [1,0], cliffPlate(o));
 }
-/* ---------- 樓梯絞盤實體（參考：手搖絞盤造型，配色改二戰軍用
+/* ---------- 樓梯絞盤實體（結構照 Chen 的 3D 參考模型：長方形
+   底座板＋四角螺栓腳座、兩側 A 字支架、中央捲筒＋兩片大法蘭
+   盤、側邊曲柄搖臂＋木握把；銅色僅結構參考，配色維持二戰軍用
    橄欖綠烤漆＋鏽蝕鋼鐵＋木質握把，融入山地夜色紙雕）----------
    未放下時樓梯收起斜靠高原邊（鉸鏈在頂緣、鋼索吊住梯端），
    綠扁帽搖絞盤時搖臂轉三圈、鋼索鬆放，樓梯繞鉸鏈緩緩放下
@@ -7197,7 +7324,7 @@ function drawWinchLadder(g,o){
     g.strokeStyle=col; g.lineWidth=w; g.lineCap='round';
     g.beginPath(); g.moveTo(pa[0],pa[1]); g.lineTo(pb[0],pb[1]);
     g.stroke(); };
-  const cv=castVec(30), hp0=proj(P.hx+4,P.cy,0);
+  const cv=castVec(30), hp0=proj(P.hx+4,P.cy,tierZAt(P.hx+4,P.cy));
   shadowEllipse(g,hp0[0]+cv[0],hp0[1]+cv[1],30,9,'rgba(10,18,34,.45)');
   /* 踏桿 */
   for(let sv=5;sv<P.len-2;sv+=7.6){
@@ -7241,116 +7368,172 @@ function drawWinchUnit(g,t,th){
   const w=S.m.ladderWinch; if(!w) return null;
   const gate=(S.m.obstacles||[]).find(o=>o.type==='climbgate'&&o.mechGate==='ladder');
   const P=gate?winchLadderPose(gate):null;
-  const base=proj(w.x,w.y,0), cv=castVec(20);
+  /* structure after the reference model: rectangular base plate,
+     two A-frame side supports bolted down with foot pads, central
+     drum between two large flange discs, side crank with a bent
+     arm and wooden grip, cable wound on the drum to the ladder.
+     Copper in the reference is structure only — colours stay
+     olive paint / worn steel / rust / wood for the night paper
+     scene. Built in world coords through proj(), so the unit
+     turns with the camera like every other extruded prop; hub
+     height is waist-high on a figure, flanges knee-to-waist. */
+  const cx=w.x, cy=w.y, hubZ=23, gz=tierZAt(cx,cy);
+  const base=proj(cx,cy,gz), hub=proj(cx,cy,gz+hubZ);
   const lt=ladderTNow(), e=lt*lt*(3-2*lt);
   const crankA=-0.62+e*Math.PI*6;   /* 放下全程搖臂轉三圈 */
-  const hub=[base[0]-1,base[1]-22];
   const olive='#4c5a3a', oliveL='#5d6e46', oliveD='#39452c',
-        rust='#8a5a34', steel='#9aa4ae', steelL='#c8d2da';
-  /* 鋼索：捲筒上緣→樓梯吊環（繃緊吊住收起的樓梯） */
+        rust='#8a5a34', steel='#9aa4ae', steelL='#c8d2da',
+        wood='#9a7448', woodD='#6e4f2a';
+  const Pt=(x,y,z)=>proj(x,y,z+gz);   /* local z above plateau ground */
+  const poly=(pts,fill,lw)=>{ g.beginPath();
+    pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
+    g.closePath(); g.fillStyle=fill; g.fill(); if(lw) cut(g,lw); };
+  const line3=(a,b,wid,col)=>{ g.strokeStyle=col; g.lineWidth=wid;
+    g.lineCap='round'; g.beginPath(); g.moveTo(a[0],a[1]);
+    g.lineTo(b[0],b[1]); g.stroke(); };
+  const bolt=(x,y,z,r)=>{ const q=Pt(x,y,z);
+    g.fillStyle=steelL; g.beginPath(); g.arc(q[0],q[1],r,0,7);
+    g.fill(); cut(g,1);
+    g.fillStyle='#39414a'; g.beginPath();
+    g.arc(q[0],q[1],r*0.42,0,7); g.fill(); };
+  /* disc in the XZ plane at fixed y (flange / bearing boss) */
+  const discPts=(y,r,zc)=>{ const pts=[];
+    for(let i=0;i<=30;i++){ const a=i/30*Math.PI*2;
+      pts.push(Pt(cx+Math.cos(a)*r,y,(zc===undefined?hubZ:zc)+Math.sin(a)*r)); }
+    return pts; };
+  const cv=castVec(22);
+  shadowEllipse(g,base[0]+cv[0],base[1]+cv[1],34,11,
+    th?th.shadow:'rgba(10,18,34,.5)');
+  /* steel cable: drum tangent -> ladder eye, taut while the ladder
+     is raised, sagging slack once it is down */
   if(P){
     const eye=proj(P.eye.x,P.eye.y,P.eye.z);
-    const tang=[hub[0]+5,hub[1]-13];
+    const tang=Pt(cx-8,cy,hubZ+5);
+    const mid=[(tang[0]+eye[0])/2,(tang[1]+eye[1])/2-2+e*13];
     g.lineCap='round';
-    g.strokeStyle=INK; g.lineWidth=3.6;
-    g.beginPath(); g.moveTo(tang[0],tang[1]);
-    g.lineTo(eye[0],eye[1]); g.stroke();
-    g.strokeStyle=steelL; g.lineWidth=1.9;
-    g.beginPath(); g.moveTo(tang[0],tang[1]);
-    g.lineTo(eye[0],eye[1]); g.stroke();
+    for(const [wid,col] of [[3.6,INK],[1.9,steelL]]){
+      g.strokeStyle=col; g.lineWidth=wid; g.beginPath();
+      g.moveTo(tang[0],tang[1]);
+      g.quadraticCurveTo(mid[0],mid[1],eye[0],eye[1]); g.stroke();
+    }
     g.fillStyle=rust; g.beginPath();
     g.arc(eye[0],eye[1],2.6,0,7); g.fill(); cut(g,1);
   }
-  shadowEllipse(g,base[0]+cv[0],base[1]+cv[1],28,9.5,
-    th?th.shadow:'rgba(10,18,34,.5)');
-  /* 後側捲筒法蘭（橄欖綠烤漆，邊緣鏽蝕） */
-  g.fillStyle=oliveD; g.beginPath();
-  g.arc(hub[0]-5,hub[1]-5,17,0,7); g.fill(); cut(g,2);
-  g.strokeStyle='rgba(138,90,52,.75)'; g.lineWidth=2.4;
-  g.beginPath(); g.arc(hub[0]-5,hub[1]-5,15.4,Math.PI*0.55,
-    Math.PI*1.05); g.stroke();
-  /* 捲筒本體＋纏繞鋼索（轉動時索紋移動） */
-  g.fillStyle='#333a42'; g.beginPath();
-  g.arc(hub[0]-1,hub[1]-2,13.6,0,7); g.fill(); cut(g,1.8);
-  g.strokeStyle=steel; g.lineWidth=1.7;
-  g.setLineDash([5,3.2]); g.lineDashOffset=-e*46;
-  for(const rr of [8.6,11]){
-    g.beginPath(); g.arc(hub[0]-1,hub[1]-2,rr,0,7); g.stroke();
+  /* rectangular base plate: side faces toward the camera, then top */
+  const plateTop=[Pt(cx-26,cy-23,3),Pt(cx+26,cy-23,3),
+                  Pt(cx+26,cy+23,3),Pt(cx-26,cy+23,3)];
+  const plateBot=[Pt(cx-26,cy-23,0),Pt(cx+26,cy-23,0),
+                  Pt(cx+26,cy+23,0),Pt(cx-26,cy+23,0)];
+  const plateC=depthKey(cx,cy);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    const mx=[cx-26,cx+26,cx+26,cx-26][i], my=[cy-23,cy-23,cy+23,cy+23][i];
+    const nx=[cx-26,cx+26,cx+26,cx-26][j], ny=[cy-23,cy-23,cy+23,cy+23][j];
+    if(depthKey((mx+nx)/2,(my+ny)/2)<=plateC) continue;
+    poly([plateTop[i],plateTop[j],plateBot[j],plateBot[i]],'#2e3826',1.4);
   }
-  g.setLineDash([]);
-  /* 前側法蘭盤：橄欖綠＋圓孔（隨搖臂轉動）＋鏽斑 */
-  const fh=[hub[0]+3,hub[1]+2];
-  g.fillStyle=olive; g.beginPath();
-  g.arc(fh[0],fh[1],12.6,0,7); g.fill(); cut(g,2);
-  g.strokeStyle='rgba(198,222,246,.35)'; g.lineWidth=1.6;
-  g.beginPath(); g.arc(fh[0],fh[1],11.2,Math.PI*1.05,Math.PI*1.6);
-  g.stroke();
-  for(let i=0;i<3;i++){
-    const a=crankA+i*Math.PI*2/3+0.7;
-    g.fillStyle='#232b1e'; g.beginPath();
-    g.arc(fh[0]+Math.cos(a)*7.4,fh[1]+Math.sin(a)*7.4,2.7,0,7);
-    g.fill(); cut(g,1);
+  poly(plateTop,'#46523a',1.8);
+  /* worn edge highlight + corner rivets */
+  line3(plateTop[3],plateTop[2],1.4,'rgba(198,222,246,.35)');
+  for(const [bx,by] of [[-22,-19],[22,-19],[22,19],[-22,19]])
+    bolt(cx+bx,cy+by,3.6,1.7);
+  /* bolted foot pads under each A-frame foot (four, as reference) */
+  for(const sgn of [-1,1]) for(const fx of [-13,13]){
+    const fy=cy+sgn*17;
+    poly([Pt(cx+fx-5.5,fy-4.5,4.6),Pt(cx+fx+5.5,fy-4.5,4.6),
+          Pt(cx+fx+5.5,fy+4.5,4.6),Pt(cx+fx-5.5,fy+4.5,4.6)],
+         sgn<0?oliveD:olive,1.3);
+    bolt(cx+fx,fy,5.2,2.3);
   }
-  g.fillStyle='rgba(138,90,52,.8)';
-  g.beginPath(); g.ellipse(fh[0]-6,fh[1]+7,3.6,2.2,0.5,0,7); g.fill();
-  g.beginPath(); g.ellipse(fh[0]+8,fh[1]+4,2.4,1.6,-0.4,0,7); g.fill();
-  /* 底座支架：兩側鐵板＋固定底板＋螺栓（固定在高原邊） */
-  for(const sgn of [-1,1]){
-    g.fillStyle=sgn<0?olive:oliveD; g.beginPath();
-    g.moveTo(base[0]+sgn*19,base[1]-4);
-    g.lineTo(base[0]+sgn*14,base[1]-30);
-    g.lineTo(base[0]+sgn*3,base[1]-33);
-    g.lineTo(base[0]+sgn*4,base[1]-4);
-    g.closePath(); g.fill(); cut(g,1.7);
-  }
-  g.fillStyle='#2e3826'; g.beginPath();
-  g.roundRect(base[0]-25,base[1]-7,50,10,3); g.fill(); cut(g,1.7);
-  g.fillStyle=oliveL; g.beginPath();
-  g.roundRect(base[0]-25,base[1]-10,50,6,3); g.fill(); cut(g,1.3);
-  for(const bx of [-19,-7,7,19]){
-    g.fillStyle=steelL; g.beginPath();
-    g.arc(base[0]+bx,base[1]-5,2.5,0,7); g.fill(); cut(g,1);
-    g.fillStyle='#39414a'; g.beginPath();
-    g.arc(base[0]+bx,base[1]-5,1,0,7); g.fill();
-  }
-  /* 棘輪＋止逆爪 */
-  g.strokeStyle=INK; g.lineWidth=2; g.lineCap='round';
-  for(let i=0;i<8;i++){
-    const a=crankA+i*Math.PI/4;
+  /* A-frame support: trapezoid plate with a triangular opening,
+     bearing boss at the hub */
+  const drawSupport=(sgn)=>{
+    const yO=cy+sgn*18.5, yI=cy+sgn*15.5;
+    const frame=y=>[Pt(cx-15,y,3),Pt(cx+15,y,3),
+                    Pt(cx+6,y,hubZ+6),Pt(cx-6,y,hubZ+6)];
+    poly(frame(yI),oliveD,1.4);
+    poly(frame(yO),sgn<0?oliveD:olive,1.8);
+    /* A opening */
+    poly([Pt(cx-8,yO,6),Pt(cx+8,yO,6),Pt(cx,yO,hubZ-8)],
+         'rgba(12,16,20,.55)',1.1);
+    /* rust weep under the bearing */
+    const rp=Pt(cx+3.5,yO,hubZ-6);
+    g.fillStyle='rgba(138,90,52,.65)'; g.beginPath();
+    g.ellipse(rp[0],rp[1],2.6,4.2,0.2,0,7); g.fill();
+    poly(discPts(yO+sgn*0.8,5.6),steel,1.4);
+    bolt(cx,yO+sgn*1.4,hubZ,2.2);
+  };
+  /* flange disc with rim ring, hub cap and rust spots */
+  const drawFlange=(sgn)=>{
+    const y=cy+sgn*13;
+    poly(discPts(y,15),sgn<0?oliveD:olive,2);
+    g.strokeStyle='rgba(198,222,246,.32)'; g.lineWidth=1.5;
     g.beginPath();
-    g.moveTo(fh[0]+Math.cos(a)*4.6,fh[1]+Math.sin(a)*4.6);
-    g.lineTo(fh[0]+Math.cos(a)*6.4,fh[1]+Math.sin(a)*6.4);
+    discPts(y,12.6).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));
     g.stroke();
-  }
-  g.fillStyle=rust; g.beginPath();
-  g.moveTo(fh[0]-3,fh[1]-15); g.lineTo(fh[0]+4,fh[1]-13);
-  g.lineTo(fh[0]+1,fh[1]-7); g.closePath(); g.fill(); cut(g,1.2);
-  /* 搖臂＋木質握把 */
-  const armEnd=[fh[0]+Math.cos(crankA)*25,fh[1]+Math.sin(crankA)*25];
-  g.lineCap='round';
-  g.strokeStyle=INK; g.lineWidth=9.5;
-  g.beginPath(); g.moveTo(fh[0],fh[1]);
-  g.lineTo(armEnd[0],armEnd[1]); g.stroke();
-  g.strokeStyle=oliveL; g.lineWidth=6.4;
-  g.beginPath(); g.moveTo(fh[0],fh[1]);
-  g.lineTo(armEnd[0],armEnd[1]); g.stroke();
-  g.save(); g.translate(armEnd[0]+2,armEnd[1]-4); g.rotate(-0.32);
-  g.fillStyle='#9a7448'; g.beginPath();
-  g.roundRect(-4,-9,8,18,4); g.fill(); cut(g,1.7);
-  g.strokeStyle='rgba(84,58,30,.8)'; g.lineWidth=1.3;
-  for(const gy of [-4.5,0,4.5]){
-    g.beginPath(); g.moveTo(-3.4,gy);
-    g.quadraticCurveTo(0,gy+1.6,3.4,gy); g.stroke();
-  }
-  g.fillStyle='rgba(246,230,196,.55)'; g.fillRect(-3,-8,2.2,16);
-  g.restore();
-  g.fillStyle=steelL; g.beginPath();
-  g.arc(armEnd[0],armEnd[1],3.2,0,7); g.fill(); cut(g,1.2);
-  /* 輪轂螺栓 */
-  g.fillStyle=steelL; g.beginPath();
-  g.arc(fh[0],fh[1],4.2,0,7); g.fill(); cut(g,1.4);
-  g.fillStyle='#39414a'; g.beginPath();
-  g.arc(fh[0],fh[1],1.7,0,7); g.fill();
+    for(const [ox,oz,rr] of [[-8,-9,3.4],[9,-6,2.4],[-11,4,2.0]]){
+      const q=Pt(cx+ox,y,hubZ+oz);
+      g.fillStyle='rgba(138,90,52,.7)'; g.beginPath();
+      g.ellipse(q[0],q[1],rr,rr*0.62,0.5,0,7); g.fill();
+    }
+    poly(discPts(y+sgn*0.8,4.6),steelL,1.3);
+    bolt(cx,y+sgn*1.4,hubZ,1.8);
+  };
+  /* drum barrel between the flanges + wound cable rings; the rings
+     travel along the drum as the ladder lowers (cable paying out) */
+  const drawDrum=()=>{
+    const cF=Pt(cx,cy-13,hubZ), cN=Pt(cx,cy+13,hubZ);
+    const vx=cN[0]-cF[0], vy=cN[1]-cF[1], vl=Math.hypot(vx,vy)||1;
+    const rScr=Math.abs(Pt(cx,cy,hubZ+9.5)[1]-hub[1]);
+    const nx=-vy/vl*rScr, ny=vx/vl*rScr;
+    poly([[cF[0]+nx,cF[1]+ny],[cN[0]+nx,cN[1]+ny],
+          [cN[0]-nx,cN[1]-ny],[cF[0]-nx,cF[1]-ny]],'#333a42',1.6);
+    for(let i=0;i<6;i++){
+      const ry=cy-10.5+((i*4.2+e*7)%21);
+      g.strokeStyle='rgba(200,210,218,.85)'; g.lineWidth=2;
+      g.lineCap='round'; g.beginPath(); let pen=false;
+      for(let k=0;k<=24;k++){
+        const a=k/24*Math.PI*2;
+        const x=cx+Math.cos(a)*9.5, z=hubZ+Math.sin(a)*9.5;
+        if(depthKey(x,ry)<depthKey(cx,ry)-0.5){ pen=false; continue; }
+        const q=Pt(x,ry,z);
+        if(!pen){ g.moveTo(q[0],q[1]); pen=true; } else g.lineTo(q[0],q[1]);
+      }
+      g.stroke();
+    }
+    line3(Pt(cx-6,cy-11,hubZ+7),Pt(cx-6,cy+11,hubZ+7),1.6,
+          'rgba(198,222,246,.35)');
+  };
+  /* crank on the south support: shaft out, bent arm, wooden grip
+     parallel to the drum axis (reference gooseneck shape) */
+  const drawCrank=()=>{
+    const shaftA=Pt(cx,cy+18,hubZ), shaftB=Pt(cx,cy+25,hubZ);
+    line3(shaftA,shaftB,7,INK); line3(shaftA,shaftB,4.4,steel);
+    const ex=cx+Math.cos(crankA)*13, ez=hubZ+Math.sin(crankA)*13;
+    const armEnd=Pt(ex,cy+25,ez);
+    line3(shaftB,armEnd,8.4,INK); line3(shaftB,armEnd,5.2,oliveL);
+    const gripEnd=Pt(ex,cy+38,ez);
+    line3(armEnd,gripEnd,10,INK); line3(armEnd,gripEnd,7,wood);
+    for(const f of [0.3,0.55,0.8]){
+      const q=Pt(ex,cy+25+13*f,ez);
+      g.fillStyle=woodD; g.beginPath();
+      g.arc(q[0],q[1],2.1,0,7); g.fill();
+    }
+    g.fillStyle=woodD; g.beginPath();
+    g.arc(gripEnd[0],gripEnd[1],3.6,0,7); g.fill(); cut(g,1.2);
+    bolt(ex,cy+25,ez,2.6);
+  };
+  /* painter order: far support/flange, drum, near flange/support;
+     the crank rides with its (south) side */
+  const sides=[-1,1].sort((a,b)=>
+    depthKey(cx,cy+a*17)-depthKey(cx,cy+b*17));
+  drawSupport(sides[0]);
+  if(sides[0]>0) drawCrank();
+  drawFlange(sides[0]);
+  drawDrum();
+  drawFlange(sides[1]);
+  drawSupport(sides[1]);
+  if(sides[1]>0) drawCrank();
   return {base:base,hub:hub};
 }
 /* 鑰匙守衛腰間鑰匙串（實體，看得見鑰匙在誰身上） */
@@ -7860,7 +8043,9 @@ function baseQuadRect(o,z){
    extrude from their rotated-rectangle footprint corners, exactly the
    occluder the logic uses */
 function baseQuad(o,z){
-  if(z===undefined) z=o.seg?tierZAt((o.seg[0]+o.seg[2])/2,(o.seg[1]+o.seg[3])/2)
+  if(z===undefined) z=(o.type==='cliff'||(o.type==='climbgate'&&o.mechGate))
+    ?0   /* cliff band spans valley floor to plateau top */
+    :o.seg?tierZAt((o.seg[0]+o.seg[2])/2,(o.seg[1]+o.seg[3])/2)
     :tierZAt(o.x+o.w/2,o.y+o.h/2);
   if(o.seg) return occCorners(obstacleOccluder(o)).map(pt=>proj(pt[0],pt[1],z));
   return baseQuadRect(o,z);
@@ -8475,7 +8660,7 @@ function drawObstacle(g,o){
       if(o.label)paperTag(g,cx,cy,o.label,{size:12.5,stripe:roof,prio:34,wx:o.x+o.w/2,wy:o.y+o.h/2});
     }else{
       gableRoof(g,top,17,roof,shade(face,-0.12));
-      if(o.label){ const lp=proj(o.x+o.w/2,o.y+o.h*0.82,H+9);
+      if(o.label){ const lp=proj(o.x+o.w/2,o.y+o.h*0.82,tierZAt(o.x+o.w/2,o.y+o.h/2)+H+9);
         paperTag(g,lp[0],lp[1],o.label,{size:12.5,stripe:roof,prio:34,wx:o.x+o.w/2,wy:o.y+o.h/2}); }
     }
   }else if(o.type==='bastion'){
@@ -8623,10 +8808,10 @@ function drawObstacle(g,o){
     /* open leg frame (low cover: you can see/shoot over the legs),
        platform + cabin/gun as extruded volumes on the occluder rect */
     const occ=obstacleOccluder(o);
-    const legH=o.type==='tower'?44:18;
+    const legH=o.type==='tower'?44:18, tgz=tierZAt(occ.cx,occ.cy);
     contactRect(g,occ,legH+30);
-    const ground=baseQuadRect(occ,0);
-    const platBase=baseQuadRect(occ,legH);
+    const ground=baseQuadRect(occ,tgz);
+    const platBase=baseQuadRect(occ,tgz+legH);
     const leg=(a,b)=>{
       g.lineCap='round';
       g.strokeStyle=INK; g.lineWidth=7;
@@ -8654,7 +8839,7 @@ function drawObstacle(g,o){
     const cx=(deckTop[0][0]+deckTop[2][0])/2, cy=(deckTop[0][1]+deckTop[2][1])/2;
     if(o.type==='tower'){
       const cabBase=baseQuadRect(
-        {x:occ.x+5,y:occ.y+5,w:occ.w-10,h:occ.h-10},legH+7);
+        {x:occ.x+5,y:occ.y+5,w:occ.w-10,h:occ.h-10},tgz+legH+7);
       const cabTop=extrudeQuad(g,cabBase,19,'#87765a',
         {front:(g2,x,y,w,h)=>{ brickPrint('#87765a')(g2,x,y,w,h);
                                windowsPrint(g2,x,y,w,h,true,sd); },
@@ -8663,13 +8848,13 @@ function drawObstacle(g,o){
          north:(g2,x,y,w,h)=>windowsPrint(g2,x,y,w,h,true,sd+9)},
         {top:false});
       gableRoof(g,cabTop,10,'#503628',shade('#87765a',-0.12));
-      if(o.label){ const lp=proj(occ.cx,occ.cy,legH+7+19+17);
+      if(o.label){ const lp=proj(occ.cx,occ.cy,tierZAt(occ.cx,occ.cy)+legH+7+19+17);
         paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620',prio:34,wx:occ.cx,wy:occ.cy}); }
     }else{
       /* AA gun: mount cylinder, shield plate, twin faceted barrels */
-      facetCylinder(g,occ.cx,occ.cy,13,11,'#3a4438',{seg:10,z0:legH+7});
+      facetCylinder(g,occ.cx,occ.cy,13,11,'#3a4438',{seg:10,z0:tgz+legH+7});
       const shieldBase=baseQuadRect(
-        {x:occ.x+4,y:occ.y+occ.h-16,w:occ.w-8,h:12},legH+7);
+        {x:occ.x+4,y:occ.y+occ.h-16,w:occ.w-8,h:12},tgz+legH+7);
       extrudeQuad(g,shieldBase,17,'#333a2c',
         {front:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(198,222,246,.25)';
           g2.fillRect(x,y,w,3);
@@ -8679,7 +8864,7 @@ function drawObstacle(g,o){
       /* twin barrels angled up toward the north-west in world space */
       for(const off of[-5,5]){
         const bx=occ.cx+0.8*off, by=occ.cy-0.6*off;
-        const a=proj(bx,by,legH+19), b=proj(bx-20,by-27,legH+47);
+        const a=proj(bx,by,tierZAt(bx,by)+legH+19), b=proj(bx-20,by-27,tierZAt(bx,by)+legH+47);
         const dx=b[0]-a[0], dy=b[1]-a[1], dl=Math.hypot(dx,dy)||1;
         const px=-dy/dl, py=dx/dl;
         quadPath(g,[[a[0]+px*3.4,a[1]+py*3.4],[a[0]-px*3.4,a[1]-py*3.4],
@@ -8691,9 +8876,9 @@ function drawObstacle(g,o){
         g.fillStyle='#f2c96e';
         g.beginPath(); g.arc(b[0],b[1],2.6,0,7); g.fill(); cut(g,1);
       }
-      const piv=proj(occ.cx,occ.cy,legH+19);
+      const piv=proj(occ.cx,occ.cy,tierZAt(occ.cx,occ.cy)+legH+19);
       g.fillStyle='#3a4438'; g.beginPath(); g.arc(piv[0],piv[1],8.5,0,7); g.fill(); cut(g,1.6);
-      if(o.label){ const lp=proj(occ.cx,occ.cy,legH+62); paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620',prio:34,wx:occ.cx,wy:occ.cy}); }
+      if(o.label){ const lp=proj(occ.cx,occ.cy,tierZAt(occ.cx,occ.cy)+legH+62); paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620',prio:34,wx:occ.cx,wy:occ.cy}); }
     }
   }else if(o.type==='rockwall'||o.type==='rockpart'){
     /* cave rock (mission 5): extruded faceted strata segments. The
@@ -8941,7 +9126,9 @@ function drawObstacle(g,o){
   }else if(o.type==='climbgate'&&o.mechGate==='ladder'&&S.mech&&S.mech.ladderDown){
     /* 樓梯放下後：木樓梯跨峭壁缺口，全員可走 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
-    const quad=baseQuadRect(o,0); quadPath(g,quad);
+    const quad=[[o.x,o.y+o.h],[o.x+o.w,o.y+o.h],[o.x+o.w,o.y],[o.x,o.y]]
+      .map(q=>proj(q[0],q[1],tierZAt(q[0],q[1])));
+    quadPath(g,quad);
     g.fillStyle='rgba(146,205,112,.14)'; g.fill();
     g.strokeStyle='rgba(146,205,112,.8)'; g.lineWidth=1.2;
     g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
@@ -8960,15 +9147,15 @@ function drawObstacle(g,o){
          east:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
            g2.fillRect(x,y+h*0.45,w,h*0.16); }},
         {topHex:'#787e86'});
-      const lp=proj(cx,cy,68);
+      const lp=proj(cx,cy,tierZAt(cx,cy)+68);
       paperTag(g,lp[0],lp[1],'機庫大門 · 機關控制',
         {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:58,cat:'interact',wx:cx,wy:cy});
     }else{
-      const quad=baseQuadRect(o,0); quadPath(g,quad);
+      const quad=baseQuadRect(o); quadPath(g,quad);
       g.fillStyle='rgba(146,205,112,.16)'; g.fill();
       g.strokeStyle='rgba(146,205,112,.85)'; g.lineWidth=1.2;
       g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
-      const lp=proj(cx,cy,44);
+      const lp=proj(cx,cy,tierZAt(cx,cy)+44);
       paperTag(g,lp[0],lp[1],'機庫大門 · 已開啟',
         {size:11.5,bg:'#cfe3b8',stripe:'#5c8a44',prio:50,cat:'interact',wx:cx,wy:cy});
     }
@@ -8976,7 +9163,8 @@ function drawObstacle(g,o){
     /* 魚叉勾繩已建立：三爪鐵勾咬住高原頂緣、粗麻繩沿峭壁面垂下
        （參考圖造型）；虛線範圍＝判定攀爬區 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
-    const quad=baseQuadRect(o,0);
+    const quad=[[o.x,o.y+o.h],[o.x+o.w,o.y+o.h],[o.x+o.w,o.y],[o.x,o.y]]
+      .map(q=>proj(q[0],q[1],tierZAt(q[0],q[1])));
     quadPath(g,quad);
     g.fillStyle='rgba(240,210,122,.14)'; g.fill();
     g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=1.2;
@@ -8988,27 +9176,27 @@ function drawObstacle(g,o){
     /* low crawl tunnel: dashed judged extent, low rock arch at the
        mouth and ceiling beams over the tunnel — standing height
        clearly does not fit, crouched figures stay readable */
-    const cx=o.x+o.w/2, cy=o.y+o.h/2;
-    const quad=baseQuadRect(o,0);
+    const cx=o.x+o.w/2, cy=o.y+o.h/2, lgz2=tierZAt(cx,cy);
+    const quad=baseQuadRect(o);
     quadPath(g,quad);
     g.fillStyle='rgba(20,16,12,.34)'; g.fill();
     g.strokeStyle='rgba(240,210,122,.8)'; g.lineWidth=1.3;
     g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
     g.strokeStyle='rgba(92,70,44,.55)'; g.lineWidth=4.4; g.lineCap='round';
     for(let x=o.x+22;x<o.x+o.w-8;x+=26){
-      const a=proj(x,o.y+3,19), b=proj(x,o.y+o.h-3,19);
+      const a=proj(x,o.y+3,lgz2+19), b=proj(x,o.y+o.h-3,lgz2+19);
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
     }
     const face=th.rock||'#6a6258';
-    extrudeQuad(g,baseQuadRect({x:o.x-4,y:o.y-4,w:26,h:o.h+8},14),9,face,
+    extrudeQuad(g,baseQuadRect({x:o.x-4,y:o.y-4,w:26,h:o.h+8},lgz2+14),9,face,
       {front:(g2,x,y,w,h)=>{
          g2.fillStyle='rgba(16,20,28,.3)'; g2.fillRect(x,y+h*0.45,w,h*0.2);
          g2.fillStyle='rgba(240,248,255,.4)'; g2.fillRect(x,y,w,2.4); },
        east:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
          g2.fillRect(x,y+h*0.45,w,h*0.2); }},
       {topHex:'#9aa8b4'});
-    const lp=proj(o.x+8,cy,36);
-    paperTag(g,lp[0],lp[1],'低矮岩縫 · 需蹲伏',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:o.x+o.w/2,wy:cy});
+    const lp=proj(o.x+8,cy,lgz2+36);
+    paperTag(g,lp[0],lp[1],'低矮岩縫 · 自動蹲伏',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:o.x+o.w/2,wy:cy});
   }else if(o.type==='extwall'){
     /* enterable building exterior wall, lower plinth band (z0-15) that
        always stays solid; the upper band + roof are the fading shell
@@ -9197,6 +9385,10 @@ function drawObstacle(g,o){
 function drawShell(g){
   const inn=S.m.interior, th=S.m.theme;
   if(!inn) return;
+  /* shell geometry is authored ground-relative; on the plateau
+     (mountain hangar) the whole mass sits at plateau height */
+  const shellGz=tierZAt(inn.x+inn.w/2,inn.y+inn.h/2);
+  g.save(); if(shellGz) g.translate(0,-shellGz*HF);
   const kind=inn.kind||'hq';
   const f=clamp(S.roofFade||0,0,1), k=f*f*(3-2*f);   /* smoothstep ease */
   if(kind==='cave'){
@@ -9449,6 +9641,7 @@ function drawShell(g){
   const lp=proj(inn.x+inn.w*0.32,inn.y+inn.h*0.82,64);
   paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof,prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
   g.globalAlpha=(1)*alphaCap;
+  g.restore();
 }
 /* 開啟的門扇：平靠牆面（外牆門靠外牆面、內牆門靠朝中心側），門洞保持
    完全暢通——所見開口寬度就是邏輯開口寬度。門扇幾何由 doorOpenings
@@ -9615,15 +9808,16 @@ function drawBush(g,b){
 }
 function drawTree(g,d){
   const th=S.m.theme, sd=d.x*1.7+d.y, s=d.s, r=decorRadius(d);
+  const dz=tierZAt(d.x,d.y);
   contactCircle(g,d.x,d.y,r,60*s);
   if(d.kind==='pine'){
-    facetPost(g,d.x,d.y,5*s,20*s,'#4c3620');
-    facetCone(g,d.x,d.y,r,30*s,shade(th.bushLeaf,-0.16),sd,{z0:14*s});
-    facetCone(g,d.x,d.y,r*0.76,28*s,shade(th.bushLeaf,-0.05),sd+5,{z0:30*s});
-    facetCone(g,d.x,d.y,r*0.52,26*s,shade(th.bushLeaf,0.08),sd+9,{z0:44*s});
+    facetPost(g,d.x,d.y,5*s,20*s,'#4c3620',{z0:dz});
+    facetCone(g,d.x,d.y,r,30*s,shade(th.bushLeaf,-0.16),sd,{z0:dz+14*s});
+    facetCone(g,d.x,d.y,r*0.76,28*s,shade(th.bushLeaf,-0.05),sd+5,{z0:dz+30*s});
+    facetCone(g,d.x,d.y,r*0.52,26*s,shade(th.bushLeaf,0.08),sd+9,{z0:dz+44*s});
     if(th.snow){ /* light snow dusting on the tier tops */
       for(const [rr,zz] of [[r*0.52,32*s],[r*0.3,58*s]]){
-        const p=proj(d.x,d.y,zz);
+        const p=proj(d.x,d.y,dz+zz);
         g.fillStyle='rgba(240,250,255,.55)';
         g.beginPath(); g.ellipse(p[0],p[1],rr,rr*TILT,0,0,7); g.fill();
       }
@@ -9631,7 +9825,7 @@ function drawTree(g,d){
   }else if(d.kind==='cactus'){
     /* saguaro (tall): faceted column + two arms on the footprint circle */
     const body='#3e5c3a';
-    facetCylinder(g,d.x,d.y,r*0.52,58*s,body,{seg:9,
+    facetCylinder(g,d.x,d.y,r*0.52,58*s,body,{seg:9,z0:dz,
       lidPrint:(g2,tx,ty,rx,ry)=>{
         g2.fillStyle='#c49a3e'; g2.beginPath();
         g2.arc(tx,ty,3.2*s,0,7); g2.fill(); cut(g2,1);
@@ -9639,8 +9833,8 @@ function drawTree(g,d){
     for(const sgn of [-1,1]){
       const ax=d.x+sgn*r*0.78, ay=d.y+(sgn>0?2:-3)*s;
       facetCylinder(g,ax,ay,r*0.3,26*s,shade(body,sgn>0?-0.08:0.06),
-        {seg:8,z0:26*s});
-      const a=proj(d.x+sgn*r*0.4,ay,30*s), b=proj(ax,ay,30*s);
+        {seg:8,z0:dz+26*s});
+      const a=proj(d.x+sgn*r*0.4,ay,dz+30*s), b=proj(ax,ay,dz+30*s);
       g.strokeStyle=INK; g.lineWidth=7*s; g.lineCap='round';
       g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
       g.strokeStyle=shade(body,-0.04); g.lineWidth=5*s;
@@ -9649,13 +9843,13 @@ function drawTree(g,d){
     /* spine dots */
     g.fillStyle='rgba(240,240,210,.8)';
     for(let i=0;i<10;i++){
-      const p=proj(d.x+(hash2(sd,i)-0.5)*r*0.7,d.y,10*s+hash2(sd,i+9)*42*s);
+      const p=proj(d.x+(hash2(sd,i)-0.5)*r*0.7,d.y,dz+10*s+hash2(sd,i+9)*42*s);
       g.beginPath(); g.arc(p[0],p[1],1.3,0,7); g.fill();
     }
   }else if(d.kind==='palm'){
     /* oasis palm (tall): leaning ringed trunk + paper fronds */
     const lean=(hash2(sd,3)-0.5)*14*s;
-    const base=proj(d.x,d.y,0), top=proj(d.x+lean,d.y,56*s);
+    const base=proj(d.x,d.y,dz), top=proj(d.x+lean,d.y,dz+56*s);
     g.strokeStyle=INK; g.lineWidth=8*s; g.lineCap='round';
     g.beginPath(); g.moveTo(base[0],base[1]);
     g.quadraticCurveTo(base[0]+lean*0.3,base[1]-30*s*HF,top[0],top[1]); g.stroke();
@@ -9716,10 +9910,10 @@ function drawRock(g,d){
     const a=i/6*Math.PI*2+0.5;
     baseW.push([d.x+Math.cos(a)*r,d.y+Math.sin(a)*r]);
     midW.push([d.x+Math.cos(a+0.5)*r*0.55,d.y+Math.sin(a+0.5)*r*0.55]);
-    base.push(proj(baseW[i][0],baseW[i][1],0));
-    mid.push(proj(midW[i][0],midW[i][1],8*s));
+    base.push(proj(baseW[i][0],baseW[i][1],tierZAt(d.x,d.y)));
+    mid.push(proj(midW[i][0],midW[i][1],tierZAt(d.x,d.y)+8*s));
   }
-  const apex=proj(d.x-2*s,d.y,16*s);
+  const apex=proj(d.x-2*s,d.y,tierZAt(d.x,d.y)+16*s);
   const faces=[];
   for(let i=0;i<6;i++){
     const j=(i+1)%6;
@@ -9751,23 +9945,24 @@ function drawRock(g,d){
    patrol routes; the drawing layer reuses the same list */
 function drawLamp(g,lp){
   const th=S.m.theme;
-  const p=proj(lp.x,lp.y,0), cv=castVec(30);
+  const lgz=tierZAt(lp.x,lp.y);
+  const p=proj(lp.x,lp.y,lgz), cv=castVec(30);
   shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],12,5,th.shadow);
-  const hp=proj(lp.x,lp.y,44);
+  const hp=proj(lp.x,lp.y,lgz+44);
   g.fillStyle='rgba(247,207,122,.18)';
   g.beginPath(); g.arc(hp[0],hp[1],17,0,7); g.fill();
   g.fillStyle='rgba(247,207,122,.20)';
   g.beginPath(); g.arc(hp[0],hp[1],11.5,0,7); g.fill();
   facetPost(g,lp.x,lp.y,2.7,40,'#232b33');
-  facetDome(g,lp.x,lp.y,7,13,'#d9a84e',lp.x,{z0:38});
+  facetDome(g,lp.x,lp.y,7,13,'#d9a84e',lp.x,{z0:lgz+38});
   g.fillStyle='#fff0c0'; g.beginPath(); g.arc(hp[0]-1.8,hp[1]-2,2.6,0,7); g.fill();
-  facetCone(g,lp.x,lp.y,9.5,8,'#2c353f',lp.y,{z0:50});
+  facetCone(g,lp.x,lp.y,9.5,8,'#2c353f',lp.y,{z0:lgz+50});
 }
 /* campfire (mission 5): stone ring, crossed logs, layered paper flames;
    warm pool is printed into the terrain (m.fires). Not a solid — the
    ring is low and the logic treats the spot as open ground. */
 function drawFire(g,fp,t){
-  const p=proj(fp.x,fp.y,0), cv=castVec(18);
+  const p=proj(fp.x,fp.y,tierZAt(fp.x,fp.y)), cv=castVec(18);
   shadowEllipse(g,p[0]+cv[0],p[1]+cv[1],17,7,S.m.theme.shadow);
   g.fillStyle='rgba(247,170,80,.30)';
   g.beginPath(); g.ellipse(p[0],p[1]+2,26,26*clamp(TILT,0.16,1)*0.62,0,0,7); g.fill();
@@ -10995,7 +11190,8 @@ function drawVehicle(g,v){
   if(v.kind==='heli'){ drawHeli(g,v); return; }
   if(v.kind==='boat'){ drawBoat(g,v); return; }
   const A=v.angle, ca=Math.cos(A), sa=Math.sin(A);
-  const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, z||0);
+  const vgz=tierZAt(v.x,v.y);
+  const P=(lx,ly,z)=>proj(v.x+lx*ca-ly*sa, v.y+lx*sa+ly*ca, (z||0)+vgz);
   const foot=[P(-VEH_HW,VEH_HH,0),P(VEH_HW,VEH_HH,0),
               P(VEH_HW,-VEH_HH,0),P(-VEH_HW,-VEH_HH,0)];
   contactPoly(g,foot,38);
@@ -11372,13 +11568,13 @@ function drawVehicle(g,v){
   }
   const aboard=S.commandos.filter(c=>c.aboard);
   if(aboard.length){
-    const tp=proj(v.x,v.y,54);
+    const tp=proj(v.x,v.y,tierZAt(v.x,v.y)+54);
     paperTag(g,tp[0],tp[1],v.label+' · 乘員 '+aboard.length+
       (S.prisoner&&S.prisoner.aboard?'＋戰俘':''),
       {size:11,stripe:'#3a4832',prio:58,wx:v.x,wy:v.y});
   }
   if(v.hp<v.maxHp&&!v.wrecked){
-    const bp=proj(v.x,v.y,0);
+    const bp=proj(v.x,v.y,tierZAt(v.x,v.y));
     g.fillStyle=CREAM; g.fillRect(bp[0]-26,bp[1]+24,52,7);
     g.strokeStyle=INK; g.lineWidth=1.2; g.strokeRect(bp[0]-26,bp[1]+24,52,7);
     g.fillStyle='#c9862b';
@@ -11444,6 +11640,98 @@ function platformSidePrint(g2,x,y,w,h){
   }
   /* algae waterline at the foot */
   g2.fillStyle='rgba(46,96,84,.55)'; g2.fillRect(x,y+h-6,w,6);
+}
+/* mountain plateau (mission 7): the east ground is a raised mesa.
+   Top face = the printed terrain sheet lifted to plateau.z (same
+   technique as the prison tier platforms); cliff faces on every
+   edge drop to the valley with rock strata, a shadowed foot and a
+   scree talus band along the west face. The two climbgate gaps
+   keep their rope / ladder drawn over the face by drawObstacle,
+   and the cliff obstacle band (parapet above the sheet) is depth
+   sorted with the other paper pieces. At low pitch the drop reads
+   as a real wall; at the default view the sheet edge, lip light
+   and face shadow separate plateau from valley. */
+function drawPlateau(g){
+  const m=S.m, pl=m.plateau;
+  if(!pl||!terrain) return;
+  const th=m.theme, z=pl.z||38, face=th.rock||'#6a6258';
+  const strata=(g2,x,y,w,h)=>{
+    const grad=g2.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0,'rgba(226,238,250,.16)');
+    grad.addColorStop(0.55,'rgba(10,16,26,.10)');
+    grad.addColorStop(1,'rgba(6,10,18,.52)');
+    for(let r=0;r<7;r++){
+      g2.fillStyle=r%2?'rgba(16,20,28,.30)':'rgba(226,232,238,.12)';
+      g2.fillRect(x,y+h*r/7,w,h/7);
+    }
+    g2.fillStyle=grad; g2.fillRect(x,y,w,h);
+    g2.strokeStyle='rgba(12,16,24,.55)'; g2.lineWidth=1.6;
+    for(let i=0;i<Math.max(6,w*h/2600);i++){
+      let px=x+hash2(i*3.1,pl.x)*w, py=y+hash2(i*5.3,pl.y)*h*0.7;
+      g2.beginPath(); g2.moveTo(px,py);
+      for(let k=0;k<3;k++){ px+=(hash2(i+k,7)-0.5)*22;
+        py+=h*0.10+hash2(i+k,11)*8; g2.lineTo(px,py); }
+      g2.stroke();
+    }
+    /* pale scree streaks running down the face */
+    g2.strokeStyle='rgba(214,198,168,.35)'; g2.lineWidth=2.6;
+    g2.lineCap='round';
+    for(let i=0;i<Math.max(4,w/90);i++){
+      const px=x+hash2(i*7.7,3)*w;
+      g2.beginPath(); g2.moveTo(px,y+h*0.25);
+      g2.quadraticCurveTo(px+8,y+h*0.6,px+16,y+h*0.97); g2.stroke();
+    }
+  };
+  /* talus / scree foot along the west face, on the valley floor */
+  {
+    const t0=proj(pl.x-54,pl.y,0), t1=proj(pl.x,pl.y,0),
+          t2=proj(pl.x,pl.y+pl.h,0), t3=proj(pl.x-54,pl.y+pl.h,0);
+    quadPath(g,[t3,t2,t1,t0]);
+    g.fillStyle=th.scree||'#77694f'; g.globalAlpha=0.55; g.fill();
+    g.globalAlpha=1;
+    g.save(); quadPath(g,[t3,t2,t1,t0]); g.clip();
+    for(let i=0;i<240;i++){
+      const wx=pl.x-54+hash2(i*1.3,5)*54, wy=hash2(i*2.9,9)*pl.h;
+      const q=proj(wx,wy,0);
+      g.fillStyle=hash2(i,13)<0.5?'rgba(30,24,16,.5)':'rgba(240,226,196,.5)';
+      g.beginPath();
+      g.ellipse(q[0],q[1],2.4+hash2(i,17)*3.6,1.6+hash2(i,19)*2,
+        hash2(i,23)*3,0,7); g.fill();
+    }
+    g.restore();
+  }
+  /* cliff faces, far-to-near so the sheet edge overlaps correctly
+     at any azimuth */
+  const edges=[
+    [pl.x,pl.y+pl.h,pl.x+pl.w,pl.y+pl.h],
+    [pl.x+pl.w,pl.y+pl.h,pl.x+pl.w,pl.y],
+    [pl.x+pl.w,pl.y,pl.x,pl.y],
+    [pl.x,pl.y,pl.x,pl.y+pl.h]];
+  const faces=edges.map(e=>{
+    const quad=[proj(e[0],e[1],0),proj(e[2],e[3],0),
+                proj(e[2],e[3],z),proj(e[0],e[1],z)];
+    return {quad:quad,midY:(quad[0][1]+quad[1][1])/2,
+      len:Math.hypot(e[2]-e[0],e[3]-e[1])};
+  }).sort((a,b)=>a.midY-b.midY);
+  for(const f of faces){
+    quadPath(g,f.quad);
+    g.fillStyle=face; g.fill();
+    facePrint(g,f.quad,Math.max(6,f.len),z,strata);
+    quadPath(g,f.quad); cut(g,1.8);
+  }
+  /* top sheet: printed terrain lifted to plateau height */
+  const p00=proj(pl.x,pl.y,z), p10=proj(pl.x+pl.w,pl.y,z),
+        p01=proj(pl.x,pl.y+pl.h,z), p11=proj(pl.x+pl.w,pl.y+pl.h,z);
+  g.save();
+  quadPath(g,[p01,p11,p10,p00]); g.clip();
+  g.transform((p10[0]-p00[0])/pl.w,(p10[1]-p00[1])/pl.w,
+    (p01[0]-p00[0])/pl.h,(p01[1]-p00[1])/pl.h,p00[0],p00[1]);
+  g.drawImage(terrain,pl.x,pl.y,pl.w,pl.h,0,0,pl.w,pl.h);
+  g.restore();
+  /* sunlit lip along the sheet edge */
+  quadPath(g,[p01,p11,p10,p00]);
+  g.strokeStyle='rgba(226,238,250,.55)'; g.lineWidth=2.4; g.stroke();
+  quadPath(g,[p01,p11,p10,p00]); cut(g,1.2);
 }
 function drawFortressTiers(g,t){
   const m=S.m;
@@ -11885,7 +12173,7 @@ function render(now){
   g.scale(cam.scale,cam.scale);
   const t=now/1000;
   const hw=view.w/2/cam.scale, hh=view.h/2/cam.scale;
-  const vis=(x,y,rad)=>{ const p=proj(x,y,0);
+  const vis=(x,y,rad)=>{ const p=proj(x,y,tierZAt(x,y));
     return p[0]>-hw-rad&&p[0]<hw+rad&&p[1]>-hh-rad&&p[1]<hh+rad; };
   /* ===== ground-plane pass: the printed sheet, vision tissue and route
      ink share one affine transform, so cone shadow wedges stay welded
@@ -11902,6 +12190,16 @@ function render(now){
       0.62,S.m.patrolBoat.range,
       S.patrol.detect>0.3?'rgba(246,196,120,.5)':'rgba(252,242,200,.42)',
       'rgba(230,190,90,.85)',S.patrol,true);
+  }
+  if(S.m.plateau){
+    /* raised mesa: cliff faces + lifted sheet, then back into the
+       ground transform for cones / route ink (each lifted by its
+       own groundShift / gzPt height) */
+    g.restore();
+    drawPlateau(g);
+    g.save();
+    g.transform(RC,-TILT*RS,RS,TILT*RC,
+      -(RC*cam.x+RS*cam.y),TILT*(RS*cam.x-RC*cam.y));
   }
   if(S.m.tiers){
     /* only the viewed floor: mask every other floor's ground print
@@ -11935,13 +12233,16 @@ function render(now){
     g.setLineDash([6,5]); g.lineDashOffset=t*14;
     g.strokeRect(st.x,st.y,st.w,st.h); g.setLineDash([]);
   }
+  groundShift(g,tierZAt(ex.x+ex.w/2,ex.y+ex.h/2));
   g.fillStyle='rgba(110,180,90,.34)'; g.fillRect(ex.x,ex.y,ex.w,ex.h);
   g.strokeStyle='rgba(146,205,112,.95)'; g.lineWidth=1.4; g.setLineDash([7,5]); g.lineDashOffset=-t*20;
   g.strokeRect(ex.x,ex.y,ex.w,ex.h); g.setLineDash([]);
+  g.restore();
   /* revealed patrol routes: ink dashes printed on the ground */
   if(S.time<S.revealUntil){
     g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=1.2; g.setLineDash([5,5]); g.lineDashOffset=-t*24;
     for(const e of S.enemies) if(e.alive&&e.path.length>1&&unitVisible(e)){
+      groundShift(g,unitZ(e));
       g.beginPath(); g.moveTo(e.path[0].x,e.path[0].y);
       for(const p of e.path) g.lineTo(p.x,p.y);
       g.closePath(); g.stroke();
@@ -11949,6 +12250,7 @@ function render(now){
         g.beginPath(); g.arc(p.x,p.y,2.4,0,7); g.fill();
         g.strokeStyle='rgba(176,58,40,.9)'; g.lineWidth=1.0; g.stroke();
         g.strokeStyle='rgba(176,58,40,.75)'; g.lineWidth=1.2; }
+      g.restore();
     }
     g.setLineDash([]);
   }
@@ -12386,7 +12688,8 @@ function render(now){
       if(age>=fp.life||!vis(fp.x,fp.y,34)) continue;
       const fade=Math.pow(1-age/fp.life,0.75);
       const a=clamp(fade*0.82*fp.depth,0,0.86);
-      g.save(); g.translate(fp.x,fp.y); g.rotate(fp.ang);
+      const fq=gzPt(fp.x,fp.y);
+      g.save(); g.translate(fq[0],fq[1]); g.rotate(fp.ang);
       const fpScale=0.82+0.28*fp.depth; g.scale(fpScale,fpScale);
       if(fp.kind==='snow'){
         g.fillStyle='rgba(232,242,252,'+(a*0.55)+')';
@@ -12430,6 +12733,7 @@ function render(now){
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
+      drawLowStretch(g,mk.pts,t);
       const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
       g.strokeStyle=mk.adjusted?'#f0a35c':mk.color; g.lineWidth=1.4;
       g.beginPath(); g.arc(end.x,end.y,10,0,7); g.stroke();
@@ -12463,6 +12767,7 @@ function render(now){
         g.beginPath();
         drawPts();
         g.stroke(); g.setLineDash([]);
+        if(pts) drawLowStretch(g,pts,t);
         if(pts){
           const eq=gzPt(pts[pts.length-1].x,pts[pts.length-1].y);
           const end={x:eq[0],y:eq[1]};
@@ -12490,6 +12795,7 @@ function render(now){
       g.beginPath();
       spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
+      drawLowStretch(g,pts,t);
       const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
       g.strokeStyle=joyPlanPreview.adjusted?'#f0a35c':col; g.lineWidth=1.5;
       g.beginPath(); g.arc(end.x,end.y,11+Math.sin(t*6)*1.4,0,7); g.stroke();
@@ -12839,7 +13145,8 @@ function render(now){
      撤離區在屋頂殼層下（機庫屋頂）且無人室內時一併隱藏 */
   const exCovered=shellCovered(ex.x+ex.w/2,ex.y+ex.h/2);
   for(const fx of exCovered?[]:[ex.x+7,ex.x+ex.w-7]){
-    const base=proj(fx,ex.y+ex.h-4,0), top=proj(fx,ex.y+ex.h-4,30);
+    const egz=tierZAt(fx,ex.y+ex.h-4);
+    const base=proj(fx,ex.y+ex.h-4,egz), top=proj(fx,ex.y+ex.h-4,egz+30);
     g.strokeStyle=INK; g.lineWidth=2.2;
     g.beginPath(); g.moveTo(base[0],base[1]); g.lineTo(top[0],top[1]); g.stroke();
     const wave=Math.sin(t*5+fx)*2.4, dir=fx<ex.x+ex.w/2?1:-1;
@@ -12848,9 +13155,9 @@ function render(now){
     g.lineTo(top[0],top[1]+11); g.closePath(); g.fill(); cut(g,1.3);
     starPath(g,top[0]+dir*6,top[1]+5.4+wave*0.4,2.6); g.fillStyle=CREAM; g.fill();
   }
-  if(!exCovered){ const p=proj(ex.x+ex.w/2,ex.y+15,0);
+  if(!exCovered){ const p=proj(ex.x+ex.w/2,ex.y+15,tierZAt(ex.x+ex.w/2,ex.y+15));
     paperTag(g,p[0],p[1],ex.label,{size:12.5,stripe:'#5c8a44',prio:58,cat:'interact',wx:ex.x+ex.w/2,wy:ex.y+ex.h/2}); }
-  if(st&&S.time<90){ const p=proj(st.x+st.w/2,st.y+16,0);
+  if(st&&S.time<90){ const p=proj(st.x+st.w/2,st.y+16,tierZAt(st.x+st.w/2,st.y+16));
     paperTag(g,p[0],p[1],'部署區 · 安全',{size:12,stripe:'#4a7a9a',prio:40,wx:st.x+st.w/2,wy:st.y+st.h/2}); }
   /* frozen-river tag: ice is walkable, unlike water */
   for(const r of (S.m.ice||[])){
@@ -13002,7 +13309,7 @@ function render(now){
   /* 通用機關標記：勾點／絞盤／機關台／堆高機／勾索點／斷索梯／鑰匙守衛 */
   if(S.mech&&(S.m.anchors||S.m.consoles||S.m.forklifts)){
     const pulse=(x,y,z,color)=>{
-      const p=proj(x,y,z||0);
+      const p=proj(x,y,(z||0)+tierZAt(x,y));
       inkRing(g,p[0],p[1],16+Math.sin(t*5)*2.2,color,t*1.4);
       return p;
     };
@@ -13011,7 +13318,7 @@ function render(now){
       if(shellCovered(a.x,a.y)) continue;
       const gk=a.guardTag?keyGuard(a.guardTag):null;
       const guarded=gk&&gk.alive&&gk.stunned<=0;
-      pulse(a.x,a.y,34,guarded?'rgba(224,90,58,.95)':'rgba(240,192,64,.95)');
+      pulse(a.x,a.y,2,guarded?'rgba(224,90,58,.95)':'rgba(240,192,64,.95)');
     }
     if(S.m.ladderWinch&&vis(S.m.ladderWinch.x,S.m.ladderWinch.y,130)){
       const w=S.m.ladderWinch;
@@ -13039,8 +13346,9 @@ function render(now){
          （電纜沿地面連往機庫大門，一看就知道它控制什麼） */
       const operating=S.commandos.some(c=>c.channel>0&&c.queue[0]&&
         c.queue[0].type==='console');
-      const cabA=proj(con.x,con.y+12,0), cabB=proj(con.x-24,con.y+30,0),
-            cabC=proj(con.x-44,con.y+52,0);
+      const cgz=tierZAt(con.x,con.y);
+      const cabA=proj(con.x,con.y+12,cgz), cabB=proj(con.x-24,con.y+30,cgz),
+            cabC=proj(con.x-44,con.y+52,cgz);
       g.lineCap='round'; g.lineJoin='round';
       g.strokeStyle=INK; g.lineWidth=4.4;
       g.beginPath(); g.moveTo(cabA[0],cabA[1]);
@@ -13100,6 +13408,8 @@ function render(now){
     for(const fk of (S.m.forklifts||[])){
       if(!vis(fk.x,fk.y,150)) continue;
       if(shellCovered(fk.x,fk.y)) continue;
+      const fkGz=tierZAt(fk.x,fk.y);
+      g.save(); if(fkGz) g.translate(0,-fkGz*HF);
       /* 等角堆高機（依 Chen 參考圖）：工業黃車身壓暗融入夜色、
          黑色防護架四柱＋頂棚、駕駛座＋方向盤、前方雙立柱門架、
          雙貨叉水平伸出托木棧板（乘員站位）、前大後小輪、後配重。
@@ -13117,7 +13427,7 @@ function render(now){
       const R=(dx,dy,w,h)=>({x:fk.x+dx,y:fk.y+dy,w:w,h:h});
       const base=proj(fk.x,fk.y+14,0), cv=castVec(34);
       shadowEllipse(g,base[0]+cv[0],base[1]+cv[1],36,13,th.shadow);
-      contactRect(g,R(-23,-27,46,73),30);
+      contactPoly(g,baseQuadRect(R(-23,-27,46,73),0),30);
       /* ---- 貨叉：雙叉水平伸出（叉尖朝北）＋叉跟立片 ---- */
       for(const tx of [-13,6.5]){
         extrudeQuad(g,baseQuadRect(R(tx,-27,6.5,23),forkZ+1.5),3,'#7d858e');
@@ -13361,7 +13671,7 @@ function render(now){
          才不會被遮住；升降中隨貨叉高度 */
       const psDraw=readyPs||(forkBusy?S.commandos[S.mech.fork.passengerIdx]:null);
       if(psDraw&&psDraw.alive){
-        const pp=proj(psDraw.x,psDraw.y,figureZ(psDraw)+10);
+        const pp=proj(psDraw.x,psDraw.y,figureZ(psDraw)-fkGz+10);
         drawFigure(g,pp[0],pp[1],psDraw.angle-cam.rot,figurePal(psDraw),
           {moving:false,walkPh:psDraw.walkPh,seed:psDraw.idx*2.3,
            maskChip:psDraw.id==='rene'&&!psDraw.disguised,
@@ -13405,31 +13715,33 @@ function render(now){
         :seated?'堆高機 · 司機駕駛中':'堆高機 · 司機點車上車',
         {size:11.5,bg:locked?'#d8c8b0':'#e6cf8e',stripe:'#8a6d2f',
          prio:62,cat:'interact',wx:fk.x,wy:fk.y});
+      g.restore();
     }
     if(S.m.ropePull&&vis(S.m.ropePull.x,S.m.ropePull.y,110)&&
        !shellCovered(S.m.ropePull.x,S.m.ropePull.y)){
       const rp=S.m.ropePull;
       const p=pulse(rp.x,rp.y,0,'rgba(126,200,220,.95)');
-      const pb=proj(rp.below.x,rp.below.y,0);
+      const pb=proj(rp.below.x,rp.below.y,tierZAt(rp.below.x,rp.below.y));
       const finsU=commandoById('fins');
       const liftRope=S.mech.lift&&S.mech.lift.kind==='rope'
         ?S.commandos[S.mech.lift.idx]:null;
-      const roofPlate={x:rp.x,y:rp.y+30,z:19};
+      const rpGz=tierZAt(rp.x,rp.y);
+      const roofPlate={x:rp.x,y:rp.y+30,z:rpGz+19};
       if(liftRope||(finsU&&onRoofDeck(finsU))){
         /* 水鬼已在屋頂放索：同造型鐵勾穿過女兒牆固定板鐵環、
            麻繩垂到下方（拉人途中繩尾接在乘員身上） */
-        const edge={x:rp.x,y:rp.y+38,z:21};
+        const edge={x:rp.x,y:rp.y+38,z:rpGz+21};
         if(liftRope)
           hookRope(g,[edge,
             {x:(edge.x+liftRope.x)/2,y:(edge.y+liftRope.y)/2,
-             z:Math.max(14,(liftRope.liftZ||0)+16)},
-            {x:liftRope.x,y:liftRope.y,z:(liftRope.liftZ||0)+30}],
+             z:rpGz+Math.max(14,(liftRope.liftZ||0)+16)},
+            {x:liftRope.x,y:liftRope.y,z:rpGz+(liftRope.liftZ||0)+30}],
             [0,-1],roofPlate);
         else
           hookRope(g,[edge,
-            {x:rp.x,y:rp.y+56,z:12},
-            {x:rp.below.x,y:rp.below.y-6,z:2},
-            {x:rp.below.x+7,y:rp.below.y+3,z:0}],[0,-1],roofPlate);
+            {x:rp.x,y:rp.y+56,z:rpGz+12},
+            {x:rp.below.x,y:rp.below.y-6,z:rpGz+2},
+            {x:rp.below.x+7,y:rp.below.y+3,z:rpGz}],[0,-1],roofPlate);
       }else{
         /* 未放索：女兒牆上先看得見固定板＋鐵環實體 */
         anchorPlate(g,roofPlate,[0,-1]);
@@ -13444,7 +13756,7 @@ function render(now){
     }
     if(S.m.brokenLadder&&vis(S.m.brokenLadder.x,S.m.brokenLadder.y,110)&&
        !shellCovered(S.m.brokenLadder.x,S.m.brokenLadder.y)){
-      const bl=S.m.brokenLadder, p=proj(bl.x,bl.y,0);
+      const bl=S.m.brokenLadder, p=proj(bl.x,bl.y,tierZAt(bl.x,bl.y));
       /* 固定橫桿＋螺栓（索梯原本掛在這裡） */
       g.lineCap='round';
       g.strokeStyle=INK; g.lineWidth=6;
@@ -13478,7 +13790,7 @@ function render(now){
     }
     const kg=keyGuard('heliKey');
     if(kg&&!S.mech.key&&vis(kg.x,kg.y,90)){
-      const p=proj(kg.x,kg.y,0);
+      const p=proj(kg.x,kg.y,unitZ(kg));
       drawBeltKey(g,p[0]+11,p[1]-21*FIGH,t,kg.id);
       paperTag(g,p[0],p[1]-58,kg.alive&&kg.stunned<=0
         ?'鑰匙守衛 · 間諜易容套話':'鑰匙守衛 · 間諜搜身',
@@ -13486,7 +13798,7 @@ function render(now){
     }
     if(S.m.roofDeck&&vis(S.m.roofDeck.x+80,S.m.roofDeck.y+24,160)&&
        !shellCovered(S.m.roofDeck.x+80,S.m.roofDeck.y+24)){
-      const rd=S.m.roofDeck, p=proj(rd.x+86,rd.y+22,0);
+      const rd=S.m.roofDeck, p=proj(rd.x+86,rd.y+22,tierZAt(rd.x+86,rd.y+22));
       paperTag(g,p[0],p[1],'山洞機庫屋頂',
         {size:12,stripe:'#5d7a94',prio:40,wx:rd.x+86,wy:rd.y+22});
     }
@@ -13498,7 +13810,7 @@ function render(now){
       for(const e of S.enemies){
         if(e.alive&&e.stunned<=0) continue;
         if(S.commandos.some(o=>o.carrying===e)) continue;
-        const p=proj(e.x,e.y,0);
+        const p=proj(e.x,e.y,unitZ(e));
         inkRing(g,p[0],p[1],20+Math.sin(t*6)*2.4,'rgba(240,192,64,.95)',t*1.6);
         paperTag(g,p[0],p[1]-30,'可搬屍體',
           {size:11,bg:'#e6cf8e',stripe:'#8a6d2f',prio:86,keep:true,wx:e.x,wy:e.y});
@@ -13506,13 +13818,13 @@ function render(now){
     }else if(pa.stage==='place'&&typeof aimWorld!=='undefined'&&aimWorld){
       const e=S.enemies[pa.corpseId];
       const ax=clamp(aimWorld.x,12,W-12), ay=clamp(aimWorld.y,12,H-12);
-      const p=proj(ax,ay,0);
+      const p=proj(ax,ay,tierZAt(ax,ay));
       inkRing(g,p[0],p[1],15+Math.sin(t*6)*2,'rgba(146,205,112,.95)',t*1.6);
       paperTag(g,p[0],p[1]-28,'放置屍體',
         {size:11,bg:'#cfe3b8',stripe:'#5c8a44',prio:86,keep:true,wx:ax,wy:ay});
       if(e&&cc){
         const from=cc.carrying===e?cc:e;
-        const q0=proj(from.x,from.y,0);
+        const q0=proj(from.x,from.y,unitZ(from));
         g.strokeStyle='rgba(231,223,198,.85)'; g.lineWidth=1.2;
         g.setLineDash([5,5]); g.lineDashOffset=-t*22;
         g.beginPath(); g.moveTo(q0[0],q0[1]); g.lineTo(p[0],p[1]); g.stroke();
@@ -13654,7 +13966,7 @@ function render(now){
          wx:d.x,wy:d.y});
     }
     if(!prisonGateOpen('fins')){
-      const tg=S.m.chainTarget, p=proj(tg.x,tg.y,0);
+      const tg=S.m.chainTarget, p=proj(tg.x,tg.y,tierZAt(tg.x,tg.y));
       inkRing(g,p[0],p[1]+2,19+Math.sin(t*5)*2.4,'rgba(240,192,64,.95)',t*0.9);
       g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
       g.beginPath(); g.moveTo(p[0]-13,p[1]-16); g.lineTo(p[0]+13,p[1]-4); g.stroke();
@@ -13757,7 +14069,7 @@ function render(now){
     const ac=S.commandos[S.pendingAbility.commando];
     const ai=ac&&aimInfo(ac,S.pendingAbility.kind);
     if(ai&&vis(ai.x,ai.y,90)){
-      const p=proj(ai.x,ai.y,0);
+      const p=proj(ai.x,ai.y,tierZAt(ai.x,ai.y));
       const bg=ai.state==='ok'?'#d8ecc8':ai.state==='far'?'#f2d2c8':'#f7e3c2';
       const stripe=ai.state==='ok'?'#4c7a3e':ai.state==='far'?'#b03a28':'#c9862b';
       paperTag(g,p[0],p[1]-34,
@@ -13774,12 +14086,12 @@ function render(now){
     g.globalAlpha=k;
     for(const rm of S.m.interior.rooms){
       if(!vis(rm.label[0],rm.label[1],90)) continue;
-      const p=proj(rm.label[0],rm.label[1],0);
+      const p=proj(rm.label[0],rm.label[1],tierZAt(rm.label[0],rm.label[1]));
       paperTag(g,p[0],p[1],rm.name,{size:12,stripe:'#8a6d3f',bg:'#e8dcbc',prio:36,wx:rm.label[0],wy:rm.label[1]});
     }
     for(const lp of S.m.interior.lamps){
       if(!vis(lp.x,lp.y,90)) continue;
-      const p=proj(lp.x,lp.y,46);
+      const p=proj(lp.x,lp.y,tierZAt(lp.x,lp.y)+46);
       g.fillStyle='rgba(247,207,122,.26)';
       g.beginPath(); g.arc(p[0],p[1],27,0,7); g.fill();
       if(S.m.interior.kind==='cave'){
@@ -13927,7 +14239,8 @@ function render(now){
   /* tracers: ink line with a cream core, at chest height */
   for(const tr of S.tracers){
     if(!floorVisibleAt(tr.x1,tr.y1)&&!floorVisibleAt(tr.x2,tr.y2))continue;
-    const a=proj(tr.x1,tr.y1,16), b=proj(tr.x2,tr.y2,16);
+    const a=proj(tr.x1,tr.y1,tierZAt(tr.x1,tr.y1)+16),
+          b=proj(tr.x2,tr.y2,tierZAt(tr.x2,tr.y2)+16);
     g.globalAlpha=Math.max(0,1-tr.t/0.14);
     g.strokeStyle=INK; g.lineWidth=tr.w+1.6; g.lineCap='round';
     g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
@@ -13937,7 +14250,7 @@ function render(now){
   }
   /* particles: fluttering paper bits */
   for(const pt of S.particles){
-    const a=clamp(1-pt.t/pt.life,0,1), p=proj(pt.x,pt.y,10);
+    const a=clamp(1-pt.t/pt.life,0,1), p=proj(pt.x,pt.y,tierZAt(pt.x,pt.y)+10);
     if(pt.ring){
       g.globalAlpha=a*0.85;
       inkRing(g,p[0],p[1]+8,pt.r*(0.4+0.6*(pt.t/pt.life)),pt.color,pt.t*2);
@@ -15079,7 +15392,7 @@ function resolvePending(wx,wy,shift,sx,sy){
     if(!con){ setHint('<b>操作機關：</b>未點中機關台——點機關台／電腦標記。'); sfx.bad(); return; }
     if(S.mech.consoles[con.id]){ setHint('機關已操作完成，大門已開啟。'); return; }
     giveOrder(c,{type:'console',consoleId:con.id},shift);
-    setHint('<b>操作機關：</b>工兵前往機關台操作（需先蹲伏鑽岩縫進機庫）。');
+    setHint('<b>操作機關：</b>工兵前往機關台操作（先鑽岩縫進機庫，移動時會自動蹲伏）。');
     sfx.order(); return;
   }
   S.pendingAbility=null; refreshSelPanel(true);
@@ -15782,6 +16095,24 @@ function screenToWorldAtZ(sx,sy,z){
    planeOnly=true 時固定用檢視樓層平面（滾輪縮放／雙指捏合的
    錨點，避免縮放中候選樓層翻轉造成畫面跳動）。 */
 function screenToWorld(sx,sy,planeOnly){
+  if(S&&S.m.plateau){
+    /* ray-pick the visible surface: the plateau sheet (z=38) where
+       the plateau-plane point lands on the plateau, else the
+       valley floor — clicking the raised ground orders to the
+       spot under the cursor, not 38px of parallax away */
+    const pl=S.m.plateau;
+    let pp=screenToWorldAtZ(sx,sy,pl.z||38);
+    if(pp.x<pl.x-56) return screenToWorldAtZ(sx,sy,0);
+    /* on the plateau or the climb ramp: iterate the height plane
+       until it matches the ground height at the picked point, so
+       clicking the ladder / rope slope lands on the slope itself */
+    let z=pl.z||38;
+    for(let i=0;i<5;i++){
+      pp=screenToWorldAtZ(sx,sy,z);
+      z+=(plateauZAt(pp.x,pp.y)-z)*0.6;
+    }
+    return screenToWorldAtZ(sx,sy,z);
+  }
   if(!S||!S.m.tiers) return screenToWorldAtZ(sx,sy,0);
   const vf=viewFloor();
   if(planeOnly) return screenToWorldAtZ(sx,sy,floorZ(vf));
@@ -16296,7 +16627,7 @@ function toggleCrouch(){
   let blockedStand=false;
   for(const c of sel){
     if(!target&&lowZoneAt(c.x,c.y)){ blockedStand=true; continue; }
-    c.crouched=target;
+    c.crouched=target; c._autoCrouch=null;   /* player takes posture back */
     if(target) c.running=false;      /* crouching cancels running */
   }
   if(blockedStand){
@@ -16320,8 +16651,8 @@ function setShiftHeld(on){
     for(const i of S.selected){
       const c=S.commandos[i];
       if(c.alive&&!c.aboard&&c.crouched&&!c.carrying&&
-         !(c.id==='fins'&&c.inWater)&&!lowZoneAt(c.x,c.y))
-        c.crouched=false;
+         !(c.id==='fins'&&c.inWater)&&!lowZoneAt(c.x,c.y)){
+        c.crouched=false; c._autoCrouch=null; }
     }
   }
   if(!on){
@@ -16339,7 +16670,8 @@ function toggleRun(){
   const target=!sel.every(c=>c.running);
   for(const c of sel){
     c.running=target;
-    if(target) c.crouched=false;     /* running stands you up */
+    /* running stands you up — but not inside the low tunnel */
+    if(target&&!lowZoneAt(c.x,c.y)){ c.crouched=false; c._autoCrouch=null; }
     /* sync-plan legs follow the toggle, so a plan can be made to run */
     if(S.planning) for(const o of c.planQueue)
       if(o.type==='move') o.run=target;
@@ -16352,7 +16684,9 @@ function toggleRun(){
 }
 function stopSelected(){
   if(!S) return;
-  for(const i of S.selected){ const c=S.commandos[i]; c.queue=[]; c.planQueue=[]; }
+  for(const i of S.selected){ const c=S.commandos[i]; c.queue=[]; c.planQueue=[];
+    if(c._autoCrouch&&!lowZoneAt(c.x,c.y)){
+      c.crouched=!!c._autoCrouch.restore; c._autoCrouch=null; } }
   if(S.vehicle&&S.vehicle.driver&&S.selected.has(S.vehicle.driver.idx)) S.vehicle.queue=[];
   refreshPlanUI(); refreshSquad(); sfx.click();
 }
@@ -16616,6 +16950,7 @@ function serializeSave(){
     commandos:S.commandos.map(c=>({
       x:r1(c.x),y:r1(c.y),angle:r1(c.angle),hp:r1(c.hp),alive:!!c.alive,
       crouched:!!c.crouched,disguised:!!c.disguised,running:!!c.running,
+      autoCrouch:c._autoCrouch?!!c._autoCrouch.restore:null,
       ammo:c.ammo,grenades:c.grenades,minesLeft:c.minesLeft,
       aboard:!!c.aboard,onFork:c.onFork||null,forkReady:c.forkReady||null,
       inWater:!!c.inWater,swim:r1(c.swim||0),locked:!!c.locked,
@@ -16790,6 +17125,8 @@ function applySave(d){
     const c=S.commandos[i]; if(!c) return;
     Object.assign(c,{x:sc.x,y:sc.y,angle:sc.angle,hp:sc.hp,alive:sc.alive,
       crouched:sc.crouched,disguised:sc.disguised,running:sc.running,
+      _autoCrouch:(sc.autoCrouch===null||sc.autoCrouch===undefined)
+        ?null:{restore:!!sc.autoCrouch},
       ammo:sc.ammo,grenades:sc.grenades,minesLeft:sc.minesLeft,
       aboard:sc.aboard,onFork:sc.onFork||null,forkReady:sc.forkReady||null,
       inWater:sc.inWater,swim:sc.swim||0,

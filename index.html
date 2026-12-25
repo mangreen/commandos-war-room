@@ -802,8 +802,12 @@
   #joystick[data-segment="crouch"] #joyKnob{border-color:#9fd0e8;background-color:rgba(43,72,88,.95)}
   #joystick[data-segment="walk"] #joyKnob{border-color:#b7d18a;background-color:rgba(62,82,48,.95)}
   #joystick[data-segment="run"] #joyKnob{border-color:#ffd98a;background-color:rgba(112,66,28,.96);color:#fff6e0}
-  #joyLabel{position:absolute;left:0;bottom:.12rem;width:100%;
-    pointer-events:none;padding:.18rem .25rem;border-radius:999px;
+  /* hint pill sits ABOVE the stick, single line: inside the wrap it
+     covered the stick's lower half and wrapped on small screens */
+  #joyLabel{position:absolute;left:0;bottom:calc(100% + .38rem);
+    width:max-content;max-width:min(12.5rem,calc(100vw - 1.1rem));
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    pointer-events:none;padding:.18rem .45rem;border-radius:999px;
     border:1.5px solid var(--info-edge);background:rgba(16,24,29,.92);
     color:var(--ink);font-size:.66rem;font-weight:900;letter-spacing:.03em;
     text-align:center;line-height:1.25}
@@ -936,6 +940,9 @@
   }
   @media (max-height:500px) and (orientation:landscape){
     #joyWrap{width:7.25rem;height:7.25rem}
+    /* hint pill above the stick but shifted right, clear of the
+       left-side vertical floor column in short landscape */
+    #joyLabel{left:calc(100% - .5rem)}
     .touchMate{width:3.15rem;height:3.35rem;min-height:3.35rem}
     body.touch-hud aside{width:min(680px,74vw);
       max-height:calc(100dvh - 12.75rem)}
@@ -1082,7 +1089,7 @@
             <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪與沙地都較小、室內地板中等、冰面較大、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。水鬼游泳水花有小噪音圈；<b>潛水（水中蹲伏）完全無聲</b>、不畫噪音圈，敵人聽覺永遠聽不到。</li>
             <li><b>腳印追蹤（雪地／沙地）：</b>雪地與沙地腳步聲都小，但移動會留下左右交替的腳印，隨時間淡出消失——<b>雪地約 50 秒、沙地約 18 秒</b>，越新越深、蹲伏較淺。巡邏或站崗敵人看見<b>新鮮</b>腳印會循跡追蹤：頭上出現腳印圖示、被追的腳印串琥珀高亮，他沿腳印逐段追到盡頭環顧調查，無發現就返回崗位（不會直接全警戒，追蹤中看見你照常警戒）。難度越高能追越舊的腳印（簡單只追很新的、困難可追較舊的）。<b>冰面、室內、洞內、堡壘內、水中與沙漠公路不留腳印</b>——踩上這些地表就能斷跡；易容間諜的腳印被當作友軍巡邏、不會被追。</li>
             <li><b>山地（第 7 關）：</b>峭壁只有兩處繩索「攀爬點」能上高原——點高原地面，隊員自動走到攀爬點攀爬（全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小、被看見照常警戒，敵人不會攀爬追擊）。山洞西側入口是低矮岩縫：站姿進不去，必須按 C 蹲伏鑽過低矮隧道，進洞廳才能起身。直升機停在洞廳：點直升機全員上機、司機（5）駕駛，全員上機後自動起飛從東側洞口逃走。</li>
-            <li><b>海上監牢（第 8 關）：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼西：綠扁帽／水鬼／司機；B 翼東：狙擊手／間諜／工兵，中央天井水道隔開兩翼、陸路不通）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>（其他層完全隱藏、不半透明疊加；中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層開放區）；右側電梯式垂直樓層鈕 <b>自動／2F／1F／B1</b> 切換檢視（自動跟隨選取隊員所在層，當前層高亮、有隊員的樓層有黃點），樓梯口標示通往哪層、跨層目標有方向箭頭；高處可越低牆看低層。開局只控綠扁帽（其他五人灰階＋鎖頭）。救援鏈：綠扁帽爬水管牆、上 2F 經中央塔樓<b>水管橋</b>跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水繞<b>外圍海水道</b>（巡邏艇探照燈掃描，潛水可躲）到東側排水口水閘放水救間諜；間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。艇鑰匙在監獄長辦公室（間諜易容開門），最後六人全上下層碼頭<b>潛水艇</b>、司機駕駛下潛逃離——未全員或無鑰匙不會出發，會提示缺什麼。點牢門／鎖鏈／水閘／裂牆／潛水艇即可下令。</li>
+            <li><b>海上監牢（第 8 關）：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼西：綠扁帽／水鬼／司機；B 翼東：狙擊手／間諜／工兵，中央天井水道隔開兩翼、陸路不通）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>（其他層完全隱藏、不半透明疊加；中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層開放區）；檢視樓層<b>預設自動跟隨</b>選取／操控中隊員所在層（隊員跨層、切換選取隊員都會自動切換顯示與標籤）；右側電梯式垂直樓層鈕 <b>自動／2F／1F／B1</b> 可暫時檢視其他層（隊員再跨層或重新選取即回到自動跟隨，當前層高亮、有隊員的樓層有黃點），樓梯口標示通往哪層、跨層目標有方向箭頭；高處可越低牆看低層。開局只控綠扁帽（其他五人灰階＋鎖頭）。救援鏈：綠扁帽爬水管牆、上 2F 經中央塔樓<b>水管橋</b>跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水繞<b>外圍海水道</b>（巡邏艇探照燈掃描，潛水可躲）到東側排水口水閘放水救間諜；間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。艇鑰匙在監獄長辦公室（間諜易容開門），最後六人全上下層碼頭<b>潛水艇</b>、司機駕駛下潛逃離——未全員或無鑰匙不會出發，會提示缺什麼。點牢門／鎖鏈／水閘／裂牆／潛水艇即可下令。</li>
             <li><b>遠距瞄準線：</b>所有遠距攻擊（狙擊 360／機槍 215／魚叉 135／手榴彈 175／壓制 230／套話 52）瞄準時顯示<b>射程圈</b>（半徑就是實際射程）與<b>瞄準虛線</b>：<b>綠線＋準星＝射程內且視線通、可射擊；紅線＝超出射程</b>（圈上刻痕是射程邊界）；<b>橘線在遮擋處打叉＝視線被擋</b>。目標旁與上方橫幅同步顯示距離／射程。觸控點動作後拖曳移動準星（不平移地圖）、放開保留瞄準、再點目標執行；投石另有拋物線預覽與落點聲音圈。</li>
             <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按住 <b>Shift</b> 奔跑（放開即停，Shift＋點擊下令以奔跑移動）、按 <b>R</b> 或「奔跑」按鈕切換奔跑（兩者並存，任一啟動即奔跑）：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
             <li><b>地圖標籤（智慧顯示）：</b>標籤只顯示<b>目前檢視樓層</b>的（跨層隊員不在地圖標記，改以樓層鈕上的黃點指示；挑空水道／碼頭的下層標籤上層看得到），密度依螢幕大小與縮放自動調整——小螢幕或縮太小時只留當前目標、選取隊員與鄰近互動點，放大後漸進顯示更多，重疊時低優先標籤自動隱藏（當前目標＞選取隊員＞互動點＞地名）。上方「標籤」按鈕（或按 T，觸控模式在詳情抽屜）可切換<b>智慧／全部／關閉</b>，偏好會記住。</li>
@@ -1211,7 +1218,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-25 21:40';
+const BUILD_VERSION = '2026-12-25 22:14';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1766,7 +1773,7 @@ const MISSIONS = [
   hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（Shift 按住／R 切換）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
 },
 { id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
-  brief:'整座海上監牢是一座三層要塞：下層（B1）是外圍海水道、碼頭、水牢與淹水牢房；中層（1F）是主牢房層，A 翼關著綠扁帽、水鬼、司機，B 翼關著狙擊手、間諜、工兵，中央天井水道隔開兩翼、陸路不通；上層（2F）是屋頂平台、中央塔樓與探照燈。畫面只顯示當前樓層（其他層完全隱藏，中央天井水道／外圍海水道／碼頭挑空除外），右側垂直樓層鈕自動／2F／1F／B1 切換檢視。開局只能控制綠扁帽：攀水管上屋頂、經中央塔樓水管橋跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水沿中央水道南下、繞外圍海水道（小心巡邏艇探照燈，潛水可躲）到東側排水口水閘放水，排乾淹水牢房救間諜；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救司機並打通兩翼。再取得艇鑰匙，六人全上外圍水道碼頭的潛水艇、司機駕駛下潛逃離。',
+  brief:'整座海上監牢是一座三層要塞：下層（B1）是外圍海水道、碼頭、水牢與淹水牢房；中層（1F）是主牢房層，A 翼關著綠扁帽、水鬼、司機，B 翼關著狙擊手、間諜、工兵，中央天井水道隔開兩翼、陸路不通；上層（2F）是屋頂平台、中央塔樓與探照燈。畫面只顯示當前樓層（其他層完全隱藏，中央天井水道／外圍海水道／碼頭挑空除外），檢視樓層預設自動跟隨操控中隊員（跨層自動切換），右側垂直樓層鈕自動／2F／1F／B1 可暫時檢視其他層。開局只能控制綠扁帽：攀水管上屋頂、經中央塔樓水管橋跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水沿中央水道南下、繞外圍海水道（小心巡邏艇探照燈，潛水可躲）到東側排水口水閘放水，排乾淹水牢房救間諜；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救司機並打通兩翼。再取得艇鑰匙，六人全上外圍水道碼頭的潛水艇、司機駕駛下潛逃離。',
   theme:{ground:'#33413e',ground2:'#2b3836',patch:'#40524c',dirt:'#4a4638',road:'#6a6250',water:'#0f4d6e',water2:'#2a86b8',floor:'#4c4a3e',shadow:'rgba(8,16,32,.5)',roof:'#3d4a4a',tank:'#565e5a',bush:'#24382e',bushLeaf:'#34503e',rock:'#5d6666',bank:'#6a7268',extFace:'#5d6660',intFace:'#7a7c6c'},
   biome:'prison', decorCount:0, noLamps:true,
   island:{x:48,y:48,w:1004,h:588},
@@ -1941,7 +1948,7 @@ const MISSIONS = [
     E(880,540,[],'mg',-Math.PI/2),
     E(760,72,[[660,72],[880,72]],'sniper')
   ],
-  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>，其他層完全隱藏（中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層）；右側垂直樓層鈕 <b>自動／2F／1F／B1</b> 切換（自動跟隨選取隊員，當前層高亮、有隊員的層有黃點），樓梯口標通往哪層。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
+  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。畫面<b>只顯示當前樓層</b>，其他層完全隱藏（中央天井水道／外圍海水道／下層碼頭是挑空，上層看得到下層）；檢視<b>預設自動跟隨</b>操控中隊員所在層，跨層自動切換顯示與標籤；右側垂直樓層鈕 <b>自動／2F／1F／B1</b> 只暫時檢視其他層，隊員再跨層或重新選取即回到自動（當前層高亮、有隊員的層有黃點），樓梯口標通往哪層。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
 }
 ];
 
@@ -2060,7 +2067,7 @@ function newState(mi, diff){
     /* mission 8 floor interiors: view floor (auto follows the primary
        commando, manual override via B1/1F/2F buttons) + slab fades.
        Drawing only — LOS/collision/pathfinding never read these. */
-    floorView:1, floorManual:null, slabFade:{mid:0,upper:0}, floorCamFloor:1, floorTransT:1,
+    floorView:1, floorManual:null, floorManualBase:null, autoFloor:1, slabFade:{mid:0,upper:0}, floorCamFloor:1, floorTransT:1,
     patrol:m.patrolBoat?{s:0,x:24,y:360,angle:Math.PI/2,detect:0}:null,
     objectives:[]
   };
@@ -2350,10 +2357,30 @@ function floorOf(x,y,m){
   return z>=m.tiers.top-1?2:z>=m.tiers.mid-1?1:0;
 }
 const FLOOR_NAMES=['B1 下層','1F 中層','2F 上層'];
-/* 目前檢視樓層：手動覆寫優先，否則跟隨選取隊員（primary）所在層 */
+/* 樓層地面高度（點擊反投影的高度平面）；無 tiers 的關卡一律 0 */
+function floorZ(f,m){
+  m=m||(S&&S.m);
+  if(!m||!m.tiers) return 0;
+  return f>=2?m.tiers.top:f===1?m.tiers.mid:0;
+}
+/* 自動跟隨樓層（遲滯）：以平滑高度 tierZAt 判斷，跨過兩層中點
+   再加 4px 遲滯帶才切層。隊員沿樓層邊界走、站在樓梯中段時
+   高度在中點附近徘徊，不會反覆翻層造成畫面閃爍／鏡頭跳動；
+   真的上下樓（高度走完整段）才切一次。選取隊員時直接吸附到
+   該隊員所在層（selectCommando），不經遲滯。 */
+function autoFloorFor(c,cur){
+  const m=S.m, z=tierZAt(c.x,c.y);
+  const lo=m.tiers.mid/2, hi=(m.tiers.mid+m.tiers.top)/2, HY=6.5;
+  if(cur===0) return z>hi+HY?2:z>lo+HY?1:0;
+  if(cur===2) return z<lo-HY?0:z<hi-HY?1:2;
+  return z>hi+HY?2:z<lo-HY?0:1;
+}
+/* 目前檢視樓層：手動覆寫優先，否則跟隨選取隊員（primary）的
+   遲滯樓層 autoFloor（updateInteriorTransition 每幀更新） */
 function viewFloor(){
   if(!S||!S.m.tiers) return 0;
   if(S.floorManual!==null&&S.floorManual!==undefined) return S.floorManual;
+  if(S.autoFloor===0||S.autoFloor===1||S.autoFloor===2) return S.autoFloor;
   const c=S.commandos[S.primary];
   if(c&&c.alive&&!c.aboard) return floorOf(c.x,c.y);
   return S.floorView||0;
@@ -9986,6 +10013,13 @@ function groundShift(g,z){
   g.save();
   if(z) g.translate(RS*z*HF/TILT,-RC*z*HF/TILT);
 }
+/* per-point version for polylines that cross floors (route ink,
+   aim lines): the ground-transform coordinates whose screen image
+   is the point lifted to its own floor height */
+function gzPt(x,y){
+  const z=tierZAt(x,y);
+  return z?[x+RS*z*HF/TILT,y-RC*z*HF/TILT]:[x,y];
+}
 function drawCone(g,x,y,angle,fov,range,fill,edge,holder,elevated){
   allOccluders();   /* refresh the dynamic-occluder cache key */
   const key=Math.round(x*2)+'|'+Math.round(y*2)+'|'+Math.round(angle*400)+'|'+
@@ -10303,6 +10337,7 @@ function render(now){
   if(S.soundRings&&S.soundRings.length){
     for(const k of S.soundRings){
       const age=S.time-k.t0; if(age>0.9) continue;
+      groundShift(g,tierZAt(k.x,k.y));
       const f=age/0.9, r=k.r*(0.22+0.78*f);
       g.beginPath(); g.arc(k.x,k.y,r,0,7);
       g.fillStyle='rgba(240,180,80,'+(0.16*(1-f)).toFixed(3)+')'; g.fill();
@@ -10311,6 +10346,7 @@ function render(now){
       g.beginPath(); g.arc(k.x,k.y,k.r,0,7);
       g.strokeStyle='rgba(248,196,96,.4)'; g.lineWidth=1.6;
       g.setLineDash([6,6]); g.stroke(); g.setLineDash([]);
+      g.restore();
     }
   }
   /* stone aiming: amber sound ring at the landing point, radius =
@@ -10319,6 +10355,7 @@ function render(now){
   if(S.pendingAbility&&S.pendingAbility.kind==='stone'&&aimWorld){
     const ax=clamp(aimWorld.x,10,W-10), ay=clamp(aimWorld.y,10,H-10);
     const sr=stoneRadiusAt(ax,ay);
+    groundShift(g,tierZAt(ax,ay));
     g.beginPath(); g.arc(ax,ay,sr,0,7);
     g.fillStyle='rgba(240,180,80,.17)'; g.fill();
     g.strokeStyle='rgba(248,196,96,.98)'; g.lineWidth=2.8; g.stroke();
@@ -10335,16 +10372,19 @@ function render(now){
     g.moveTo(ax-7,ay); g.lineTo(ax+7,ay);
     g.moveTo(ax,ay-7); g.lineTo(ax,ay+7);
     g.stroke();
+    g.restore();
     const jc=S.commandos[S.pendingAbility.commando];
     if(jc){
+      const jq=gzPt(jc.x,jc.y), aq=gzPt(ax,ay);
       g.strokeStyle='rgba(248,210,130,.55)'; g.lineWidth=1.8;
       g.setLineDash([5,7]); g.lineDashOffset=-t*22;
-      g.beginPath(); g.moveTo(jc.x,jc.y);
-      g.quadraticCurveTo((jc.x+ax)/2,(jc.y+ay)/2-26,ax,ay);
+      g.beginPath(); g.moveTo(jq[0],jq[1]);
+      g.quadraticCurveTo((jq[0]+aq[0])/2,(jq[1]+aq[1])/2-26,aq[0],aq[1]);
       g.stroke(); g.setLineDash([]);
     }
     for(const e of stoneLures(ax,ay)){
-      g.beginPath(); g.arc(e.x,e.y,19+Math.sin(t*6)*2.6,0,7);
+      const eq=gzPt(e.x,e.y);
+      g.beginPath(); g.arc(eq[0],eq[1],19+Math.sin(t*6)*2.6,0,7);
       g.strokeStyle='rgba(248,196,96,.95)'; g.lineWidth=2.8; g.stroke();
     }
   }
@@ -10509,28 +10549,32 @@ function render(now){
     if(ai){
       const col=ai.state==='ok'?'rgba(120,220,110,'
         :ai.state==='far'?'rgba(235,90,70,':'rgba(245,165,60,';
-      g.beginPath(); g.arc(ac.x,ac.y,ai.range,0,7);
+      /* floor-lifted ground coords: circle/line/crosshair sit on the
+         shooter's and target's own floors, not the z=0 plane */
+      const acS=gzPt(ac.x,ac.y), aiS=gzPt(ai.x,ai.y);
+      g.beginPath(); g.arc(acS[0],acS[1],ai.range,0,7);
       g.fillStyle=col+'0.07)'; g.fill();
       g.strokeStyle=col+'0.85)'; g.lineWidth=2.6;
       g.setLineDash([12,8]); g.lineDashOffset=-t*24;
       g.stroke(); g.setLineDash([]);
       g.strokeStyle='rgba(10,16,28,.8)'; g.lineWidth=5.4;
       g.lineCap='round'; g.setLineDash([9,7]); g.lineDashOffset=-t*30;
-      g.beginPath(); g.moveTo(ac.x,ac.y); g.lineTo(ai.x,ai.y); g.stroke();
+      g.beginPath(); g.moveTo(acS[0],acS[1]); g.lineTo(aiS[0],aiS[1]); g.stroke();
       g.strokeStyle=col+'0.98)'; g.lineWidth=3;
-      g.beginPath(); g.moveTo(ac.x,ac.y); g.lineTo(ai.x,ai.y); g.stroke();
+      g.beginPath(); g.moveTo(acS[0],acS[1]); g.lineTo(aiS[0],aiS[1]); g.stroke();
       g.setLineDash([]);
       /* crosshair at the target */
       g.strokeStyle=col+'0.98)'; g.lineWidth=2.6;
-      g.beginPath(); g.arc(ai.x,ai.y,13+Math.sin(t*6)*1.6,0,7); g.stroke();
+      g.beginPath(); g.arc(aiS[0],aiS[1],13+Math.sin(t*6)*1.6,0,7); g.stroke();
       g.beginPath();
-      g.moveTo(ai.x-19,ai.y); g.lineTo(ai.x-7,ai.y);
-      g.moveTo(ai.x+7,ai.y); g.lineTo(ai.x+19,ai.y);
-      g.moveTo(ai.x,ai.y-19); g.lineTo(ai.x,ai.y-7);
-      g.moveTo(ai.x,ai.y+7); g.lineTo(ai.x,ai.y+19);
+      g.moveTo(aiS[0]-19,aiS[1]); g.lineTo(aiS[0]-7,aiS[1]);
+      g.moveTo(aiS[0]+7,aiS[1]); g.lineTo(aiS[0]+19,aiS[1]);
+      g.moveTo(aiS[0],aiS[1]-19); g.lineTo(aiS[0],aiS[1]-7);
+      g.moveTo(aiS[0],aiS[1]+7); g.lineTo(aiS[0],aiS[1]+19);
       g.stroke();
       if(ai.state==='blocked'&&ai.blockPt){
-        const bp=ai.blockPt;
+        const bq=gzPt(ai.blockPt.x,ai.blockPt.y);
+        const bp={x:bq[0],y:bq[1]};
         g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=6.4;
         g.beginPath();
         g.moveTo(bp.x-10,bp.y-10); g.lineTo(bp.x+10,bp.y+10);
@@ -10545,7 +10589,8 @@ function render(now){
       if(ai.state==='far'){
         /* tick where the line leaves the range circle */
         const a=Math.atan2(ai.y-ac.y,ai.x-ac.x);
-        const ex=ac.x+Math.cos(a)*ai.range, ey=ac.y+Math.sin(a)*ai.range;
+        const eq=gzPt(ac.x+Math.cos(a)*ai.range,ac.y+Math.sin(a)*ai.range);
+        const ex=eq[0], ey=eq[1];
         g.strokeStyle='rgba(235,90,70,.98)'; g.lineWidth=3.4;
         g.beginPath();
         g.moveTo(ex-Math.sin(a)*9,ey+Math.cos(a)*9);
@@ -10604,14 +10649,15 @@ function render(now){
       g.lineCap='round'; g.lineJoin='round';
       g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=6.6;
       g.setLineDash([10,7]); g.lineDashOffset=-t*30;
+      const spts=mk.pts.map(p=>gzPt(p.x,p.y));
       g.beginPath();
-      mk.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke();
       g.strokeStyle=mk.color; g.lineWidth=3.8;
       g.beginPath();
-      mk.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
-      const end=mk.pts[mk.pts.length-1];
+      const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
       g.strokeStyle=mk.adjusted?'#f0a35c':mk.color; g.lineWidth=2.6;
       g.beginPath(); g.arc(end.x,end.y,13,0,7); g.stroke();
       g.fillStyle=mk.adjusted?'#f0a35c':mk.color;
@@ -10631,18 +10677,22 @@ function render(now){
         g.strokeStyle='rgba(10,16,28,.7)'; g.lineWidth=5;
         g.setLineDash([8,6]); g.lineDashOffset=-t*26;
         g.beginPath();
-        if(pts) pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
-        else { const p=orderPoint(o);
-          g.moveTo(unit.x,unit.y); if(p)g.lineTo(p.x,p.y); }
+        const drawPts=()=>{
+          if(pts) pts.forEach((p,i)=>{ const q=gzPt(p.x,p.y);
+            i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); });
+          else { const p=orderPoint(o), u=gzPt(unit.x,unit.y);
+            g.moveTo(u[0],u[1]);
+            if(p){ const q=gzPt(p.x,p.y); g.lineTo(q[0],q[1]); } }
+        };
+        drawPts();
         g.stroke();
         g.strokeStyle=color; g.lineWidth=2.8;
         g.beginPath();
-        if(pts) pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
-        else { const p=orderPoint(o);
-          g.moveTo(unit.x,unit.y); if(p)g.lineTo(p.x,p.y); }
+        drawPts();
         g.stroke(); g.setLineDash([]);
         if(pts){
-          const end=pts[pts.length-1];
+          const eq=gzPt(pts[pts.length-1].x,pts[pts.length-1].y);
+          const end={x:eq[0],y:eq[1]};
           g.strokeStyle=o.adjusted?'#f0a35c':color; g.lineWidth=2.4;
           g.beginPath(); g.arc(end.x,end.y,12,0,7); g.stroke();
         }
@@ -10659,14 +10709,15 @@ function render(now){
       g.lineCap='round'; g.lineJoin='round';
       g.strokeStyle='rgba(10,16,28,.75)'; g.lineWidth=6.4;
       g.setLineDash([10,7]); g.lineDashOffset=-t*34;
+      const spts=pts.map(p=>gzPt(p.x,p.y));
       g.beginPath();
-      pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke();
       g.strokeStyle=col; g.lineWidth=3.8;
       g.beginPath();
-      pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));
+      spts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));
       g.stroke(); g.setLineDash([]);
-      const end=pts[pts.length-1];
+      const end={x:spts[spts.length-1][0],y:spts[spts.length-1][1]};
       g.strokeStyle=joyPlanPreview.adjusted?'#f0a35c':col; g.lineWidth=2.8;
       g.beginPath(); g.arc(end.x,end.y,14+Math.sin(t*6)*1.8,0,7); g.stroke();
       g.fillStyle=col;
@@ -11398,7 +11449,7 @@ function render(now){
   }
   /* floaters: little paper tags drifting up */
   for(const f of S.floaters){
-    const p=proj(f.x,f.y,16+f.t*20);
+    const p=proj(f.x,f.y,tierZAt(f.x,f.y)+16+f.t*20);
     g.globalAlpha=clamp(1-f.t/1.8,0,1);
     paperTag(g,p[0],p[1],f.text,{size:12,weight:'900',stripe:f.color,rot:Math.sin(f.t*3+f.x)*0.04,prio:92,wx:f.x,wy:f.y});
     g.globalAlpha=1;
@@ -11411,7 +11462,7 @@ function render(now){
       const age=nowS-mk.born;
       if(age>mk.ttl) continue;
       const fade=age>mk.ttl-0.6?Math.max(0,(mk.ttl-age)/0.6):1;
-      const p=proj(mk.x,mk.y,0);
+      const p=proj(mk.x,mk.y,tierZAt(mk.x,mk.y));
       g.globalAlpha=fade;
       g.lineCap='round';
       g.strokeStyle='rgba(10,16,28,.85)'; g.lineWidth=7;
@@ -11490,7 +11541,10 @@ function orderPoint(o){
   return null;
 }
 function worldToScreen(x,y){
-  const p=proj(x,y,0);
+  /* include the floor height: figures/objects on 1F/2F are drawn
+     lifted by tierZAt, so picking must project the same point —
+     z=0 here put the pick centre ~28-56px below the drawn figure */
+  const p=proj(x,y,tierZAt(x,y));
   return {x:p[0]*cam.scale+view.w/2, y:p[1]*cam.scale+view.h/2};
 }
 function drawOffscreenArrows(g){
@@ -11587,6 +11641,13 @@ function selectCommando(i,add){
   }else S.selected=new Set([i]);
   S.primary=i; S.pendingAbility=null;
   const c=S.commandos[i];
+  /* selecting a teammate snaps the auto floor view to his floor
+     immediately (no hysteresis wait — the player asked for him)
+     and cancels any temporary manual floor view */
+  if(S.m.tiers&&c.alive&&!c.aboard){
+    S.autoFloor=floorOf(c.x,c.y);
+    S.floorManual=null; S.floorManualBase=null;
+  }
   const tips={
     jack:'<b>綠扁帽：</b>匕首無聲刺殺、拳擊擊暈、投石誘敵（瞄準時顯示落點聲音圈）；可攀爬低牆，山地峭壁攀爬點也爬得最快。',
     duke:'<b>狙擊手：</b>點敵人進行遠程狙擊（彈藥有限）；「觀測敵情」揭露巡邏路線。',
@@ -12372,6 +12433,12 @@ function resolvePending(wx,wy,shift,sx,sy){
 function pickAt(sx,sy,list,radiusPx,yOffView){
   let best=null,bd=radiusPx;
   for(const o of list){
+    /* hidden-floor figures/objects/gates are not drawn, so they
+       must not hijack a ground click on the viewed floor: a roof
+       click above a 1F cell door moves on the roof; peek that
+       floor (or let auto-follow bring you there) to click the door.
+       Atrium-void targets (chain, sluice) stay visible/pickable. */
+    if(S.m.tiers&&!floorVisibleAt(o.x,o.y)) continue;
     const sc=worldToScreen(o.x,o.y);
     const d=Math.hypot(sc.x-sx,sc.y+(yOffView||0)*cam.scale-sy);
     if(d<bd){bd=d;best=o;}
@@ -12414,7 +12481,12 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     setHint('<b>'+clickedC.role+'被關押中。</b>'+prisonStageHint());
     sfx.bad(); return;
   }
-  if(clickedC&&!rightBtn&&!shift){ selectCommando(clickedC.idx,false); sfx.click(); return; }
+  /* clicking ground near the already-selected primary is a short
+     move order, not a re-select: the figure pick radius must not
+     swallow nearby ground clicks (roof clicks beside Jack) */
+  if(clickedC&&!rightBtn&&!shift&&
+     !(clickedC.idx===S.primary&&S.selected.size===1)){
+    selectCommando(clickedC.idx,false); sfx.click(); return; }
   if(clickedC&&!rightBtn&&shift&&S.selected.size===1&&S.selected.has(clickedC.idx)){
     selectCommando(clickedC.idx,false); return;
   }
@@ -12585,7 +12657,17 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
     giveOrder(c,order,shift);
     issued++;
   });
-  if(issued){ sfx.order(); refreshSquad(); }
+  if(issued){ sfx.order(); refreshSquad();
+    /* cross-floor ground order (clicked a stair / visible void /
+       manually viewed other floor): the route already plans through
+       the stairs — say so, so the detour reads as intended */
+    if(groundMove&&S.m.tiers&&!primary.aboard){
+      const tf=floorOf(wx,wy), pf=floorOf(primary.x,primary.y);
+      if(tf!==pf) setHint('<b>跨層移動：</b>'+primary.role+' 將經樓梯前往 '+
+        FLOOR_NAMES[tf]+'（目前在 '+FLOOR_NAMES[pf]+
+        '），檢視樓層會自動跟隨。');
+    }
+  }
   else if(primary.aboard) setHint('<b>乘車中：</b>先按 Z 下車，或選取司機駕駛載具。');
 }
 
@@ -12746,6 +12828,26 @@ function updateInteriorTransition(rawDt){
        約 0.8 秒 ease 拉近並輕微跟隨隊員，手動縮放/平移隨時覆寫。
        淡出只影響繪圖——LOS 高度判定照常（上層越低牆、下層被遮），
        非檢視層敵人不繪製（不透視），隊員以樓層標記顯示位置。 */
+    /* hysteresis auto-follow: update the followed floor from the
+       primary's smoothed height (even under a manual override, so
+       returning to 自動 lands on the right floor at once) */
+    const pc=S.commandos[S.primary];
+    if(pc&&pc.alive&&!pc.aboard){
+      S.autoFloor=autoFloorFor(pc,
+        (S.autoFloor===0||S.autoFloor===1||S.autoFloor===2)
+          ?S.autoFloor:floorOf(pc.x,pc.y));
+      /* temporary manual peek ends the moment the controlled
+         commando reaches another floor: snap back to auto-follow
+         (tags/hiding all read viewFloor(), so they switch with it) */
+      if(S.floorManual!==null&&S.floorManualBase!==null&&
+         S.floorManualBase!==undefined&&S.autoFloor!==S.floorManualBase){
+        S.floorManual=null; S.floorManualBase=null;
+        indoorCam.manualZoom=false;
+        if(S.playing&&!S.over)
+          addLog(pc.role+' 已到 '+FLOOR_NAMES[S.autoFloor]+
+            '——檢視樓層自動跟隨切換。');
+      }
+    }
     const vf=viewFloor();
     if(vf!==S.floorView&&S.playing&&!S.over) S.floorTransT=0;
     S.floorView=vf;
@@ -12755,13 +12857,18 @@ function updateInteriorTransition(rawDt){
       S.floorTransT=clamp(S.floorTransT+rawDt/0.3,0,1);
     S.slabFade.mid=vf===0?1:0; S.slabFade.upper=vf<=1?1:0;
     if(S.playing&&!S.over&&vf!==S.floorCamFloor){
-      const c=S.commandos[S.primary];
-      if(c&&c.alive&&!c.aboard&&!indoorCam.manualZoom){
+      /* manual floor view: keep the camera exactly where it is —
+         the player is looking at this area on another floor, and
+         centring on the primary (who is elsewhere) would yank the
+         view away from what they are about to click. Auto-follow
+         switches ease gently toward the primary, zooming in once
+         toward the floor, never accumulating per switch. */
+      if(S.floorManual===null&&pc&&pc.alive&&!pc.aboard&&
+         !indoorCam.manualZoom){
         camAnim={t:0,dur:0.8,fromScale:cam.scale,
-          /* zoom in once toward the floor, never accumulate per switch */
           toScale:clamp(Math.max(cam.scale,cam.fit*1.55),cam.fit,2.6),
           fromX:cam.x,fromY:cam.y,
-          toX:c.x*0.6+cam.x*0.4,toY:c.y*0.6+cam.y*0.4};
+          toX:pc.x*0.45+cam.x*0.55,toY:pc.y*0.45+cam.y*0.55};
       }
       S.floorCamFloor=vf;
     }
@@ -12865,9 +12972,40 @@ function resize(){
   if(wasFit){ cam.scale=cam.fit; cam.x=W/2; cam.y=H/2; }
   cam.scale=clamp(cam.scale,cam.fit,2.6);
 }
-function screenToWorld(sx,sy){
-  const u=(sx-view.w/2)/cam.scale, v=(sy-view.h/2)/(cam.scale*TILT);
+/* 螢幕點反投影到高度 z 的地面平面：proj 的逆運算。
+   proj: sy = h/2 + scale*(TILT*v - HF*z)，所以
+   v = ((sy-h/2)/scale + HF*z)/TILT。z 必須是被點表面的高度——
+   舊版一律假設 z=0，點 2F 屋頂（z56）落點系統性偏移
+   HF*56/TILT≈72px（預設俯仰），常落進北邊水道／塔樓 footprint
+   被判「無法抵達」，但搖桿走世界座標所以走得到（附圖紅叉）。 */
+function screenToWorldAtZ(sx,sy,z){
+  const u=(sx-view.w/2)/cam.scale;
+  const v=((sy-view.h/2)/cam.scale+HF*(z||0))/TILT;
   return {x:cam.x+u*RC-v*RS, y:cam.y+u*RS+v*RC};
+}
+/* 樓層感知點擊落點：第 8 關依序試 2F/1F/B1 三個高度平面，
+   取「該平面在該處真的有地面（tierRawZ 相符）且目前看得到
+   （檢視層本身，或挑空區看得到的下層／樓梯口）」的最高一層——
+   等於對可見樓層表面做射線拾取：點屋頂落屋頂、點挑空水道
+   落下層水面、點樓梯落樓梯。都不符（點牆頂／屋頂殼／隱藏層
+   剪影）時退回檢視樓層平面，落點仍在玩家看的那一層，
+   由 handleTap 的深陷／尋路檢查給明確回饋。
+   planeOnly=true 時固定用檢視樓層平面（滾輪縮放／雙指捏合的
+   錨點，避免縮放中候選樓層翻轉造成畫面跳動）。 */
+function screenToWorld(sx,sy,planeOnly){
+  if(!S||!S.m.tiers) return screenToWorldAtZ(sx,sy,0);
+  const vf=viewFloor();
+  if(planeOnly) return screenToWorldAtZ(sx,sy,floorZ(vf));
+  for(const f of [2,1,0]){
+    const z=floorZ(f), p=screenToWorldAtZ(sx,sy,z);
+    if(Math.abs(tierRawZ(p.x,p.y)-z)>1) continue;
+    if(!floorVisibleAt(p.x,p.y)) continue;
+    p.floor=f;
+    return p;
+  }
+  const p=screenToWorldAtZ(sx,sy,floorZ(vf));
+  p.floor=vf;
+  return p;
 }
 function clampCam(){
   cam.x=clamp(cam.x,-140,W+140);
@@ -12934,6 +13072,7 @@ function boxSelect(rect,add){
   const y0=Math.min(rect.y0,rect.y1), y1=Math.max(rect.y0,rect.y1);
   const found=S.commandos.filter(c=>{
     if(!c.alive||c.aboard||c.locked)return false;
+    if(S.m.tiers&&!floorVisibleAt(c.x,c.y))return false;
     const sc=worldToScreen(c.x,c.y);
     const cy=sc.y-18*FIGH*cam.scale;
     return sc.x>=x0&&sc.x<=x1&&cy>=y0&&cy<=y1;
@@ -12943,6 +13082,8 @@ function boxSelect(rect,add){
   else S.selected=new Set(found.map(c=>c.idx));
   if(S.primary!==found[0].idx)S.pendingAbility=null;
   S.primary=found[0].idx;
+  if(S.m.tiers){ S.autoFloor=floorOf(found[0].x,found[0].y);
+    S.floorManual=null; S.floorManualBase=null; }
   sfx.click(); refreshSquad(); refreshSelPanel(true);
   if(S.selected.size>1)
     setHint('<b>框選：</b>已選取 '+S.selected.size+' 名隊員，點地面以隊形移動、點敵人全隊攻擊。');
@@ -12959,7 +13100,7 @@ canvas.addEventListener('pointerdown',ev=>{
     const cx=(pts[0].x+pts[1].x)/2, cy=(pts[0].y+pts[1].y)/2;
     pinchInfo={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
       ang:Math.atan2(pts[1].y-pts[0].y,pts[1].x-pts[0].x),
-      scale:cam.scale,rot:cam.rot,world:screenToWorld(cx,cy)};
+      scale:cam.scale,rot:cam.rot,world:screenToWorld(cx,cy,true)};
     downInfo=null; boxSel=null; rotAnim=null;
   }else{
     const panMod=ev.ctrlKey||ev.metaKey;
@@ -13007,7 +13148,8 @@ canvas.addEventListener('pointermove',ev=>{
     /* keep the world point grabbed at pinch start under the fingers;
        two-finger drag therefore pans, twist orbits azimuth, pinch zooms
        (pitch on touch is the 平視/俯視 buttons) */
-    const u=(cx-view.w/2)/cam.scale, v=(cy-view.h/2)/(cam.scale*TILT);
+    const u=(cx-view.w/2)/cam.scale;
+    const v=((cy-view.h/2)/cam.scale+HF*floorZ(viewFloor()))/TILT;
     cam.x=pinchInfo.world.x-(u*RC-v*RS);
     cam.y=pinchInfo.world.y-(u*RS+v*RC);
     clampCam();
@@ -13091,9 +13233,9 @@ canvas.addEventListener('mousedown',ev=>{ if(ev.button===1)ev.preventDefault(); 
 canvas.addEventListener('wheel',ev=>{
   ev.preventDefault();
   cancelCamAnim(true);
-  const before=screenToWorld(ev.offsetX,ev.offsetY);
+  const before=screenToWorld(ev.offsetX,ev.offsetY,true);
   cam.scale=clamp(cam.scale*(ev.deltaY<0?1.13:0.885),cam.fit,2.6);
-  const after=screenToWorld(ev.offsetX,ev.offsetY);
+  const after=screenToWorld(ev.offsetX,ev.offsetY,true);
   cam.x+=before.x-after.x; cam.y+=before.y-after.y;
   clampCam();
 },{passive:false});
@@ -13120,7 +13262,7 @@ function refreshFloorCtl(){
   ctl.classList.toggle('on',on);
   if(!on) return;
   $('floorReadout').textContent=FLOOR_NAMES[vf]+
-    (S.floorManual===null?'（自動）':'（手動）');
+    (S.floorManual===null?'（自動跟隨）':'（暫時檢視）');
   const btns=[$('floorB1'),$('floor1F'),$('floor2F')];
   btns.forEach((b,f)=>{
     b.setAttribute('aria-pressed',String(S.floorManual===f));
@@ -13132,11 +13274,20 @@ function refreshFloorCtl(){
 }
 function setFloorManual(f){
   if(!S||!S.m.tiers) return;
+  /* manual floor buttons are a TEMPORARY peek, not a sticky mode:
+     remember the followed floor now; as soon as the controlled
+     commando crosses to another floor (stairs/climb/click route/
+     joystick) or another teammate is selected, the view returns
+     to auto-follow on its own — no need to tap 自動 again */
   S.floorManual=f;
+  S.floorManualBase=(f===null)?null:S.autoFloor;
+  if(f!==null) camAnim=null;   /* peek: camera stays exactly put */
   indoorCam.manualZoom=false;
   floorCtlSig=''; refreshFloorCtl();
-  addLog('檢視樓層：'+(f===null?'自動跟隨選取隊員':FLOOR_NAMES[f])+
-    '——只顯示該層（挑空水道／碼頭除外）。');
+  addLog(f===null
+    ?'檢視樓層：自動跟隨選取隊員——隊員跨層會自動切換顯示。'
+    :'暫時檢視 '+FLOOR_NAMES[f]+'——只顯示該層（挑空水道／碼頭除外）；'+
+     '隊員跨層或重新選取隊員時自動回到跟隨。');
   sfx.click();
   if(typeof queueSave==='function') queueSave();
 }
@@ -13846,8 +13997,9 @@ function applySave(d){
     const pp=patrolPosAt(S.patrol.s);
     S.patrol.x=pp.x; S.patrol.y=pp.y; S.patrol.angle=pp.angle; }
   if(S.m.tiers){
-    S.floorManual=(d.floorManual===0||d.floorManual===1||d.floorManual===2)
-      ?d.floorManual:null;
+    /* manual floor view is a temporary peek — a restored game
+       always starts in auto-follow on the primary's floor */
+    S.floorManual=null; S.floorManualBase=null;
     S.floorView=viewFloor(); S.floorCamFloor=S.floorView;
     S.slabFade.mid=S.floorView===0?1:0;
     S.slabFade.upper=S.floorView<=1?1:0;
@@ -13860,6 +14012,12 @@ function applySave(d){
   if(!S.selected.size) S.selected=new Set([0]);
   S.primary=(typeof d.primary==='number'&&S.commandos[d.primary]&&
     !S.commandos[d.primary].locked)?d.primary:[...S.selected][0];
+  if(S.m.tiers){
+    const pc=S.commandos[S.primary];
+    if(pc&&pc.alive&&!pc.aboard) S.autoFloor=floorOf(pc.x,pc.y);
+    S.floorView=viewFloor(); S.floorCamFloor=S.floorView;
+    S.floorTransT=1;
+  }
   S.pendingAbility=null;
   /* 相機 */
   cam.x=d.cam.x; cam.y=d.cam.y;

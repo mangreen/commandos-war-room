@@ -681,18 +681,33 @@
   body.touch-hud #hintBar,body.touch-hud #hintOpenBtn{display:none!important}
   body.touch-hud #planBanner{display:none}
   body.touch-hud #aimBanner{
-    top:calc(var(--touch-top) + 3.35rem);max-width:calc(100% - 1rem);
+    top:calc(var(--touch-top) + 3.95rem);max-width:calc(100% - 1rem);
     white-space:normal;text-align:center;line-height:1.35}
-  /* camera steppers shrink into a right-edge stack under the top bar;
-     pinch / twist gestures remain the primary camera control */
-  body.touch-hud #pitchCtl,body.touch-hud #rotCtl,body.touch-hud #zoomCtl{
-    right:var(--touch-right);bottom:auto;gap:.3rem}
-  body.touch-hud #pitchCtl{top:calc(var(--touch-top) + 3.35rem)}
-  body.touch-hud #rotCtl{top:calc(var(--touch-top) + 6.05rem)}
-  body.touch-hud #zoomCtl{top:calc(var(--touch-top) + 8.75rem)}
+  /* camera steppers: right-edge stack below the top bar with a clear
+     gap (touchTop is ~3.6rem tall), then the floor switch row under
+     them — never over the bottom-right action cluster or the joystick.
+     All touch targets stay >= 44px (2.75rem). */
+  body.touch-hud #pitchCtl,body.touch-hud #rotCtl,body.touch-hud #zoomCtl,
+  body.touch-hud #floorCtl{
+    right:var(--touch-right);bottom:auto;gap:.25rem}
+  body.touch-hud #pitchCtl{top:calc(var(--touch-top) + 3.95rem)}
+  body.touch-hud #rotCtl{top:calc(var(--touch-top) + 6.95rem)}
+  body.touch-hud #zoomCtl{top:calc(var(--touch-top) + 9.95rem)}
+  body.touch-hud #floorCtl{top:calc(var(--touch-top) + 12.95rem)}
   body.touch-hud #pitchCtl button,body.touch-hud #rotCtl button,
-  body.touch-hud #zoomCtl button{width:2.55rem;height:2.55rem;min-height:2.55rem;
+  body.touch-hud #zoomCtl button,body.touch-hud #floorCtl button{
+    width:2.75rem;height:2.75rem;min-width:2.75rem;min-height:2.75rem;
     background-color:rgba(34,45,49,.88)}
+  body.touch-hud #floorCtl button{width:auto;padding:0 .45rem}
+  body.touch-hud #floorReadout{display:none}
+  /* transient banners take the top slot; the camera stack yields
+     instead of overlapping them */
+  body.touch-hud #stageWrap:has(>#aimBanner.on) #pitchCtl,
+  body.touch-hud #stageWrap:has(>#aimBanner.on) #rotCtl,
+  body.touch-hud #stageWrap:has(>#aimBanner.on) #zoomCtl{display:none}
+  body.touch-hud #stageWrap:has(#touchExecBtn.on) #pitchCtl{display:none}
+  body.touch-hud #stageWrap:has(#touchExecBtn.on):has(>#aimBanner.on) #aimBanner{
+    top:calc(var(--touch-top) + 7.2rem)}
   /* --- compact top status row --- */
   #touchTop{position:absolute;top:var(--touch-top);left:var(--touch-left);
     right:var(--touch-right);display:flex;align-items:center;gap:.32rem;
@@ -721,12 +736,12 @@
   #touchAlert[data-level="2"]{background:#6e3f1c;color:#f6c98a}
   #touchAlert[data-level="3"]{background:var(--red);color:#fff6e0}
   #touchTimer{font-family:"Black Ops One",sans-serif;font-size:.78rem}
-  #touchVer{position:absolute;top:calc(var(--touch-top) + 3.7rem);left:var(--touch-left);
+  #touchVer{position:absolute;top:calc(var(--touch-top) + 3.95rem);left:var(--touch-left);
     pointer-events:auto;font:inherit;font-size:.66rem;font-weight:700;letter-spacing:.03em;
     color:var(--muted);background:rgba(24,32,36,.82);border:1.5px solid var(--click-edge);
     border-radius:3px;padding:.22rem .42rem;cursor:pointer;min-height:1.7rem;white-space:nowrap}
   #touchVer:active{color:var(--ink)}
-  #touchExecBtn{position:absolute;top:calc(var(--touch-top) + 6.1rem);left:50%;
+  #touchExecBtn{position:absolute;top:calc(var(--touch-top) + 3.95rem);left:50%;
     transform:translateX(-50%);display:none;pointer-events:auto;min-height:3rem;
     white-space:nowrap;max-width:calc(100vw - 1rem);
     padding:.55rem 1.2rem;border:2px solid #ffd98a;border-radius:3px;
@@ -913,9 +928,10 @@
     .touchMate{width:3.15rem;height:3.35rem;min-height:3.35rem}
     body.touch-hud aside{width:min(680px,74vw);
       max-height:calc(100dvh - 12.75rem)}
-    body.touch-hud #pitchCtl{top:calc(var(--touch-top) + 3.25rem)}
-    body.touch-hud #rotCtl{top:calc(var(--touch-top) + 5.9rem)}
-    body.touch-hud #zoomCtl{top:calc(var(--touch-top) + 8.55rem)}
+    /* short landscape: floor row goes left, under the version chip,
+       clear of the joystick below and the action cluster right */
+    body.touch-hud #floorCtl{right:auto;left:var(--touch-left);
+      top:calc(var(--touch-top) + 6.1rem)}
   }
   @media (prefers-reduced-motion:reduce){
     body.touch-hud.detail-open aside{animation:none} }
@@ -934,6 +950,7 @@
       <button class="hbtn" id="speedBtn" aria-pressed="false" title="遊戲速度">1×</button>
       <button class="hbtn" id="coneBtn" aria-pressed="true" title="顯示敵方視野">視野</button>
       <button class="hbtn" id="hearBtn" aria-pressed="true" title="顯示敵人聽覺圈與隊員噪音圈（N）">聽覺</button>
+      <button class="hbtn" id="tagBtn" title="地圖標籤顯示：智慧（依螢幕與縮放自動密度）／全部／關閉（T）">標籤：智慧</button>
       <button class="hbtn" id="soundBtn" aria-pressed="true" title="音效">音效</button>
       <button class="hbtn" id="restartBtn" title="重新開始本任務">重啟</button>
       <button class="hbtn" id="hintBtn" aria-pressed="true" title="顯示／隱藏提示框">提示</button>
@@ -1051,9 +1068,10 @@
             <li><b>腳步聲與聽覺圈：</b>移動會發出聲音。移動中隊員腳下的<b>琥珀色噪音圈</b>半徑就是他的實際噪音範圍（站姿行走大、蹲伏移動小很多、靜止無聲；踩雪與沙地都較小、室內地板中等、冰面較大、搬運屍體更吵）；敵人腳下的<b>藍灰色聽覺圈</b>是他的聽覺範圍，難度越高圈越大（簡單小、普通中等、困難敏銳）。<b>兩圈重疊，敵人就會聽見</b>——他頭上出現耳朵與「?」並前往聲源調查（不會直接全警戒，槍聲與爆炸才會大範圍驚動）。同步計劃與暫停時，預定移動的隊員會以虛線圈預覽噪音範圍，方便規劃路線。按 N 或上方「聽覺」按鈕可開關這些圈。水鬼游泳水花有小噪音圈；<b>潛水（水中蹲伏）完全無聲</b>、不畫噪音圈，敵人聽覺永遠聽不到。</li>
             <li><b>腳印追蹤（雪地／沙地）：</b>雪地與沙地腳步聲都小，但移動會留下左右交替的腳印，隨時間淡出消失——<b>雪地約 50 秒、沙地約 18 秒</b>，越新越深、蹲伏較淺。巡邏或站崗敵人看見<b>新鮮</b>腳印會循跡追蹤：頭上出現腳印圖示、被追的腳印串琥珀高亮，他沿腳印逐段追到盡頭環顧調查，無發現就返回崗位（不會直接全警戒，追蹤中看見你照常警戒）。難度越高能追越舊的腳印（簡單只追很新的、困難可追較舊的）。<b>冰面、室內、洞內、堡壘內、水中與沙漠公路不留腳印</b>——踩上這些地表就能斷跡；易容間諜的腳印被當作友軍巡邏、不會被追。</li>
             <li><b>山地（第 7 關）：</b>峭壁只有兩處繩索「攀爬點」能上高原——點高原地面，隊員自動走到攀爬點攀爬（全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小、被看見照常警戒，敵人不會攀爬追擊）。山洞西側入口是低矮岩縫：站姿進不去，必須按 C 蹲伏鑽過低矮隧道，進洞廳才能起身。直升機停在洞廳：點直升機全員上機、司機（5）駕駛，全員上機後自動起飛從東側洞口逃走。</li>
-            <li><b>海上監牢（第 8 關）：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼西：綠扁帽／水鬼／司機；B 翼東：狙擊手／間諜／工兵，中央天井水道隔開兩翼、陸路不通）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出露出內部＋鏡頭拉近；右下角 <b>B1/1F/2F/自動</b> 手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視；高處可越低牆看低層。開局只控綠扁帽（其他五人灰階＋鎖頭）。救援鏈：綠扁帽爬水管牆、上 2F 經中央塔樓<b>水管橋</b>跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水繞<b>外圍海水道</b>（巡邏艇探照燈掃描，潛水可躲）到東側排水口水閘放水救間諜；間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。艇鑰匙在監獄長辦公室（間諜易容開門），最後六人全上下層碼頭<b>潛水艇</b>、司機駕駛下潛逃離——未全員或無鑰匙不會出發，會提示缺什麼。點牢門／鎖鏈／水閘／裂牆／潛水艇即可下令。</li>
+            <li><b>海上監牢（第 8 關）：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼西：綠扁帽／水鬼／司機；B 翼東：狙擊手／間諜／工兵，中央天井水道隔開兩翼、陸路不通）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出露出內部＋鏡頭拉近；右側 <b>B1/1F/2F/自動</b> 手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視；高處可越低牆看低層。開局只控綠扁帽（其他五人灰階＋鎖頭）。救援鏈：綠扁帽爬水管牆、上 2F 經中央塔樓<b>水管橋</b>跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水繞<b>外圍海水道</b>（巡邏艇探照燈掃描，潛水可躲）到東側排水口水閘放水救間諜；間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。艇鑰匙在監獄長辦公室（間諜易容開門），最後六人全上下層碼頭<b>潛水艇</b>、司機駕駛下潛逃離——未全員或無鑰匙不會出發，會提示缺什麼。點牢門／鎖鏈／水閘／裂牆／潛水艇即可下令。</li>
             <li><b>遠距瞄準線：</b>所有遠距攻擊（狙擊 360／機槍 215／魚叉 135／手榴彈 175／壓制 230／套話 52）瞄準時顯示<b>射程圈</b>（半徑就是實際射程）與<b>瞄準虛線</b>：<b>綠線＋準星＝射程內且視線通、可射擊；紅線＝超出射程</b>（圈上刻痕是射程邊界）；<b>橘線在遮擋處打叉＝視線被擋</b>。目標旁與上方橫幅同步顯示距離／射程。觸控點動作後拖曳移動準星（不平移地圖）、放開保留瞄準、再點目標執行；投石另有拋物線預覽與落點聲音圈。</li>
             <li><b>地表與奔跑：</b>不同地面行走難易不同——<b>結冰區</b>很滑（轉向遲緩、停下會滑行一段，腳下有冰屑與滑痕，噪音較大、不留腳印）；<b>粉雪區</b>（蓬鬆白雪）約 0.6 倍速、更安靜、腳印更深；<b>沙地</b>約 0.75 倍速；<b>碎石坡</b>約 0.8 倍速且腳步聲較大。敵人移動同樣受地表影響。按住 <b>Shift</b> 奔跑（放開即停，Shift＋點擊下令以奔跑移動）、按 <b>R</b> 或「奔跑」按鈕切換奔跑（兩者並存，任一啟動即奔跑）：速度 1.7 倍、噪音圈約放大 2.5 倍、腳印更深更疏、更容易被看見；蹲伏不能奔跑（切奔跑自動起身、切蹲伏取消奔跑），同步計劃的移動也可指定奔跑。綠扁帽<b>投石誘敵</b>瞄準時，落點會顯示琥珀色聲音圈（半徑依地表：粉雪／雪／沙較悶、冰面與碎石較響），聲音圈與敵人聽覺圈重疊的敵人會被標示「會被引開」。</li>
+            <li><b>地圖標籤（智慧顯示）：</b>標籤只顯示<b>目前檢視樓層</b>的（跨層隊員只留小標記點），密度依螢幕大小與縮放自動調整——小螢幕或縮太小時只留當前目標、選取隊員與鄰近互動點，放大後漸進顯示更多，重疊時低優先標籤自動隱藏（當前目標＞選取隊員＞互動點＞地名）。上方「標籤」按鈕（或按 T，觸控模式在詳情抽屜）可切換<b>智慧／全部／關閉</b>，偏好會記住。</li>
             <li><b>同步計劃：</b>按「同步計劃」凍結時間，為多名隊員依序下令（移動可按 R 或 Shift＋點擊指定奔跑段），再按「執行」讓全隊同時行動——夾擊與聲東擊西的關鍵。</li>
             <li><b>屍體與噪音：</b>屍體被巡邏發現會引發調查；槍聲會引來附近敵人，匕首與毒針則無聲無息。腳步聲同理——見上方「腳步聲與聽覺圈」，蹲伏移動是壓低噪音的主要手段；雪地與沙地則要留意腳印——見「腳印追蹤」。</li>
             <li><b>專長分工：</b>綠扁帽攀爬低牆、狙擊手遠程點名、水鬼俯臥游泳渡河（岸邊涉水漸入；游泳水花有小噪音圈，水中蹲伏＝<b>潛水</b>：蛙鞋推進比游泳快約 1.4 倍且完全無聲、無噪音圈，只剩小氣泡與淡淡水下影，敵人幾乎察覺不到）、工兵爆破拆雷、司機駕車與機槍壓制、間諜易容滲透並搬運屍體。其他隊員與敵人不能進入深水。</li>
@@ -1117,6 +1135,7 @@
           <button class="abtn" id="toolHudBtn">搖桿：開</button>
           <button class="abtn" id="toolSpeedBtn">速度 1×</button>
           <button class="abtn" id="toolConeBtn">視野：開</button>
+          <button class="abtn" id="toolTagBtn">標籤：智慧</button>
           <button class="abtn" id="toolSoundBtn">音效：開</button>
           <button class="abtn" id="toolHintBtn">提示</button>
           <button class="abtn" id="toolKeysBtn">操作說明</button>
@@ -1178,7 +1197,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-25 19:20';
+const BUILD_VERSION = '2026-12-25 21:25';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1733,7 +1752,7 @@ const MISSIONS = [
   hint:'<b>提示：</b>藍色虛線部署區在山谷西南，先觀測巡邏再前進。峭壁只有兩處繩索「攀爬點」（北側近洞口、南側近營地）能上高原：點高原地面，隊員會自動走到攀爬點攀爬——全員可爬、綠扁帽最快，攀爬中不能攻擊、噪音小，被看見照常警戒，敵人不會攀爬追擊。碎石坡（淺褐色）移動約 0.8 倍速且腳步聲較大。山洞西側入口是低矮岩縫：站姿會被擋下並提示，必須按 C 蹲伏鑽過低矮隧道，進洞廳後才能起身（隧道內按 C 無法起身）；進洞岩頂淡出、鏡頭拉近。直升機在洞廳停機坪：點直升機全員上機，司機（5）必須在機上——全員上機後自動起飛逃走，旋翼聲會驚動守衛但已來不及。奔跑（Shift 按住／R 切換）速度 1.7 倍、噪音圈約 2.5 倍，蹲伏不能奔跑。'
 },
 { id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
-  brief:'整座海上監牢是一座三層要塞：下層（B1）是外圍海水道、碼頭、水牢與淹水牢房；中層（1F）是主牢房層，A 翼關著綠扁帽、水鬼、司機，B 翼關著狙擊手、間諜、工兵，中央天井水道隔開兩翼、陸路不通；上層（2F）是屋頂平台、中央塔樓與探照燈。每層都是室內：進入該層（上樓梯/跨門檻）上方樓板淡出、鏡頭拉近，右下角可手動切換 B1/1F/2F 檢視。開局只能控制綠扁帽：攀水管上屋頂、經中央塔樓水管橋跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水沿中央水道南下、繞外圍海水道（小心巡邏艇探照燈，潛水可躲）到東側排水口水閘放水，排乾淹水牢房救間諜；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救司機並打通兩翼。再取得艇鑰匙，六人全上外圍水道碼頭的潛水艇、司機駕駛下潛逃離。',
+  brief:'整座海上監牢是一座三層要塞：下層（B1）是外圍海水道、碼頭、水牢與淹水牢房；中層（1F）是主牢房層，A 翼關著綠扁帽、水鬼、司機，B 翼關著狙擊手、間諜、工兵，中央天井水道隔開兩翼、陸路不通；上層（2F）是屋頂平台、中央塔樓與探照燈。每層都是室內：進入該層（上樓梯/跨門檻）上方樓板淡出、鏡頭拉近，右側可手動切換 B1/1F/2F 檢視。開局只能控制綠扁帽：攀水管上屋頂、經中央塔樓水管橋跨天井到 B 翼奪鑰匙救狙擊手；狙擊手跨天井遠距打斷下層水牢鎖鏈救水鬼；水鬼潛水沿中央水道南下、繞外圍海水道（小心巡邏艇探照燈，潛水可躲）到東側排水口水閘放水，排乾淹水牢房救間諜；間諜易容套話拿鑰匙救工兵；工兵爆破分隔裂牆救司機並打通兩翼。再取得艇鑰匙，六人全上外圍水道碼頭的潛水艇、司機駕駛下潛逃離。',
   theme:{ground:'#33413e',ground2:'#2b3836',patch:'#40524c',dirt:'#4a4638',road:'#6a6250',water:'#0f4d6e',water2:'#2a86b8',floor:'#4c4a3e',shadow:'rgba(8,16,32,.5)',roof:'#3d4a4a',tank:'#565e5a',bush:'#24382e',bushLeaf:'#34503e',rock:'#5d6666',bank:'#6a7268',extFace:'#5d6660',intFace:'#7a7c6c'},
   biome:'prison', decorCount:0, noLamps:true,
   island:{x:48,y:48,w:1004,h:588},
@@ -1908,7 +1927,7 @@ const MISSIONS = [
     E(880,540,[],'mg',-Math.PI/2),
     E(760,72,[[660,72],[880,72]],'sniper')
   ],
-  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出、鏡頭拉近；右下角 <b>B1/1F/2F/自動</b> 可手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
+  hint:'<b>提示：</b>同一座三層要塞監牢：<b>B1 下層</b>外圍海水道／碼頭／水牢／淹水牢房、<b>1F 中層</b>主牢房（A 翼綠扁帽／水鬼／司機、B 翼狙擊手／間諜／工兵，中央天井水道隔開兩翼）、<b>2F 上層</b>屋頂平台／中央塔樓／探照燈。每層是室內：上樓梯進入該層，上方樓板淡出、鏡頭拉近；右側 <b>B1/1F/2F/自動</b> 可手動切換檢視（自動跟隨選取隊員所在層），其他層隊員以標記顯示、敵人不透視。高處可越過低牆看向低層，低層被高牆遮蔽。開局只控綠扁帽：爬牢房水管牆、經 A 翼屋頂樓梯上 2F，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（點 B 翼地面自動攀爬），解決鑰匙守衛救狙擊手（小心 2F 屋頂狙擊巡邏）。狙擊手站在 B 翼牢門外或河岸，點 <b>下層水牢鎖鏈</b>跨天井遠距打斷（綠線可射／紅線超距／橘線被擋）。水鬼下水後沿中央水道南下、<b>繞外圍海水道</b>到東側排水口<b>水閘輪盤</b>放水救間諜——外圍有<b>巡邏艇探照燈</b>掃描，游泳會被照到，<b>潛水（水中蹲伏）無聲且探照燈照不到</b>。間諜易容套話救工兵；工兵爆破分隔裂牆救司機、碎石橋打通兩翼。最後間諜易容開監獄長辦公室拿艇鑰匙，全員到下層碼頭上潛水艇下潛逃離。'
 }
 ];
 
@@ -2110,7 +2129,7 @@ function prisonStageHint(){
   const p=S.prison, by=id=>commandoById(id);
   if(by('duke').locked) return p.hasCellKey
     ?'<b>下一步（B翼 1F）：</b>綠扁帽已奪得牢房鑰匙——點<b>狙擊手牢門</b>（或走近牢門）救出狙擊手（2）。'
-    :'<b>下一步：</b>綠扁帽（A翼 1F）爬牢房東牆<b>水管攀爬牆</b>出來，經 A 翼屋頂樓梯上 <b>2F 屋頂平台</b>，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（直接點 B 翼地面即可；小心 2F 屋頂狙擊巡邏），匕首／拳擊解決<b>鑰匙守衛</b>奪鑰匙，再開狙擊手牢門。樓層檢視右下角 B1/1F/2F/自動。';
+    :'<b>下一步：</b>綠扁帽（A翼 1F）爬牢房東牆<b>水管攀爬牆</b>出來，經 A 翼屋頂樓梯上 <b>2F 屋頂平台</b>，爬中央塔樓<b>水管橋</b>跨天井到 B 翼（直接點 B 翼地面即可；小心 2F 屋頂狙擊巡邏），匕首／拳擊解決<b>鑰匙守衛</b>奪鑰匙，再開狙擊手牢門。樓層檢視在右側 B1/1F/2F/自動。';
   if(by('fins').locked)
     return '<b>下一步（跨天井狙擊）：</b>選狙擊手（2）點 A 翼<b>下層水牢鎖鏈</b>——站在 B 翼牢門外或天井水道岸邊就能<b>跨天井遠距打斷</b>，不用走近（水道隔開也走不過去）。瞄準線：<b>綠線＝射程內且視線通</b>、紅線＝超出射程、橘線打叉＝視線被擋；直接點鎖鏈，狙擊手會自動就射擊位置。彈藥不足時 B 翼岸邊有狙擊彈藥箱。';
   if(by('rene').locked)
@@ -5715,9 +5734,52 @@ function fibre(g,x,y,w,h,n,sd){
     g.beginPath(); g.moveTo(fx,fy); g.lineTo(fx+Math.cos(a)*l,fy+Math.sin(a)*l*0.5); g.stroke();
   }
 }
-/* printed paper tag with ink text, slight tilt, hard layer shadow */
+/* ---------- 地圖標籤智慧顯示 ----------
+   paperTag 不再立即繪製，而是排入佇列，render 結尾依優先序統一
+   決策後繪製（捕捉當下 transform/alpha，所以各繪圖層呼叫方式不變）：
+   - 樓層過濾：有 wx/wy（或 floor）的標籤只在檢視該樓層時顯示，
+     跨層隊員只留小標記點；當前目標（prio>=100）例外，跨層也顯示。
+   - 三段模式 tagMode：smart（預設）／all／off，偏好存 localStorage。
+     off 只留 keep 標籤（敵人警戒 !/?、瞄準狀態、引爆倒數）。
+   - smart 密度依螢幕大小與縮放分三級：小螢幕/縮太小只顯示當前
+     目標＋選取隊員＋鄰近互動點（tier1），放大漸進顯示隊員/互動
+     （tier2）與地名/樓層/樓梯（tier3）；桌機大螢幕門檻較寬。
+   - 碰撞避讓：smart 時依優先序（當前目標>選取隊員>互動點>地名）
+     逐一放行，螢幕矩形重疊的低優先標籤隱藏。all 不避讓。 */
+let tagMode='smart';
+try{ const tm=localStorage.getItem('commandos-tag-mode');
+  if(tm==='smart'||tm==='all'||tm==='off') tagMode=tm; }catch(e){}
+const TAG_MODE_LABEL={smart:'智慧',all:'全部',off:'關閉'};
+let tagQueue=[];
+function tagDensityTier(){
+  if(tagMode==='all') return 3;
+  if(tagMode==='off') return 0;
+  const minDim=Math.min(view.w,view.h);
+  const screenK=minDim<500?0.72:minDim<850?0.8:1;
+  const score=cam.scale*screenK;
+  let tier=score<0.55?1:score<1.0?2:3;
+  const z=cam.fit?cam.scale/cam.fit:1;
+  if(z<=1.08) tier=Math.min(tier,minDim<850?1:2);
+  else if(z<=1.45) tier=Math.min(tier,2);
+  return tier;
+}
+function tagTierOf(prio){ return prio>=62?1:prio>=46?2:3; }
+/* printed paper tag with ink text, slight tilt, hard layer shadow.
+   Queued; see flushPaperTags. opts: prio, wx/wy or floor, keep. */
 function paperTag(g,x,y,text,opts){
   opts=opts||{};
+  let prio=opts.prio!==undefined?opts.prio:35;
+  /* 鄰近互動點在低密度也顯示：離目前隊員近的互動標籤升到 tier1 */
+  if(opts.cat==='interact'&&opts.wx!==undefined&&S&&S.commandos){
+    const c=S.commandos[S.primary];
+    if(c&&Math.hypot(c.x-opts.wx,c.y-opts.wy)<300) prio=Math.max(prio,66);
+  }
+  tagQueue.push({g:g,x:x,y:y,text:text,opts:opts,prio:prio,
+    alpha:g.globalAlpha,
+    m:(g.getTransform?g.getTransform():null)});
+  return 0;
+}
+function drawPaperTagNow(g,x,y,text,opts){
   g.save(); g.translate(x,y); g.rotate(opts.rot!==undefined?opts.rot:-0.02);
   g.font=(opts.weight||'bold')+' '+(opts.size||11.5)+'px "Noto Sans TC"'; g.textAlign='center';
   const tw=g.measureText(text).width, w=tw+13, h=(opts.size||11.5)+8;
@@ -5729,6 +5791,64 @@ function paperTag(g,x,y,text,opts){
   g.fillStyle=opts.fg||INK; g.fillText(text,opts.stripe?2:0,(opts.size||11.5)*0.36);
   g.restore();
   return w;
+}
+function flushPaperTags(){
+  const q=tagQueue; tagQueue=[];
+  if(!q.length) return;
+  const tier=tagDensityTier();
+  const vf=(S&&S.m.tiers)?viewFloor():null;
+  const items=[];
+  for(const it of q){
+    const o=it.opts;
+    if(tagMode==='off'&&!o.keep) continue;
+    if(tagMode!=='off'&&tagTierOf(it.prio)>tier) continue;
+    if(vf!==null&&it.prio<100){
+      let f=o.floor;
+      if(f===undefined&&o.wx!==undefined) f=floorOf(o.wx,o.wy);
+      if(f!==undefined&&f!==null&&f!==vf) continue;
+    }
+    items.push(it);
+  }
+  items.sort((a,b)=>b.prio-a.prio);
+  const placed=[];
+  for(const it of items){
+    const g=it.g, o=it.opts;
+    g.save();
+    if(it.m&&g.setTransform) g.setTransform(it.m);
+    g.globalAlpha=it.alpha;
+    /* 螢幕矩形（CSS px）：邊緣夾擠回畫面內＋碰撞避讓 */
+    let rect=null;
+    if(it.m){
+      g.font=(o.weight||'bold')+' '+(o.size||11.5)+'px "Noto Sans TC"';
+      const tw=g.measureText(it.text).width+13, th=(o.size||11.5)+8;
+      const dpr=view.dpr||1;
+      const sx=(it.m.a*it.x+it.m.c*it.y+it.m.e)/dpr;
+      const sy=(it.m.b*it.x+it.m.d*it.y+it.m.f)/dpr;
+      const sc=Math.hypot(it.m.a,it.m.b)/dpr;
+      rect={x0:sx-tw*sc/2-3,y0:sy-th*sc/2-2,
+            x1:sx+tw*sc/2+3,y1:sy+th*sc/2+2};
+      /* 夾擠：標籤不被螢幕邊緣切掉（位移換算回繪圖座標） */
+      let dx=0,dy=0;
+      if(rect.x0<2) dx=2-rect.x0;
+      else if(rect.x1>view.w-2) dx=(view.w-2)-rect.x1;
+      if(rect.y0<2) dy=2-rect.y0;
+      else if(rect.y1>view.h-2) dy=(view.h-2)-rect.y1;
+      if(dx&&Math.abs(it.m.a)>0.01) it.x+=dx*dpr/it.m.a;
+      if(dy&&Math.abs(it.m.d)>0.01) it.y+=dy*dpr/it.m.d;
+      rect.x0+=dx; rect.x1+=dx; rect.y0+=dy; rect.y1+=dy;
+      if(tagMode==='smart'){
+        let hit=false;
+        for(const r of placed){
+          if(rect.x0<r.x1&&rect.x1>r.x0&&rect.y0<r.y1&&rect.y1>r.y0){
+            hit=true; break; }
+        }
+        if(hit){ g.restore(); continue; }
+      }
+    }
+    drawPaperTagNow(g,it.x,it.y,it.text,o);
+    if(rect&&tagMode==='smart') placed.push(rect);
+    g.restore();
+  }
 }
 /* hand-inked dashed ring printed flat on the ground (paper-ui click mark) */
 function inkRing(g,x,y,r,color,rot,t){
@@ -6830,11 +6950,11 @@ function drawObstacle(g,o){
       const cx=(top[0][0]+top[2][0])/2, cy=(top[0][1]+top[2][1])/2;
       g.strokeStyle='rgba(14,22,36,.5)'; g.lineWidth=1.8;
       g.beginPath(); g.moveTo((top[0][0]+top[3][0])/2,(top[0][1]+top[3][1])/2); g.lineTo((top[1][0]+top[2][0])/2,(top[1][1]+top[2][1])/2); g.stroke();
-      if(o.label)paperTag(g,cx,cy,o.label,{size:12.5,stripe:roof});
+      if(o.label)paperTag(g,cx,cy,o.label,{size:12.5,stripe:roof,prio:34,wx:o.x+o.w/2,wy:o.y+o.h/2});
     }else{
       gableRoof(g,top,17,roof,shade(face,-0.12));
       if(o.label){ const lp=proj(o.x+o.w/2,o.y+o.h*0.82,H+9);
-        paperTag(g,lp[0],lp[1],o.label,{size:12.5,stripe:roof}); }
+        paperTag(g,lp[0],lp[1],o.label,{size:12.5,stripe:roof,prio:34,wx:o.x+o.w/2,wy:o.y+o.h/2}); }
     }
   }else if(o.type==='bastion'){
     /* fortress corner bastion / central keep: round stone tower with
@@ -6860,7 +6980,7 @@ function drawObstacle(g,o){
     g.beginPath(); g.ellipse(rim[0],rim[1],r,r*TILT,0,0,7); g.stroke();
     facetCone(g,cx,cy,r*0.92,26,'#3d4a4a',sd,{z0:z0+H-2});
     const lp=proj(cx,cy,z0+H+34);
-    if(o.label)paperTag(g,lp[0],lp[1],o.label,{size:11,stripe:'#3d4a4a'});
+    if(o.label)paperTag(g,lp[0],lp[1],o.label,{size:11,stripe:'#3d4a4a',prio:34,wx:cx,wy:cy});
   }else if(o.type==='wall'||o.type==='climbwall'){
     const climb=o.type==='climbwall', H=44;
     const face=climb?'#7d7054':'#75664a';
@@ -6885,7 +7005,7 @@ function drawObstacle(g,o){
            else{g2.moveTo(x,y+i);g2.lineTo(x+w,y+i);}
            g2.stroke(); } }},
       {topHex:shade(face,0.14)});
-    if(climb){ const p=proj(o.x+o.w/2,o.y+o.h/2,tierZAt(o.x+o.w/2,o.y+o.h/2)+26); paperTag(g,p[0],p[1],'可攀爬',{size:11,bg:'#e6cf8e',rot:-0.05}); }
+    if(climb){ const p=proj(o.x+o.w/2,o.y+o.h/2,tierZAt(o.x+o.w/2,o.y+o.h/2)+26); paperTag(g,p[0],p[1],'可攀爬',{size:11,bg:'#e6cf8e',rot:-0.05,prio:56,cat:'interact',wx:o.x+o.w/2,wy:o.y+o.h/2}); }
   }else if(o.type==='low'){
     /* sandbag wall: low extruded volume (H15, well under a person),
        bag rows printed on every face, footprint = the bag row extent */
@@ -6976,7 +7096,7 @@ function drawObstacle(g,o){
         g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); }
       g.stroke();
     }
-    if(o.label)paperTag(g,lid.tx,lid.ty-lid.ry-14,o.label,{size:12,stripe:'#c9862b'});
+    if(o.label)paperTag(g,lid.tx,lid.ty-lid.ry-14,o.label,{size:12,stripe:'#c9862b',prio:34,wx:o.x+o.w/2,wy:o.y+o.h/2});
   }else if(o.type==='tower'||o.type==='aa'){
     /* open leg frame (low cover: you can see/shoot over the legs),
        platform + cabin/gun as extruded volumes on the occluder rect */
@@ -7022,7 +7142,7 @@ function drawObstacle(g,o){
         {top:false});
       gableRoof(g,cabTop,10,'#503628',shade('#87765a',-0.12));
       if(o.label){ const lp=proj(occ.cx,occ.cy,legH+7+19+17);
-        paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620'}); }
+        paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620',prio:34,wx:occ.cx,wy:occ.cy}); }
     }else{
       /* AA gun: mount cylinder, shield plate, twin faceted barrels */
       facetCylinder(g,occ.cx,occ.cy,13,11,'#3a4438',{seg:10,z0:legH+7});
@@ -7051,7 +7171,7 @@ function drawObstacle(g,o){
       }
       const piv=proj(occ.cx,occ.cy,legH+19);
       g.fillStyle='#3a4438'; g.beginPath(); g.arc(piv[0],piv[1],8.5,0,7); g.fill(); cut(g,1.6);
-      if(o.label){ const lp=proj(occ.cx,occ.cy,legH+62); paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620'}); }
+      if(o.label){ const lp=proj(occ.cx,occ.cy,legH+62); paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#4a3620',prio:34,wx:occ.cx,wy:occ.cy}); }
     }
   }else if(o.type==='rockwall'||o.type==='rockpart'){
     /* cave rock (mission 5): extruded faceted strata segments. The
@@ -7145,7 +7265,7 @@ function drawObstacle(g,o){
       g.fillStyle='rgba(16,14,12,.5)';
       g.beginPath(); g.ellipse(cx?legPt(0,0,8)[0]:0,legPt(0,0,8)[1],17,8,0.2,0,7); g.fill();
       if(o.label){ const lp=proj(cx,cy,30);
-        paperTag(g,lp[0],lp[1],'無線電天線（已摧毀）',{size:11.5,stripe:'#8c2b1d'}); }
+        paperTag(g,lp[0],lp[1],'無線電天線（已摧毀）',{size:11.5,stripe:'#8c2b1d',prio:40,wx:cx,wy:cy}); }
     }else{
       const topZ=88, baseHalf=15, topHalf=4.5;
       const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
@@ -7196,7 +7316,7 @@ function drawObstacle(g,o){
       if(blink){ g.fillStyle='rgba(229,72,46,.28)';
         g.beginPath(); g.arc(tp[0],tp[1]-4,8.5,0,7); g.fill(); }
       if(o.label){ const lp=proj(cx,cy,104);
-        paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#b03a28'}); }
+        paperTag(g,lp[0],lp[1],o.label,{size:12,stripe:'#b03a28',prio:40,wx:cx,wy:cy}); }
     }
   }else if(o.type==='bank'){
     /* snowbank / sand mound (H14 low cover): rounded extruded mound,
@@ -7289,7 +7409,7 @@ function drawObstacle(g,o){
     for(const px of [o.x+2,o.x+o.w-2])
       facetPost(g,px,cy-16,3.2,px<o.x+o.w/2?12:38,'#4c3620');
     const lp=proj(cx,cy,68);
-    paperTag(g,lp[0],lp[1],o.label||'攀爬點 · 全員可爬',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f'});
+    paperTag(g,lp[0],lp[1],(o.label||'攀爬點').split(' · ')[0],{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='lowgate'){
     /* low crawl tunnel: dashed judged extent, low rock arch at the
        mouth and ceiling beams over the tunnel — standing height
@@ -7314,7 +7434,7 @@ function drawObstacle(g,o){
          g2.fillRect(x,y+h*0.45,w,h*0.2); }},
       {topHex:'#9aa8b4'});
     const lp=proj(o.x+8,cy,36);
-    paperTag(g,lp[0],lp[1],'低矮岩縫 · 需蹲伏',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f'});
+    paperTag(g,lp[0],lp[1],'低矮岩縫 · 需蹲伏',{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:o.x+o.w/2,wy:cy});
   }else if(o.type==='extwall'){
     /* enterable building exterior wall, lower plinth band (z0-15) that
        always stays solid; the upper band + roof are the fading shell
@@ -7630,7 +7750,7 @@ function drawShell(g){
     }
     g.globalAlpha=1-k*0.88;
     const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.9,70);
-    paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:'#5d7a94'});
+    paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:'#5d7a94',prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
     g.globalAlpha=1;
     return;
   }
@@ -7695,7 +7815,7 @@ function drawShell(g){
     }
     g.globalAlpha=1-k*0.88;
     const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.9,66);
-    paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof});
+    paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof,prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
     g.globalAlpha=1;
     return;
   }
@@ -7718,7 +7838,7 @@ function drawShell(g){
   gableRoof(g,baseQuadRect(roofRect,52),20,th.roof,shade(face,-0.12));
   g.globalAlpha=1-k*0.88;
   const lp=proj(inn.x+inn.w*0.32,inn.y+inn.h*0.82,64);
-  paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof});
+  paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:th.roof,prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
   g.globalAlpha=1;
 }
 /* 開啟的門扇：平靠牆面（外牆門靠外牆面、內牆門靠朝中心側），門洞保持
@@ -8689,7 +8809,7 @@ function drawCorpse(g,x,y,angle,alive,stunned,t){
   g.fillRect(13.2,7.8,11.6,2); cut(g,1);
   g.restore();
   if(alive){
-    paperTag(g,x,y-20,'Zzz '+Math.ceil(stunned),{size:11,bg:'#e6cf8e',rot:Math.sin(t*2+x)*0.06});
+    paperTag(g,x,y-20,'Zzz '+Math.ceil(stunned),{size:11,bg:'#e6cf8e',rot:Math.sin(t*2+x)*0.06,prio:64});
   }else{
     g.strokeStyle=INK; g.lineWidth=2.4; g.lineCap='round';
     g.beginPath(); g.moveTo(x,y-24); g.lineTo(x,y-13); g.moveTo(x-4,y-20.4); g.lineTo(x+4,y-20.4); g.stroke();
@@ -8876,7 +8996,7 @@ function drawHeli(g,v){
   if(S.heli&&S.heli.phase==='parked'){
     const lp=P(2,0,52);
     paperTag(g,lp[0],lp[1],'直升機 · 點我上機',
-      {size:12,stripe:'#5c8a44',bg:'#eee0b8'});
+      {size:12,stripe:'#5c8a44',bg:'#eee0b8',prio:62,cat:'interact',wx:v.x,wy:v.y});
   }
 }
 /* 潛水艇（第 8 關逃離載具）：紙雕圓筒艇身（多面擠出、圓頭圓尾）、
@@ -9092,7 +9212,7 @@ function drawBoat(g,v){
   if(sink>-34){
     const lp=P(8,0,64);
     paperTag(g,lp[0],lp[1],'潛水艇'+(aboard.length?' · '+aboard.length+'/6':''),
-      {size:11.5,stripe:'#2e5a6e'});
+      {size:11.5,stripe:'#2e5a6e',prio:62,cat:'interact',wx:v.x,wy:v.y});
   }
 }
 /* 巡邏艇：繞外圍海水道巡邏，探照燈掃描水道——游泳會被照到，
@@ -9146,7 +9266,7 @@ function drawPatrolBoat(g,pb,t){
   g.fillStyle='#f7efd2'; g.beginPath(); g.arc(lp[0],lp[1],5.4,0,7); g.fill(); cut(g,1.4);
   g.fillStyle='#f2c96e'; g.beginPath(); g.arc(lp[0],lp[1],3,0,7); g.fill();
   const lp2=P(0,0,58);
-  paperTag(g,lp2[0],lp2[1],'巡邏艇',{size:11,stripe:'#b03a28'});
+  paperTag(g,lp2[0],lp2[1],'巡邏艇',{size:11,stripe:'#b03a28',prio:52,wx:pb.x,wy:pb.y});
 }
 function drawVehicle(g,v){
   if(v.kind==='heli'){ drawHeli(g,v); return; }
@@ -9532,7 +9652,7 @@ function drawVehicle(g,v){
     const tp=proj(v.x,v.y,54);
     paperTag(g,tp[0],tp[1],v.label+' · 乘員 '+aboard.length+
       (S.prisoner&&S.prisoner.aboard?'＋戰俘':''),
-      {size:11,stripe:'#3a4832'});
+      {size:11,stripe:'#3a4832',prio:58,wx:v.x,wy:v.y});
   }
   if(v.hp<v.maxHp&&!v.wrecked){
     const bp=proj(v.x,v.y,0);
@@ -9732,7 +9852,7 @@ function drawFloorShell(g,r,kind){
   g.globalAlpha=1;
   if(kk<0.6&&r.label){
     const p=proj(r.x+r.w/2,r.y+r.h/2,kind==='roof'?82:36);
-    paperTag(g,p[0],p[1],r.label,{size:11,stripe:'#3d4a4a'});
+    paperTag(g,p[0],p[1],r.label,{size:11,stripe:'#3d4a4a',prio:32,wx:r.x+r.w/2,wy:r.y+r.h/2});
   }
 }
 /* lift a ground-plane drawing (cone/circle) to a raised floor: inside
@@ -10658,27 +10778,27 @@ function render(now){
     starPath(g,top[0]+dir*6,top[1]+5.4+wave*0.4,2.6); g.fillStyle=CREAM; g.fill();
   }
   { const p=proj(ex.x+ex.w/2,ex.y+15,0);
-    paperTag(g,p[0],p[1],ex.label,{size:12.5,stripe:'#5c8a44'}); }
+    paperTag(g,p[0],p[1],ex.label,{size:12.5,stripe:'#5c8a44',prio:58,cat:'interact',wx:ex.x+ex.w/2,wy:ex.y+ex.h/2}); }
   if(st&&S.time<90){ const p=proj(st.x+st.w/2,st.y+16,0);
-    paperTag(g,p[0],p[1],'部署區 · 安全',{size:12,stripe:'#4a7a9a'}); }
+    paperTag(g,p[0],p[1],'部署區 · 安全',{size:12,stripe:'#4a7a9a',prio:40,wx:st.x+st.w/2,wy:st.y+st.h/2}); }
   /* frozen-river tag: ice is walkable, unlike water */
   for(const r of (S.m.ice||[])){
     if(!vis(r.x+r.w/2,300,120)) continue;
     const p=proj(r.x+r.w/2,300,0);
     paperTag(g,p[0],p[1],r.label||'結冰河面 · 可通行',
-      {size:12,stripe:'#5d8aa8',bg:'#dcecf6'});
+      {size:12,stripe:'#5d8aa8',bg:'#dcecf6',prio:48,wx:r.x+r.w/2,wy:300});
   }
   for(const r of (S.m.powder||[])){
     if(!vis(r.x+r.w/2,r.y+r.h/2,130)) continue;
     const p=proj(r.x+r.w/2,r.y+18,0);
-    paperTag(g,p[0],p[1],'粉雪 · 慢 · 靜 · 深腳印',
-      {size:11.5,stripe:'#7d9ab8',bg:'#e8f1f8'});
+    paperTag(g,p[0],p[1],'粉雪 · 慢 · 靜',
+      {size:11.5,stripe:'#7d9ab8',bg:'#e8f1f8',prio:44,wx:r.x+r.w/2,wy:r.y+r.h/2});
   }
   for(const r of (S.m.scree||[])){
     if(!vis(r.x+r.w/2,r.y+r.h/2,130)) continue;
     const p=proj(r.x+r.w/2,r.y+16,0);
     paperTag(g,p[0],p[1],'碎石坡 · 慢 · 吵',
-      {size:11.5,stripe:'#8a6d42',bg:'#e8dcbc'});
+      {size:11.5,stripe:'#8a6d42',bg:'#e8dcbc',prio:44,wx:r.x+r.w/2,wy:r.y+r.h/2});
   }
   /* ===== readability pass: rings, tags, indicators (always upright) ===== */
   for(const c of S.commandos){
@@ -10742,7 +10862,7 @@ function render(now){
       g.beginPath(); g.moveTo(0,0); g.lineTo(19,0);
       g.moveTo(13,0); g.lineTo(13,7); g.moveTo(19,0); g.lineTo(19,9); g.stroke();
       g.restore();
-      paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#c9a43e',bg:'#f7e3c2'});
+      paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#c9a43e',bg:'#f7e3c2',prio:64,cat:'interact',wx:it.x,wy:it.y});
       continue;
     }
     g.save(); g.translate(p[0],p[1]-8+bobY); g.rotate(-0.05);
@@ -10754,7 +10874,7 @@ function render(now){
     g.fillStyle='#b03a28'; g.beginPath(); g.arc(4.6,7.6,3.8,0,7); g.fill(); cut(g,1);
     starPath(g,4.6,7.6,2); g.fillStyle=CREAM; g.fill();
     g.restore();
-    paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#5c8a44'});
+    paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#5c8a44',prio:64,cat:'interact',wx:it.x,wy:it.y});
   }
   /* demolition targets: dynamite bundle card + tag */
   for(const pl of S.plants){
@@ -10776,10 +10896,12 @@ function render(now){
     }
     paperTag(g,p[0],p[1]+30,
       pl.exploded?pl.label+'（已摧毀）':pl.planted?pl.label+'（炸藥已安裝）':'爆破：'+pl.label,
-      {size:11.5,stripe:pl.planted?'#d96e34':'#c9a43e',bg:pl.planted?'#f7e3c2':CREAM});
+      {size:11.5,stripe:pl.planted?'#d96e34':'#c9a43e',bg:pl.planted?'#f7e3c2':CREAM,
+       prio:64,cat:'interact',wx:pl.x,wy:pl.y});
     if(pl.planted&&S.boomTimer>0)
       paperTag(g,p[0],p[1]-42,String(Math.ceil(S.boomTimer)),
-        {size:17,weight:'900',bg:'#b03a28',fg:'#fff6e0',rot:Math.sin(t*10)*0.05});
+        {size:17,weight:'900',bg:'#b03a28',fg:'#fff6e0',rot:Math.sin(t*10)*0.05,
+         prio:98,keep:true,wx:pl.x,wy:pl.y});
   }
   /* sea prison markers: floor labels, gate tags, chain, ammo box,
      key guards and the pulsing current-step target */
@@ -10787,18 +10909,18 @@ function render(now){
     for(const z of (S.m.zones||[])){
       if(!vis(z.x,z.y,160)) continue;
       const p=proj(z.x,z.y,56);
-      paperTag(g,p[0],p[1],z.label,
-        {size:15,weight:'900',stripe:'#c9862b',bg:'#f2d492'});
+      paperTag(g,p[0],p[1],z.label.split(' · ')[0],
+        {size:14,weight:'900',stripe:'#c9862b',bg:'#f2d492',prio:36,floor:1});
     }
     if(S.m.river&&vis(550,360,140)){
       const p=proj(550,360,0);
-      paperTag(g,p[0],p[1],'中央天井水道 · 兩翼陸路不通',
-        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4'});
+      paperTag(g,p[0],p[1],'中央天井水道',
+        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4',prio:40,floor:0});
     }
     if(S.m.drain&&vis(557,439,120)){
       const p=proj(557,404,0);
-      paperTag(g,p[0],p[1],'排水道（通東側排水口）',
-        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4'});
+      paperTag(g,p[0],p[1],'排水道',
+        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4',prio:44,floor:0});
     }
     if(S.m.sluice&&!prisonGateOpen('rene')&&vis(S.m.sluice.x,S.m.sluice.y,120)){
       const sl=S.m.sluice, p=proj(sl.x,sl.y,0);
@@ -10823,26 +10945,30 @@ function render(now){
       g.restore();
       g.fillStyle='#e6cf8e';
       g.beginPath(); g.arc(p[0],p[1]-16,4,0,7); g.fill(); cut(g,1.2);
-      paperTag(g,p[0],p[1]+30,sl.label,
-        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4'});
+      paperTag(g,p[0],p[1]+30,'水閘輪盤',
+        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#cfe8f4',
+         prio:64,cat:'interact',wx:sl.x,wy:sl.y});
     }
     if(S.m.rubbleBridge&&prisonGateOpen('crack')&&vis(550,509,120)){
       const p=proj(550,472,0);
-      paperTag(g,p[0],p[1],'碎石橋 · 兩翼已打通',
-        {size:11.5,weight:'900',stripe:'#6da653',bg:'#e2ecd8'});
+      paperTag(g,p[0],p[1],'碎石橋',
+        {size:11.5,weight:'900',stripe:'#6da653',bg:'#e2ecd8',prio:52,floor:0});
     }
     for(const f of (S.m.floors||[])){
       if(!f.label||!vis(f.lx,f.ly,110)) continue;
       const p=proj(f.lx,f.ly,tierZAt(f.lx,f.ly));
-      paperTag(g,p[0],p[1],f.label,{size:11,stripe:'#5d7a94',bg:'#dfe6ea'});
+      paperTag(g,p[0],p[1],f.label,{size:11,stripe:'#5d7a94',bg:'#dfe6ea',prio:34,wx:f.lx,wy:f.ly});
     }
     for(const d of S.m.gates){
       if(!vis(d.x,d.y,100)) continue;
       const p=proj(d.x,d.y,tierZAt(d.x,d.y));
       const open=prisonGateOpen(d.id);
-      paperTag(g,p[0],p[1]+26,open?d.label+'（已開啟）':d.label,
+      const shortGate={duke:'狙擊手牢門',fins:'水牢鐵門',rene:'淹水牢門',
+        hancock:'工兵牢門',warden:'辦公室門',crack:'分隔裂牆'}[d.id]||d.label;
+      paperTag(g,p[0],p[1]+26,open?shortGate+'（已開啟）':shortGate,
         {size:10.5,stripe:open?'#6da653':'#b03a28',
-         bg:open?'#e2ecd8':'#f2dcd2'});
+         bg:open?'#e2ecd8':'#f2dcd2',prio:open?44:60,cat:'interact',
+         wx:d.x,wy:d.y});
     }
     if(!prisonGateOpen('fins')){
       const tg=S.m.chainTarget, p=proj(tg.x,tg.y,0);
@@ -10854,8 +10980,9 @@ function render(now){
       g.beginPath(); g.moveTo(p[0]-13,p[1]-16); g.lineTo(p[0]+13,p[1]-4); g.stroke();
       g.setLineDash([]);
       g.fillStyle='#c9a43e'; g.fillRect(p[0]-5,p[1]-14,10,10); cut(g,1.3);
-      paperTag(g,p[0],p[1]+26,'A翼下層水牢鎖鏈 · 狙擊手跨天井打斷',
-        {size:11.5,weight:'900',stripe:'#c9a43e',bg:'#f7e3c2'});
+      paperTag(g,p[0],p[1]+26,'水牢鎖鏈',
+        {size:11.5,weight:'900',stripe:'#c9a43e',bg:'#f7e3c2',
+         prio:64,cat:'interact',wx:tg.x,wy:tg.y,floor:0});
     }
     { const ab=S.m.ammoBox, p=proj(ab.x,ab.y,tierZAt(ab.x,ab.y));
       if(vis(ab.x,ab.y,90)){
@@ -10863,7 +10990,7 @@ function render(now){
         g.fillStyle='#5d6e46'; g.fillRect(p[0]-13,p[1]-12,26,6); cut(g,1.2);
         g.fillStyle='#e6cf8e';
         for(let i=-1;i<=1;i++) g.fillRect(p[0]+i*7-2,p[1]-20,4,9);
-        paperTag(g,p[0],p[1]+20,ab.label,{size:10.5,stripe:'#6a7a4a'});
+        paperTag(g,p[0],p[1]+20,ab.label,{size:10.5,stripe:'#6a7a4a',prio:58,cat:'interact',wx:ab.x,wy:ab.y});
       } }
     for(const e of S.enemies){
       if(!e.tag||!e.alive||e.stunned>0||!vis(e.x,e.y,90)) continue;
@@ -10874,7 +11001,8 @@ function render(now){
       if(!relevant) continue;
       const p=proj(e.x,e.y,tierZAt(e.x,e.y));
       paperTag(g,p[0],p[1]-66*FIGH,'鑰匙守衛',
-        {size:11,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*5+e.id)*0.04});
+        {size:11,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*5+e.id)*0.04,
+         prio:72,wx:e.x,wy:e.y});
     }
     const cur=currentPrisonTarget();
     if(cur&&vis(cur.x,cur.y,140)){
@@ -10886,30 +11014,32 @@ function render(now){
       g.beginPath(); g.moveTo(p[0],p[1]-40+bob);
       g.lineTo(p[0]-8,p[1]-55+bob); g.lineTo(p[0]+8,p[1]-55+bob);
       g.closePath(); g.fill(); cut(g,1.4);
-      paperTag(g,p[0],p[1]-72+bob,'當前目標：'+cur.label,
-        {size:12.5,weight:'900',stripe:'#c9862b',bg:'#f2d492'});
+      paperTag(g,p[0],p[1]-72+bob,'◎ '+cur.label.split(' · ')[0],
+        {size:12.5,weight:'900',stripe:'#c9862b',bg:'#f2d492',
+         prio:100,wx:cur.x,wy:cur.y});
     }
   }
   if(S.prison&&S.m.tiers){
     /* floor tier tags + outer channel labels + stair labels */
     const tierTags=[
-      [180,620,0,'B1 下層 · 外圍海水道／碼頭'],
-      [250,430,28,'1F 中層 · 主牢房'],
-      [550,140,56,'2F 上層 · 中央塔樓'],
-      [330,672,0,'外圍海水道 · 巡邏艇掃描（潛水可躲）'],
-      [1076,300,0,'東水道'],
-      [24,470,0,'西水道']];
+      [180,620,0,'B1 · 碼頭',0],
+      [250,430,28,'1F · 主牢房',1],
+      [550,140,56,'2F · 中央塔樓',2],
+      [330,672,0,'外圍水道 · 巡邏艇',0],
+      [1076,300,0,'東水道',0],
+      [24,470,0,'西水道',0]];
     for(const tt of tierTags){
       if(!vis(tt[0],tt[1],150)) continue;
       const p=proj(tt[0],tt[1],tt[2]);
       paperTag(g,p[0],p[1],tt[3],
-        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#dfe9ee'});
+        {size:11.5,weight:'900',stripe:'#2a86b8',bg:'#dfe9ee',
+         prio:34,floor:tt[4]});
     }
     for(const st of (S.m.tiers.stairs||[])){
       const cx=st.x+st.w/2, cy=st.y+st.h/2;
       if(!vis(cx,cy,110)) continue;
       const p=proj(cx,cy,tierZAt(cx,cy));
-      paperTag(g,p[0],p[1]+22,st.label,{size:10.5,stripe:'#8a7f6c',bg:'#e8e0cc'});
+      paperTag(g,p[0],p[1]+22,st.label,{size:10.5,stripe:'#8a7f6c',bg:'#e8e0cc',prio:48,wx:cx,wy:cy});
     }
     /* commandos on a non-viewed floor: position marker chip */
     const vf2=viewFloor();
@@ -10923,8 +11053,9 @@ function render(now){
       g.fillStyle='#fff6e0'; g.font='900 11px "Noto Sans TC"';
       g.textAlign='center'; g.textBaseline='middle';
       g.fillText(c.role[0],p[0],p[1]-30*FIGH+0.5);
-      paperTag(g,p[0],p[1]-52*FIGH,c.role+' · '+FLOOR_NAMES[cf],
-        {size:10.5,weight:'900',stripe:c.color,bg:'#f2e8d2'});
+      /* 跨層只留小標記點（角色首字＋樓層色點），不掛名牌 */
+      g.fillStyle=cf===0?'#2a86b8':cf===1?'#c9a43e':'#d96e34';
+      g.beginPath(); g.arc(p[0]+10,p[1]-40*FIGH,4.2,0,7); g.fill(); cut(g,1.1);
     }
   }
   /* ranged aiming state tag at the crosshair (upright, readable) */
@@ -10938,7 +11069,8 @@ function render(now){
       paperTag(g,p[0],p[1]-34,
         AIM_STATE_TEXT[ai.state]+' · 距離 '+Math.round(ai.dist)+
         '／射程 '+ai.range,
-        {size:12,weight:'900',stripe:stripe,bg:bg});
+        {size:12,weight:'900',stripe:stripe,bg:bg,prio:99,keep:true,
+         wx:ai.x,wy:ai.y});
     }
   }
   /* interior room labels + hanging ceiling lamps, fading in with the
@@ -10949,7 +11081,7 @@ function render(now){
     for(const rm of S.m.interior.rooms){
       if(!vis(rm.label[0],rm.label[1],90)) continue;
       const p=proj(rm.label[0],rm.label[1],0);
-      paperTag(g,p[0],p[1],rm.name,{size:12,stripe:'#8a6d3f',bg:'#e8dcbc'});
+      paperTag(g,p[0],p[1],rm.name,{size:12,stripe:'#8a6d3f',bg:'#e8dcbc',prio:36,wx:rm.label[0],wy:rm.label[1]});
     }
     for(const lp of S.m.interior.lamps){
       if(!vis(lp.x,lp.y,90)) continue;
@@ -10992,7 +11124,7 @@ function render(now){
   if(pr&&pr.alive&&!pr.aboard&&!pr.freed&&vis(pr.x,pr.y,80)){
     const p=proj(pr.x,pr.y,0);
     inkRing(g,p[0],p[1]+3,21,'rgba(146,205,112,.9)',t*0.8);
-    paperTag(g,p[0],p[1]+24,'戰俘',{size:11.5,stripe:'#5c8a44'});
+    paperTag(g,p[0],p[1]+24,'戰俘',{size:11.5,stripe:'#5c8a44',prio:64,cat:'interact',wx:pr.x,wy:pr.y});
   }
   /* enemy indicators: paper chips, never bare glyphs */
   for(const e of S.enemies){
@@ -11004,7 +11136,8 @@ function render(now){
        stoneLures(clamp(aimWorld.x,10,W-10),clamp(aimWorld.y,10,H-10))
          .indexOf(e)>=0){
       paperTag(g,p[0],p[1]-66*FIGH,'會被引開',
-        {size:11.5,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*6+e.id)*0.05});
+        {size:11.5,bg:'#f2d492',stripe:'#c9862b',rot:Math.sin(t*6+e.id)*0.05,
+         prio:86,wx:e.x,wy:e.y});
     }
     if(e.type==='officer'){
       g.fillStyle='rgba(14,22,36,.35)';
@@ -11046,25 +11179,27 @@ function render(now){
     }
     if(e.state==='alert'){
       paperTag(g,p[0],p[1]-58*FIGH,'!',{size:16,weight:'900',bg:'#b03a28',fg:'#fff6e0',
-        rot:Math.sin(t*11+e.id)*0.09});
+        rot:Math.sin(t*11+e.id)*0.09,prio:98,keep:true,wx:e.x,wy:e.y});
     }else if(e.detect>0.08){
       hpStrip(g,p[0],p[1]-50*FIGH,26,e.detect,e.detect>0.6?'#e8963e':'#f2c96e');
       paperTag(g,p[0],p[1]-63*FIGH,'?',{size:14,weight:'900',bg:'#e6cf8e',
-        rot:Math.sin(t*7+e.id)*0.07});
+        rot:Math.sin(t*7+e.id)*0.07,prio:90,keep:true,wx:e.x,wy:e.y});
     }
-    if(e.suppressed>0)paperTag(g,p[0],p[1]+24,'壓制中',{size:10.5,bg:'#e6cf8e'});
+    if(e.suppressed>0)paperTag(g,p[0],p[1]+24,'壓制中',{size:10.5,bg:'#e6cf8e',prio:58,wx:e.x,wy:e.y});
   }
   /* commando name tags + status */
   for(const c of S.commandos){
     if(c.aboard||!vis(c.x,c.y,90))continue;
     const p=proj(c.x,c.y,0);
-    if(!c.alive){ paperTag(g,p[0],p[1]-26,'陣亡 · '+c.role,{size:11,bg:'#b6ae98',stripe:'#8c2b1d'}); continue; }
+    if(!c.alive){ paperTag(g,p[0],p[1]-26,'陣亡 · '+c.role,{size:11,bg:'#b6ae98',stripe:'#8c2b1d',prio:72,wx:c.x,wy:c.y}); continue; }
     const submerged=c.id==='fins'&&c.inWater&&c.crouched;
     const swimming=c.id==='fins'&&!submerged&&(c.swim||0)>=0.55;
     const label=c.role+(c.locked?'（被關押）':'')+(c.disguised?'（易容）':'')+(swimming?'（游泳）':'')+(c.climbing?'（攀爬）':c.crouched&&!submerged?'（蹲）':isRunning(c)&&c.queue.length?'（奔跑）':'');
     paperTag(g,p[0],p[1]-(submerged?28:swimming?32:50*FIGH),label,
-      {size:11.5,stripe:c.color,bg:S.selected.has(c.idx)?'#eee0b8':CREAM});
-    if(submerged)paperTag(g,p[0],p[1]+22,'潛水中 · 無聲',{size:10.5,bg:'#a9c6d4',stripe:'#2e7a8a'});
+      {size:11.5,stripe:c.color,bg:S.selected.has(c.idx)?'#eee0b8':CREAM,
+       prio:c.idx===S.primary?85:S.selected.has(c.idx)?80:c.locked?58:54,
+       wx:c.x,wy:c.y});
+    if(submerged)paperTag(g,p[0],p[1]+22,'潛水中 · 無聲',{size:10.5,bg:'#a9c6d4',stripe:'#2e7a8a',prio:70,wx:c.x,wy:c.y});
     if(c.hp<c.maxHp)hpStrip(g,p[0],p[1]+13,30,c.hp/c.maxHp,c.hp<35?'#d95434':'#6d9a44');
     if(c.channel>0){
       g.strokeStyle='#c9862b'; g.lineWidth=3.6; g.lineCap='round';
@@ -11116,7 +11251,7 @@ function render(now){
   for(const f of S.floaters){
     const p=proj(f.x,f.y,16+f.t*20);
     g.globalAlpha=clamp(1-f.t/1.8,0,1);
-    paperTag(g,p[0],p[1],f.text,{size:12,weight:'900',stripe:f.color,rot:Math.sin(f.t*3+f.x)*0.04});
+    paperTag(g,p[0],p[1],f.text,{size:12,weight:'900',stripe:f.color,rot:Math.sin(f.t*3+f.x)*0.04,prio:92,wx:f.x,wy:f.y});
     g.globalAlpha=1;
   }
   /* unreachable-target marks: red cross where the player clicked,
@@ -11181,6 +11316,7 @@ function render(now){
     g.strokeStyle='rgba(201,230,170,.95)'; g.lineWidth=1.8; g.setLineDash([7,5]);
     g.strokeRect(bx,by,bw,bh); g.setLineDash([]);
   }
+  flushPaperTags();
 }
 function orderPoint(o){
   if(o.type==='move'||o.type==='grenade'||o.type==='suppress') return {x:o.x,y:o.y};
@@ -11223,7 +11359,7 @@ function drawOffscreenArrows(g){
     g.beginPath(); g.moveTo(14,0); g.lineTo(-7,-8.6); g.lineTo(-7,8.6); g.closePath(); g.fill(); cut(g,1.5);
     lipLine(g,-6,-7.6,12,-0.8);
     g.restore();
-    paperTag(g,cx,cy+22,tg.label,{size:11,stripe:tg.color});
+    paperTag(g,cx,cy+22,tg.label.split(' · ')[0],{size:11,stripe:tg.color,prio:96});
   }
 }
 </script>
@@ -12927,6 +13063,7 @@ const KEY_HELP=[
    [K('Esc'),'取消瞄準／取消計劃／關閉說明'],
    [K('H')+'／'+K('?'),'開關本說明（開啟時自動暫停）'],
    [K('N'),'開關聽覺圈／噪音圈（兩圈重疊＝被聽見）'],
+   [K('T'),'地圖標籤三段切換：智慧（只顯示目前樓層、依螢幕與縮放自動密度、重疊避讓）／全部／關閉'],
  ]],
 ];
 function buildKeyHelp(){
@@ -12992,6 +13129,7 @@ document.addEventListener('keydown',ev=>{
   else if(ABILITY_KEYS.indexOf(k)>=0){ if(!ev.repeat)abilityHotkey(ABILITY_KEYS.indexOf(k)); }
   else if(k==='f'){ if(!ev.repeat)focusPrimary(); }
   else if(k==='n'){ if(!ev.repeat)toggleHearing(); }
+  else if(k==='t'){ if(!ev.repeat)cycleTagMode(); }
   else if(k==='+'||k==='='){ cancelCamAnim(true); cam.scale=clamp(cam.scale*1.2,cam.fit,2.6); clampCam(); }
   else if(k==='-'||k==='_'){ cancelCamAnim(true); cam.scale=clamp(cam.scale/1.2,cam.fit,2.6); clampCam(); }
   else if(k==='home'||k==='0'){ animateDefault(); }
@@ -13112,6 +13250,25 @@ function toggleHearing(){
   if(showHearing) setHint('<b>聽覺圈已開啟：</b>琥珀色圈是移動中隊員的噪音範圍（蹲伏小很多、奔跑約放大 2.5 倍；粉雪最安靜，雪地與沙地較小，冰面與碎石坡較大；雪地/沙地另有腳印，敵人會循跡），藍灰色圈是敵人聽覺範圍（難度越高越大）。投石瞄準時落點也有琥珀聲音圈。水鬼游泳有小噪音圈、潛水（水中蹲伏）完全無聲不畫圈。兩圈重疊就會被聽見，敵人會前往聲源調查。按 N 開關。');
 }
 $('hearBtn').addEventListener('click',toggleHearing);
+/* 地圖標籤三段開關：智慧（依螢幕/縮放密度＋碰撞避讓）／全部／關閉 */
+function refreshTagBtns(){
+  const label='標籤：'+TAG_MODE_LABEL[tagMode];
+  const b=$('tagBtn'); if(b) b.textContent=label;
+  const tb=$('toolTagBtn'); if(tb) tb.textContent=label;
+}
+function cycleTagMode(){
+  tagMode=tagMode==='smart'?'all':tagMode==='all'?'off':'smart';
+  try{ localStorage.setItem('commandos-tag-mode',tagMode); }catch(e){}
+  refreshTagBtns(); sfx.click();
+  setHint(tagMode==='smart'
+    ?'<b>標籤：智慧</b>——只顯示目前檢視樓層的標籤，密度依螢幕大小與縮放自動調整（小螢幕/縮太小只留當前目標、選取隊員與鄰近互動點，放大漸進顯示更多），重疊時低優先標籤自動隱藏。'
+    :tagMode==='all'
+    ?'<b>標籤：全部</b>——目前樓層所有標籤都顯示（不避讓）。'
+    :'<b>標籤：關閉</b>——只保留敵人警戒、瞄準狀態等關鍵指示。');
+}
+bindTap($('tagBtn'),cycleTagMode);
+bindTap($('toolTagBtn'),cycleTagMode);
+refreshTagBtns();
 $('soundBtn').addEventListener('click',()=>{
   soundOn=!soundOn;
   $('soundBtn').setAttribute('aria-pressed',String(soundOn));

@@ -1385,7 +1385,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 12:10';
+const BUILD_VERSION = '2026-12-26 12:35';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7629,10 +7629,25 @@ function personHead(x,y,z,posture){
     :posture==='swim'?18:posture==='submerged'?14:44*FIGH;
   return [p[0],p[1]-lift,p];
 }
+/* label text widths cached: measureText ran twice per tag per
+   frame (collision rect + draw); labels repeat every frame */
+const tagWidthCache=new Map();
+function tagTextWidth(g,text,opts){
+  const font=(opts.weight||'bold')+' '+(opts.size||11.5)+'px "Noto Sans TC"';
+  const key=font+'|'+text;
+  let w=tagWidthCache.get(key);
+  if(w===undefined){
+    g.font=font;
+    w=g.measureText(text).width;
+    if(tagWidthCache.size>500)tagWidthCache.clear();
+    tagWidthCache.set(key,w);
+  }
+  return w;
+}
 function drawPaperTagNow(g,x,y,text,opts){
   g.save(); g.translate(x,y); g.rotate(opts.rot!==undefined?opts.rot:-0.02);
   g.font=(opts.weight||'bold')+' '+(opts.size||11.5)+'px "Noto Sans TC"'; g.textAlign='center';
-  const tw=g.measureText(text).width, w=tw+13, h=(opts.size||11.5)+8;
+  const tw=tagTextWidth(g,text,opts), w=tw+13, h=(opts.size||11.5)+8;
   g.fillStyle='rgba(14,22,36,.35)'; g.fillRect(-w/2+2.5,-h/2+3,w,h);
   g.fillStyle=opts.bg||CREAM; g.fillRect(-w/2,-h/2,w,h);
   if(opts.stripe){ g.fillStyle=opts.stripe; g.fillRect(-w/2,-h/2,4,h); }
@@ -7674,11 +7689,13 @@ function flushPaperTags(){
     /* 螢幕矩形（CSS px）：邊緣夾擠回畫面內＋碰撞避讓 */
     let rect=null;
     if(it.m){
-      g.font=(o.weight||'bold')+' '+(o.size||11.5)+'px "Noto Sans TC"';
-      const tw=g.measureText(it.text).width+13, th=(o.size||11.5)+8;
+      const tw=tagTextWidth(g,it.text,o)+13, th=(o.size||11.5)+8;
       const dpr=view.dpr||1;
       const sx=(it.m.a*it.x+it.m.c*it.y+it.m.e)/dpr;
       const sy=(it.m.b*it.x+it.m.d*it.y+it.m.f)/dpr;
+      if(sx<-90||sx>view.w+90||sy<-60||sy>view.h+60){
+        g.restore(); continue;
+      }
       const sc=Math.hypot(it.m.a,it.m.b)/dpr;
       rect={x0:sx-tw*sc/2-3,y0:sy-th*sc/2-2,
             x1:sx+tw*sc/2+3,y1:sy+th*sc/2+2};
@@ -13365,6 +13382,32 @@ function sortDrawables(list){
    360/720 稽核：每次地圖更新以 8 方位 × 3 俯仰截圖矩陣檢視
    八關，確認無破圖（GPU 深度緩衝根除舊 painter's algorithm
    的角度性破圖）。
+   ----------------------------------------------------------------
+   效能優化（對照 three.js skills：geometry/performance/
+   interaction/labels/materials/lighting/animation/fundamentals；
+   bundle 為 r186，寫法避開 r182+ 已棄用 API）：
+   - geometry：靜態物件以「可見單位」（gl.items 群組）為粒度
+     合併幾何，顏色烘進 vertex colors，emissive/flat 分桶；
+     邊線合併為一條 LineSegments。選合併而非 InstancedMesh：
+     樓層/殼層可見性以群組為單位，instancing 會破壞粒度。
+     動態組件（人物軀幹/載具/道具…）同法合併子組件。
+   - performance：renderer.info 量測（假 renderer 計數 harness
+     前後對照）；pixelRatio 上限 1.5＋幀時自適應降檔；陰影
+     autoUpdate=false、每 4 幀更新；靜態 matrixAutoUpdate=false；
+     合併後 frustum culling 以群組 bounding sphere 為單位；
+     動態物件池（glDyn）重用，離屏單位跳過同步。
+   - interaction：raycast 只測必要清單＋layers 分層（x-ray=1、
+     停機坪/洞廳拾取=2），不再掃全場景。
+   - labels：標籤寬度快取（measureText 每幀每標籤只查表）、
+     完全離屏標籤跳過繪製；遮擋沿用樓層/smart/primary x-ray。
+   - materials/lighting：材質共享快取＋vertex-color 共享材質；
+     地面改 Lambert（原唯一 Standard）；地形紋理單張共享＋
+     UV 區域重映射；透明 DoubleSide 加 forceSinglePass；
+     光源維持 3 盞（hemi＋月光陰影＋暖色補光），夜色不變。
+   - animation：程序式動畫無 mixer；視野錐多邊形以 key 快取、
+     x-ray raycast 每 6 幀、陰影每 4 幀、HUD 節流沿用。
+   - fundamentals：重建/切關完整 dispose 非快取 geometry/
+     material/texture；compileAsync 預編譯避免首幀卡頓。
    ================================================================ */
 const GL_ZS=1/Math.cos(DEFAULT_PITCH);
 let gl=null;            /* {renderer,scene,camera,world,staticG,dynG,...} */
@@ -13372,6 +13415,122 @@ let glFailed=false, glStateRef=null, glStaticKey='';
 let glPickPad=null, glPickHall=null, glShell=null, glXrayPrev=[];
 const glDyn=new Map();  /* key -> {obj,used} pooled dynamic meshes */
 const glMatCache=new Map(), glGeoCache=new Map();
+const glMatCacheSet=new Set(), glGeoCacheSet=new Set();
+let glLineMat=null, glVertexMats=new Map(), glTerrainTexture=null;
+function glCacheGeo(k,g){ glGeoCache.set(k,g); glGeoCacheSet.add(g); return g; }
+/* shared vertex-color Lambert materials, bucketed by flat/emissive */
+function glVertexMat(flat,emissiveHex){
+  const key=(flat?1:0)+'|'+(emissiveHex||'');
+  let m=glVertexMats.get(key);
+  if(!m){
+    m=new THREE.MeshLambertMaterial({vertexColors:true,flatShading:!!flat,
+      emissive:emissiveHex?new THREE.Color(emissiveHex):0x000000,
+      emissiveIntensity:emissiveHex?0.85:0});
+    glVertexMats.set(key,m); glMatCacheSet.add(m);
+  }
+  return m;
+}
+function glEdgeLineMat(){
+  if(!glLineMat){
+    glLineMat=new THREE.LineBasicMaterial({color:0x141c26,
+      transparent:true,opacity:0.55});
+    glMatCacheSet.add(glLineMat);
+  }
+  return glLineMat;
+}
+/* Merge every mesh under root into a few meshes, baking transforms
+   and diffuse colors into vertex colors. Buckets split on
+   flatShading / emissive / shadow flags / renderOrder so the look
+   is unchanged. opts.cloneMats gives each merged mesh its own
+   material (static items, for x-ray swapping); opts.exclude(mesh)
+   keeps a mesh untouched (animated / toggled parts). Edge
+   LineSegments merge into one. Returns merged mesh count. */
+function glMergeChildren(root,opts){
+  opts=opts||{};
+  if(!THREE.BufferGeometryUtils||!THREE.BufferGeometryUtils.mergeGeometries)
+    return 0;
+  root.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const buckets=new Map(), lineParts=[], originals=[];
+  root.traverse(o=>{
+    if(o===root||o.visible===false)return;
+    if(o.isLineSegments){ lineParts.push(o); return; }
+    if(!o.isMesh||Array.isArray(o.material)||!o.material)return;
+    if(!opts.keepMaterial&&(o.material.map||o.material.transparent))return;
+    if(opts.exclude&&opts.exclude(o))return;
+    const m=o.material;
+    const emissive=(m.emissive&&m.emissiveIntensity>0)
+      ?'#'+m.emissive.getHexString():'';
+    let key=opts.keepMaterial?('mat'+m.uuid):
+      (m.flatShading?1:0)+'|'+emissive+'|'+
+      (o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+(o.renderOrder||0);
+    if(opts.cluster){ /* spatial cells keep x-ray fade local */
+      const e=o.matrixWorld.elements;
+      key+='|'+Math.floor(e[12]/opts.cluster)+','+
+        Math.floor(e[14]/opts.cluster);
+    }
+    let b=buckets.get(key);
+    if(!b){ b={flat:!!m.flatShading,emissive:emissive,mat:m,
+      cast:o.castShadow,receive:o.receiveShadow,
+      order:o.renderOrder||0,parts:[]}; buckets.set(key,b); }
+    b.parts.push(o); originals.push(o);
+  });
+  let made=0;
+  const tmpM=new THREE.Matrix4();
+  for(const b of buckets.values()){
+    if(b.parts.length<2&&!opts.always)continue;
+    const geos=[];
+    for(const o of b.parts){
+      const g=o.geometry.clone();
+      tmpM.multiplyMatrices(inv,o.matrixWorld);
+      g.applyMatrix4(tmpM);
+      if(!opts.keepMaterial){
+        const n=g.attributes.position.count;
+        const col=new Float32Array(n*3), c=o.material.color;
+        for(let i=0;i<n;i++){ col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+        g.setAttribute('color',new THREE.BufferAttribute(col,3));
+      }
+      geos.push(g);
+    }
+    /* extrude/shell parts are non-indexed, primitives indexed:
+       normalize so mergeGeometries accepts the bucket */
+    const anyNonIndexed=geos.some(g=>!g.index);
+    const mergeList=anyNonIndexed?
+      geos.map(g=>g.index?g.toNonIndexed():g):geos;
+    const merged=THREE.BufferGeometryUtils.mergeGeometries(mergeList,false);
+    if(!merged)continue;
+    merged.computeBoundingSphere();
+    const base=opts.keepMaterial?b.mat:glVertexMat(b.flat,b.emissive);
+    const mesh=new THREE.Mesh(merged,opts.cloneMats?base.clone():base);
+    mesh.castShadow=b.cast; mesh.receiveShadow=b.receive;
+    mesh.renderOrder=b.order;
+    mesh.userData.merged=true;
+    root.add(mesh); made++;
+    for(const o of b.parts)if(o.parent)o.parent.remove(o);
+  }
+  if(lineParts.length>1||(lineParts.length===1&&opts.always)){
+    let total=0;
+    for(const o of lineParts)total+=o.geometry.attributes.position.count;
+    const pos=new Float32Array(total*3); let off=0;
+    const v=new THREE.Vector3();
+    for(const o of lineParts){
+      tmpM.multiplyMatrices(inv,o.matrixWorld);
+      const p=o.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        v.fromBufferAttribute(p,i).applyMatrix4(tmpM);
+        pos[off++]=v.x; pos[off++]=v.y; pos[off++]=v.z;
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    geo.computeBoundingSphere();
+    const lines=new THREE.LineSegments(geo,glEdgeLineMat());
+    lines.userData.merged=true;
+    root.add(lines); made++;
+    for(const o of lineParts)if(o.parent)o.parent.remove(o);
+  }
+  return made;
+}
 function glMat(color,opts){
   opts=opts||{};
   const key=color+'|'+(opts.flat?1:0)+'|'+(opts.opacity===undefined?1:opts.opacity)+'|'+(opts.emissive||'');
@@ -13383,13 +13542,18 @@ function glMat(color,opts){
       opacity:opts.opacity===undefined?1:opts.opacity,
       emissive:opts.emissive?new THREE.Color(opts.emissive):0x000000,
       emissiveIntensity:opts.emissive?0.85:0});
-    glMatCache.set(key,m);
+    glMatCache.set(key,m); glMatCacheSet.add(m);
   }
   return m;
 }
 function glBoxGeo(w,h,d){
   const k='b'+w+','+h+','+d; let g=glGeoCache.get(k);
-  if(!g){ g=new THREE.BoxGeometry(w,h,d); glGeoCache.set(k,g); }
+  if(!g)g=glCacheGeo(k,new THREE.BoxGeometry(w,h,d));
+  return g;
+}
+function glEdgesGeo(w,h,d){
+  const k='e'+w+','+h+','+d; let g=glGeoCache.get(k);
+  if(!g)g=glCacheGeo(k,new THREE.EdgesGeometry(glBoxGeo(w,h,d)));
   return g;
 }
 /* box centred at world (x,y), base height z, size w(x)×d(y)×h(z) */
@@ -13404,8 +13568,7 @@ function glBox(parent,x,y,z,w,d,h,color,opts){
   mesh.castShadow=opts.shadow!==false; mesh.receiveShadow=true;
   parent.add(mesh);
   if(opts.edges){
-    const e=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),
-      new THREE.LineBasicMaterial({color:0x141c26,transparent:true,opacity:0.55}));
+    const e=new THREE.LineSegments(glEdgesGeo(w,h,d),glEdgeLineMat());
     mesh.add(e);
   }
   return mesh;
@@ -13414,7 +13577,7 @@ function glCyl(parent,x,y,z,rTop,rBot,h,color,opts){
   opts=opts||{};
   const seg=opts.seg||14;
   const k='c'+rTop+','+rBot+','+h+','+seg; let g=glGeoCache.get(k);
-  if(!g){ g=new THREE.CylinderGeometry(rTop,rBot,h,seg); glGeoCache.set(k,g); }
+  if(!g)g=glCacheGeo(k,new THREE.CylinderGeometry(rTop,rBot,h,seg));
   const mesh=new THREE.Mesh(g,opts.cloneMat?glMat(color,opts).clone():glMat(color,opts));
   mesh.position.set(x,z+h/2,y);
   if(opts.ry)mesh.rotation.y=opts.ry;
@@ -13426,7 +13589,7 @@ function glCyl(parent,x,y,z,rTop,rBot,h,color,opts){
 function glSph(parent,x,y,z,r,color,opts){
   opts=opts||{};
   const k='s'+r; let g=glGeoCache.get(k);
-  if(!g){ g=new THREE.SphereGeometry(r,12,9); glGeoCache.set(k,g); }
+  if(!g)g=glCacheGeo(k,new THREE.SphereGeometry(r,12,9));
   const mesh=new THREE.Mesh(g,glMat(color,opts));
   mesh.position.set(x,z,y);
   if(opts.scale)mesh.scale.set(opts.scale[0],opts.scale[1],opts.scale[2]);
@@ -13437,7 +13600,7 @@ function glCone(parent,x,y,z,r,h,color,opts){
   opts=opts||{};
   const seg=opts.seg||12;
   const k='k'+r+','+h+','+seg; let g=glGeoCache.get(k);
-  if(!g){ g=new THREE.ConeGeometry(r,h,seg); glGeoCache.set(k,g); }
+  if(!g)g=glCacheGeo(k,new THREE.ConeGeometry(r,h,seg));
   const mesh=new THREE.Mesh(g,glMat(color,Object.assign({flat:true},opts)));
   mesh.position.set(x,z+h/2,y);
   if(opts.rz)mesh.rotation.z=opts.rz;
@@ -13445,23 +13608,29 @@ function glCone(parent,x,y,z,r,h,color,opts){
   mesh.castShadow=opts.shadow!==false; mesh.receiveShadow=true;
   parent.add(mesh); return mesh;
 }
-/* flat ground-plane quad (texture region aware) */
-function glGroundQuad(parent,x,y,z,w,h,mat){
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
+/* flat ground-plane quad; uvRegion [x,y,w,h] in world coords remaps
+   UVs so every terrain sheet shares ONE CanvasTexture upload */
+function glGroundQuad(parent,x,y,z,w,h,mat,uvRegion){
+  const geo=new THREE.PlaneGeometry(w,h);
+  if(uvRegion){
+    const uv=geo.attributes.uv, rx=uvRegion[0], ry=uvRegion[1],
+          rw=uvRegion[2], rh=uvRegion[3];
+    for(let i=0;i<uv.count;i++)
+      uv.setXY(i,(rx+uv.getX(i)*rw)/W,1-(ry+(1-uv.getY(i))*rh)/H);
+  }
+  const mesh=new THREE.Mesh(geo,mat);
   mesh.rotation.x=-Math.PI/2;
   mesh.position.set(x+w/2,z,y+h/2);
   mesh.receiveShadow=true;
   parent.add(mesh); return mesh;
 }
-function glTerrainTex(x,y,w,h){
-  const tex=new THREE.CanvasTexture(terrain);
-  tex.colorSpace=THREE.SRGBColorSpace;
-  tex.anisotropy=4;
-  if(x!==undefined){
-    tex.repeat.set(w/W,h/H);
-    tex.offset.set(x/W,1-(y+h)/H);
-  }
-  return tex;
+function glTerrainTex(){
+  if(!glTerrainTexture){
+    glTerrainTexture=new THREE.CanvasTexture(terrain);
+    glTerrainTexture.colorSpace=THREE.SRGBColorSpace;
+    glTerrainTexture.anisotropy=4;
+  }else glTerrainTexture.needsUpdate=true;  /* terrain redrawn per mission */
+  return glTerrainTexture;
 }
 function glInit(){
   if(gl||glFailed) return !!gl;
@@ -13509,13 +13678,25 @@ function glInit(){
     return false;
   }
 }
-function glDisposeGroup(g){
-  g.traverse(o=>{
-    if(o.geometry&&![...glGeoCache.values()].includes(o.geometry))
-      o.geometry.dispose();
-    if(o.material&&o.material.map&&o.material.map.isCanvasTexture)
-      o.material.map.dispose();
+/* Dispose everything under root that is not in the shared caches:
+   merged geometries, cloned/x-ray materials, per-mission textures.
+   Cached geometries/materials and the shared terrain texture live
+   for the whole session (bounded: primitive size variants + colors). */
+function glDisposeObject(root){
+  root.traverse(o=>{
+    if(o.geometry&&!glGeoCacheSet.has(o.geometry))o.geometry.dispose();
+    const mats=Array.isArray(o.material)?o.material:
+      (o.material?[o.material]:[]);
+    for(const m of mats){
+      if(glMatCacheSet.has(m))continue;
+      if(m.map&&m.map!==glTerrainTexture)m.map.dispose();
+      m.dispose();
+    }
+    if(o.userData&&o.userData.xrayMat)o.userData.xrayMat.dispose();
   });
+}
+function glDisposeGroup(g){
+  glDisposeObject(g);
   g.clear();
 }
 
@@ -13774,27 +13955,30 @@ function glBuildStatic(){
   const apron=new THREE.Mesh(new THREE.PlaneGeometry(5200,5200),
     glMat(shade(th.ground,-0.42)));
   apron.rotation.x=-Math.PI/2; apron.position.set(W/2,-9,H/2);
-  apron.receiveShadow=true; g.add(apron);
-  glBox(g,W/2,H/2,-9,W+26,H+26,9,'#3a4148',{shadow:false});
-  const groundMat=new THREE.MeshStandardMaterial({
-    map:glTerrainTex(),roughness:0.96,metalness:0});
+  apron.receiveShadow=true; apron.userData.ground=true; g.add(apron);
+  glBox(g,W/2,H/2,-9,W+26,H+26,9,'#3a4148',{shadow:false}).userData.ground=true;
+  /* Lambert, not Standard: the ground was the only PBR material;
+     matte paper reads the same and shades far cheaper */
+  const groundMat=new THREE.MeshLambertMaterial({map:glTerrainTex()});
   const ground=glGroundQuad(g,0,0,0,W,H,groundMat);
   ground.userData.ground=true;
   if(m.plateau){
     const pl=m.plateau, pz=pl.z||38;
     /* raised plateau sheet (terrain texture region) + cliff ramp */
-    const pmat=new THREE.MeshLambertMaterial({map:glTerrainTex(pl.x,0,pl.w,H)});
-    glGroundQuad(g,pl.x,0,pz,pl.w,H,pmat);
+    const pmat=new THREE.MeshLambertMaterial({map:glTerrainTex()});
+    glGroundQuad(g,pl.x,0,pz,pl.w,H,pmat,[pl.x,0,pl.w,H]).userData.ground=true;
     glBox(g,pl.x+pl.w/2,H/2,-2,pl.w,H,pz,shade(th.rock||'#6a6258',-0.12),
-      {shadow:false});
+      {shadow:false}).userData.ground=true;
     const ramp=glBox(g,pl.x-26,H/2,0,Math.hypot(52,pz),H,4,
       th.scree||'#77694f',{shadow:false});
     ramp.rotation.z=Math.atan2(pz,52);
     ramp.position.set(pl.x-26,pz/2,H/2);
     if(m.interior){
       const inn=m.interior;
-      const hmat=new THREE.MeshLambertMaterial({map:glTerrainTex(inn.x,inn.y,inn.w,inn.h)});
-      glPickHall=glGroundQuad(g,inn.x,inn.y,pz+0.4,inn.w,inn.h,hmat);
+      const hmat=new THREE.MeshLambertMaterial({map:glTerrainTex()});
+      glPickHall=glGroundQuad(g,inn.x,inn.y,pz+0.4,inn.w,inn.h,hmat,
+        [inn.x,inn.y,inn.w,inn.h]);
+      glPickHall.userData.ground=true; glPickHall.layers.enable(2);
     }
   }
   if(m.tiers){
@@ -13802,16 +13986,19 @@ function glBuildStatic(){
     if(m.island){
       const isl=m.island;
       glBox(g,isl.x+isl.w/2,isl.y+isl.h/2,-2,isl.w,isl.h,mid,
-        shade(th.rock||'#5d6666',-0.1),{shadow:false});
-      const imat=new THREE.MeshLambertMaterial({map:glTerrainTex(isl.x,isl.y,isl.w,isl.h)});
-      const islTop=glGroundQuad(g,isl.x,isl.y,mid,isl.w,isl.h,imat);
+        shade(th.rock||'#5d6666',-0.1),{shadow:false}).userData.ground=true;
+      const imat=new THREE.MeshLambertMaterial({map:glTerrainTex()});
+      const islTop=glGroundQuad(g,isl.x,isl.y,mid,isl.w,isl.h,imat,
+        [isl.x,isl.y,isl.w,isl.h]);
+      islTop.userData.ground=true;
       glTagItem(islTop,isl.x+isl.w/2,isl.y+isl.h/2,'floor1');
     }
     for(const r of (m.tiers.upper||[])){
       const slab=glBox(g,r.x+r.w/2,r.y+r.h/2,mid,r.w,r.h,top-mid,
         shade(th.floor,-0.05),{shadow:false});
-      const umat=new THREE.MeshLambertMaterial({map:glTerrainTex(r.x,r.y,r.w,r.h)});
-      const uTop=glGroundQuad(g,r.x,r.y,top,r.w,r.h,umat);
+      const umat=new THREE.MeshLambertMaterial({map:glTerrainTex()});
+      const uTop=glGroundQuad(g,r.x,r.y,top,r.w,r.h,umat,[r.x,r.y,r.w,r.h]);
+      uTop.userData.ground=true;
       glTagItem(slab,r.x+r.w/2,r.y+r.h/2,'floor2');
       glTagItem(uTop,r.x+r.w/2,r.y+r.h/2,'floor2');
     }
@@ -13889,7 +14076,8 @@ function glBuildStatic(){
     const kind=inn.kind||'hq';
     const shellMat=new THREE.MeshLambertMaterial({
       color:new THREE.Color(kind==='cave'?(th.rock||'#5d6a76'):th.roof),
-      roughness:0.95,flatShading:kind==='cave',transparent:true,opacity:1,side:THREE.DoubleSide});
+      flatShading:kind==='cave',transparent:true,opacity:1,
+      side:THREE.DoubleSide,forceSinglePass:true});
     const shell=new THREE.Group();
     if(inn.poly){
       const shape=new THREE.Shape();
@@ -13975,7 +14163,7 @@ function glBuildStatic(){
     const tex=new THREE.CanvasTexture(cv);
     tex.colorSpace=THREE.SRGBColorSpace;
     const topMat=new THREE.MeshLambertMaterial({map:tex,
-      transparent:true,side:THREE.DoubleSide});
+      transparent:true,side:THREE.DoubleSide,forceSinglePass:true});
     /* clip the painted quad to the pad polygon via a shape geometry */
     const shapeGeo=new THREE.ShapeGeometry(shape);
     const uv=shapeGeo.attributes.uv, pos=shapeGeo.attributes.position;
@@ -13986,7 +14174,7 @@ function glBuildStatic(){
     top.position.set(0,pz+0.6,0);
     top.receiveShadow=true;
     g.add(top);
-    glPickPad=top;
+    glPickPad=top; top.layers.enable(2); top.userData.ground=true;
     /* edge lights */
     for(let i=0;i<rd.padPoly.length;i++){
       const p=rd.padPoly[i];
@@ -14090,10 +14278,56 @@ function glBuildStatic(){
     }
     glTagItem(grp,s.x,s.y,'object');
   }
+  /* ---- geometry merge pass (draw-call cut, look unchanged) ----
+     Per visibility item, then loose always-visible meshes (bridges,
+     pad slab, edge lights…), then the roof shell into one mesh.
+     Excluded: mech door leaf (toggles), flags, textured/transparent
+     sheets, pick targets. */
+  for(const it of gl.items)
+    glMergeChildren(it.obj,{cloneMats:true,
+      exclude:o=>!!(o.userData&&o.userData.mechDoor)});
+  const itemObjs=new Set(gl.items.map(it=>it.obj));
+  const loose=new THREE.Group();
+  for(const child of [...g.children]){
+    if(!child.isMesh||itemObjs.has(child))continue;
+    if(child.userData.ground||child.userData.flag)continue;
+    if(!child.material||child.material.map||child.material.transparent)
+      continue;
+    loose.add(child);
+  }
+  if(loose.children.length){ g.add(loose);
+    glMergeChildren(loose,{cloneMats:true,cluster:320}); }
+  if(glShell){
+    glMergeChildren(glShell.grp,{keepMaterial:true});
+    glShell.grp.traverse(o=>{ o.userData.shell=true; });
+  }
+  /* static transforms never change again: freeze matrices so
+     updateMatrixWorld skips recomposing hundreds of locals */
+  g.traverse(o=>{ o.updateMatrix(); o.matrixAutoUpdate=false; });
+  /* trim the geometry cache: variants from previous missions that
+     this scene no longer uses get disposed instead of piling up
+     in GPU memory across mission switches */
+  const usedGeos=new Set();
+  gl.scene.traverse(o=>{ if(o.geometry)usedGeos.add(o.geometry); });
+  for(const [k,geo] of [...glGeoCache]){
+    if(usedGeos.has(geo))continue;
+    if(k==='figLeg'||k==='figArm'||k==='footprint')continue;
+    geo.dispose(); glGeoCache.delete(k); glGeoCacheSet.delete(geo);
+  }
+  /* pre-compile shader programs during load, not on first frame */
+  if(gl.renderer.compileAsync)
+    gl.renderer.compileAsync(gl.scene,gl.camera).catch(()=>{});
 }
+/* x-ray occluder list: merged opaque statics only, on layer 1 so
+   the raycaster never walks ground/water/shell/lines */
 function glCollectMeshes(){
   gl.staticMeshes=[];
-  gl.staticG.traverse(o=>{ if(o.isMesh&&o.visible!==false)gl.staticMeshes.push(o); });
+  gl.staticG.traverse(o=>{
+    if(!o.isMesh||o.userData.ground||o.userData.shell)return;
+    if(!o.material||o.material.transparent||o.material.map)return;
+    o.layers.enable(1);
+    gl.staticMeshes.push(o);
+  });
 }
 function glStaticKeyNow(){
   const mech=S.mech||{};
@@ -14117,45 +14351,52 @@ function glDynSweep(){
   }
 }
 function glFigure(pal){
+  /* pivot groups (leg/arm/gun) stay animated; everything rigid
+     merges into vertex-color meshes: ~15 draws -> ~6 per figure */
   const grp=new THREE.Group();
   const parts={};
-  const legGeo=new THREE.BoxGeometry(5.4,19,5.4);
-  legGeo.translate(0,-9.5,0);
+  let legGeo=glGeoCache.get('figLeg');
+  if(!legGeo){ legGeo=new THREE.BoxGeometry(5.4,19,5.4);
+    legGeo.translate(0,-9.5,0); glCacheGeo('figLeg',legGeo); }
   for(const s of[-1,1]){
+    const pivot=new THREE.Group();
+    pivot.position.set(0,19,s*3.6);
     const leg=new THREE.Mesh(legGeo,glMat(pal.pants));
-    leg.position.set(0,19,s*3.6); leg.castShadow=true;
-    grp.add(leg); parts[s<0?'legL':'legR']=leg;
-    const boot=glBox(leg,2.4,0,-18.5,9,5.6,3.6,'#241f1a',{});
-    boot.position.set(2.4,-18.2,0);
+    leg.castShadow=true; leg.receiveShadow=true;
+    pivot.add(leg);
+    glBox(pivot,2.4,0,-20,9,5.6,3.6,'#241f1a',{});
+    glMergeChildren(pivot,{always:true});
+    grp.add(pivot); parts[s<0?'legL':'legR']=pivot;
   }
-  const torso=glBox(grp,0,0,18,9.5,14,19,pal.coat,{edges:true});
-  parts.torso=torso;
-  glBox(grp,0,0,29,10.4,15,3.4,shade(pal.coat,-0.16),{});      /* belt/vest */
-  if(pal.scarf)glBox(grp,1,0,35.5,8,11,3.6,pal.scarf,{});
-  if(pal.accent)glBox(grp,5.2,0,27,1.6,6,7,pal.accent,{shadow:false});
-  const head=glSph(grp,0.6,0,41.5,5.6,'#c69c72',{});
-  parts.head=head;
+  const body=new THREE.Group(); grp.add(body);
+  glBox(body,0,0,18,9.5,14,19,pal.coat,{edges:true});        /* torso */
+  glBox(body,0,0,29,10.4,15,3.4,shade(pal.coat,-0.16),{});   /* belt/vest */
+  if(pal.scarf)glBox(body,1,0,35.5,8,11,3.6,pal.scarf,{});
+  if(pal.accent)glBox(body,5.2,0,27,1.6,6,7,pal.accent,{shadow:false});
+  glSph(body,0.6,0,41.5,5.6,'#c69c72',{});                   /* head */
   const hatKind=pal.hatKind||'cap';
   if(hatKind==='beret'){
-    const b=glSph(grp,-0.6,0,45.6,6.4,pal.hat,{scale:[1.15,0.42,1.15]});
+    const b=glSph(body,-0.6,0,45.6,6.4,pal.hat,{scale:[1.15,0.42,1.15]});
     b.rotation.z=0.14;
-    glBox(grp,3.4,0,43.6,3.4,4.4,3,'#c1272d',{shadow:false});
+    glBox(body,3.4,0,43.6,3.4,4.4,3,'#c1272d',{shadow:false});
   }else if(hatKind==='helmet'){
-    glSph(grp,0.4,0,43.4,6.6,pal.hat,{scale:[1.05,0.78,1.05]});
-    glCyl(grp,0.4,0,42.2,7.2,7.2,1.8,pal.hat,{seg:14});
+    glSph(body,0.4,0,43.4,6.6,pal.hat,{scale:[1.05,0.78,1.05]});
+    glCyl(body,0.4,0,42.2,7.2,7.2,1.8,pal.hat,{seg:14});
   }else if(hatKind==='fedora'){
-    glCyl(grp,0.4,0,44.6,8.6,8.6,1.4,pal.hat,{seg:16});
-    glCyl(grp,0.4,0,45.4,5,5.6,5.4,pal.hat,{seg:14});
+    glCyl(body,0.4,0,44.6,8.6,8.6,1.4,pal.hat,{seg:16});
+    glCyl(body,0.4,0,45.4,5,5.6,5.4,pal.hat,{seg:14});
   }else if(hatKind==='ushanka'||hatKind==='hood'){
-    glSph(grp,0.2,0,43.8,6.8,pal.hat,{scale:[1,0.92,1]});
-    glBox(grp,0.2,-6,38,8,2.6,9,pal.hat,{});
-    glBox(grp,0.2,6,38,8,2.6,9,pal.hat,{});
+    glSph(body,0.2,0,43.8,6.8,pal.hat,{scale:[1,0.92,1]});
+    glBox(body,0.2,-6,38,8,2.6,9,pal.hat,{});
+    glBox(body,0.2,6,38,8,2.6,9,pal.hat,{});
   }else{ /* cap / peaked */
-    glSph(grp,0.2,0,44.2,6.2,pal.hat,{scale:[1,0.66,1]});
-    glBox(grp,6.4,0,43.2,6.4,7.6,1.3,pal.hat,{shadow:false});
+    glSph(body,0.2,0,44.2,6.2,pal.hat,{scale:[1,0.66,1]});
+    glBox(body,6.4,0,43.2,6.4,7.6,1.3,pal.hat,{shadow:false});
   }
-  const armGeo=new THREE.BoxGeometry(4.6,17,4.6);
-  armGeo.translate(0,-8.5,0);
+  glMergeChildren(body,{always:true});
+  let armGeo=glGeoCache.get('figArm');
+  if(!armGeo){ armGeo=new THREE.BoxGeometry(4.6,17,4.6);
+    armGeo.translate(0,-8.5,0); glCacheGeo('figArm',armGeo); }
   for(const s of[-1,1]){
     const arm=new THREE.Mesh(armGeo,glMat(shade(pal.coat,-0.06)));
     arm.position.set(1,34.5,s*8.6); arm.castShadow=true;
@@ -14170,6 +14411,7 @@ function glFigure(pal){
     if(pal.gun==='sniper')glBox(gun,8,0,1.2,9,2.2,2.2,'#22262e',{shadow:false});
     if(pal.gun==='mg')glBox(gun,6,0,-6.4,3.6,2.6,6,'#22262e',{shadow:false});
     if(pal.gun==='harpoon')glBox(gun,gl2+4,0,-0.4,12,0.9,0.9,'#b9c4cc',{shadow:false});
+    glMergeChildren(gun,{always:true});
     gun.position.set(6,31.5,2.6);
     gun.rotation.z=-0.08;
     grp.add(gun); parts.gun=gun;
@@ -14199,6 +14441,7 @@ function glPropMesh(kind){
       glCyl(grp,0,0,zz,14.7,14.7,2.6,'#48543e',{seg:16,shadow:false});
     glBox(grp,14.2,0,15,1.4,15,9,'#c9c2ae',{shadow:false});
   }
+  glMergeChildren(grp,{always:true});
   return grp;
 }
 function glVehicleMesh(kind,label){
@@ -14264,6 +14507,10 @@ function glVehicleMesh(kind,label){
     glSph(grp,L/2+1,9,15,2.8,'#f7e8b8',{emissive:'#a87c2a',shadow:false});
     glSph(grp,L/2+1,-9,15,2.8,'#f7e8b8',{emissive:'#a87c2a',shadow:false});
   }
+  if(grp.userData.rotor)glMergeChildren(grp.userData.rotor,{always:true});
+  glMergeChildren(grp,{always:true,exclude:o=>
+    o===grp.userData.tailRotor||
+    (grp.userData.rotor&&grp.userData.rotor.children.includes(o))});
   grp.userData.kind=kind;
   return grp;
 }
@@ -14277,6 +14524,7 @@ function glPatrolMesh(){
   glCyl(grp,-16,0,27,1.5,1.5,24,'#2c343c',{seg:7});
   glSph(grp,16,0,31,5,'#f7efd2',{emissive:'#a87c2a',shadow:false});
   glBox(grp,-30,0,13,16,22,8,'#39434c',{});
+  glMergeChildren(grp,{always:true});
   return grp;
 }
 function glForkMesh(){
@@ -14297,6 +14545,9 @@ function glForkMesh(){
   for(const dx of[-16,14])for(const dy of[-12,12])
     glBox(grp,dx,dy,34,3.4,3.4,26,'#39414a',{});
   glBox(grp,-1,0,58,36,28,3.4,'#4c565e',{});
+  glMergeChildren(fork,{always:true});
+  glMergeChildren(grp,{always:true,
+    exclude:o=>fork.children.includes(o)});
   return grp;
 }
 /* flat fan (vision cone) with dynamic geometry */
@@ -14306,10 +14557,13 @@ function glFanMesh(){
   const pos=new Float32Array((SEG+2)*3);
   const idx=[];
   for(let i=1;i<=SEG;i++)idx.push(0,i,i+1);
-  geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const posAttr=new THREE.BufferAttribute(pos,3);
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position',posAttr);
   geo.setIndex(idx);
   const mat=new THREE.MeshBasicMaterial({color:0xf6cd6e,transparent:true,
-    opacity:0.36,depthWrite:false,side:THREE.DoubleSide});
+    opacity:0.36,depthWrite:false,side:THREE.DoubleSide,
+    forceSinglePass:true});
   const mesh=new THREE.Mesh(geo,mat);
   mesh.renderOrder=4; mesh.frustumCulled=false;
   mesh.userData.seg=SEG;
@@ -14372,8 +14626,9 @@ function glRingSet(line,x,y,z,r,color,opacity){
 function glPathMesh(){
   const MAX=220;
   const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',
-    new THREE.BufferAttribute(new Float32Array(MAX*3),3));
+  const posAttr=new THREE.BufferAttribute(new Float32Array(MAX*3),3);
+  posAttr.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('position',posAttr);
   const mat=new THREE.LineDashedMaterial({color:0xffffff,dashSize:7,
     gapSize:5,transparent:true,opacity:0.95,depthWrite:false});
   const line=new THREE.Line(geo,mat);
@@ -14400,7 +14655,7 @@ function glSyncFigure(key,u,pal,opts){
   opts=opts||{};
   let grp=glDynGet(key,()=>glFigure(pal));
   if(grp.userData.palKey!==pal.coat+'|'+pal.hat+'|'+(pal.gun||'')){
-    gl.dynG.remove(grp); glDyn.delete(key);
+    gl.dynG.remove(grp); glDisposeObject(grp); glDyn.delete(key);
     grp=glDynGet(key,()=>glFigure(pal));
   }
   const z=opts.z!==undefined?opts.z:unitZ(u);
@@ -14439,14 +14694,34 @@ function glSyncFigure(key,u,pal,opts){
   if(opts.flash)grp.scale.multiplyScalar(1.07);   /* hit pulse */
   return grp;
 }
+const glTmpA=typeof THREE!=='undefined'?new THREE.Vector3():null,
+      glTmpB=typeof THREE!=='undefined'?new THREE.Vector3():null,
+      glTmpC=typeof THREE!=='undefined'?new THREE.Vector3():null,
+      glTmpD=typeof THREE!=='undefined'?new THREE.Vector3():null,
+      glTmpNDC=typeof THREE!=='undefined'?new THREE.Vector2():null;
 function glRender(now){
   if(!glInit()) return false;
   const t=now/1000;
   RC=Math.cos(cam.rot); RS=Math.sin(cam.rot);
+  /* adaptive pixel ratio: cap 1.5, step down under sustained frame
+     pressure (fill rate scales with ratio^2), recover when fast */
+  if(gl.lastNow!==undefined){
+    const dtMs=now-gl.lastNow;
+    if(dtMs>0&&dtMs<250)
+      gl.frameEma=gl.frameEma===undefined?dtMs:
+        gl.frameEma*0.95+dtMs*0.05;
+    if((gl.frame||0)%90===89&&gl.frameEma!==undefined){
+      const cur=gl.prScale||1;
+      if(gl.frameEma>19&&cur>0.66)gl.prScale=Math.max(0.66,cur-0.17);
+      else if(gl.frameEma<12.5&&cur<1)gl.prScale=Math.min(1,cur+0.17);
+      if(gl.prScale!==cur)gl.w=0;   /* force resize below */
+    }
+  }
+  gl.lastNow=now;
   /* renderer size follows the stage */
   if(gl.w!==view.w||gl.h!==view.h||gl.dpr!==view.dpr){
     gl.w=view.w; gl.h=view.h; gl.dpr=view.dpr;
-    gl.renderer.setPixelRatio(Math.min(view.dpr,1.5));
+    gl.renderer.setPixelRatio(Math.min(view.dpr,1.5)*(gl.prScale||1));
     gl.renderer.setSize(view.w,view.h,false);
   }
   if(!S){ gl.renderer.render(gl.scene,gl.camera); return true; }
@@ -14455,8 +14730,10 @@ function glRender(now){
   if(glStateRef!==S||key!==glStaticKey){
     glStateRef=S; glStaticKey=key;
     glBuildStatic(); glCollectMeshes();
-    for(const e of glDyn.values())gl.dynG.remove(e.obj);
-    glDyn.clear();
+    for(const e of glDyn.values()){
+      gl.dynG.remove(e.obj); glDisposeObject(e.obj);
+    }
+    glDyn.clear(); glXrayPrev=[];
   }
   /* camera: orthographic, exact match with proj() */
   const shx=S.shake?(Math.random()-0.5)*S.shake:0;
@@ -14470,14 +14747,13 @@ function glRender(now){
   const hx=-RS, hz=RC;                       /* toward-camera horizontal */
   const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
   const dist=2400;
-  const target=new THREE.Vector3(cam.x-shx/cam.scale,0,cam.y);
-  const right=new THREE.Vector3(RC,0,RS);
+  const target=glTmpA.set(cam.x-shx/cam.scale,0,cam.y);
+  const right=glTmpB.set(RC,0,RS);
   target.addScaledVector(right,-shx/cam.scale);
   cam3.position.set(target.x+hx*cp*dist,sp*dist,target.z+hz*cp*dist);
-  const fwd=new THREE.Vector3(-hx*cp,-sp,-hz*cp);
-  cam3.up.copy(new THREE.Vector3().crossVectors(right,fwd).negate());
+  const fwd=glTmpC.set(-hx*cp,-sp,-hz*cp);
   /* up = right × forward gives screen-up in world space */
-  cam3.up.copy(new THREE.Vector3().crossVectors(fwd,right).negate());
+  cam3.up.copy(glTmpD.crossVectors(fwd,right).negate());
   cam3.lookAt(target.x,target.y+shy/cam.scale*0,target.z);
   gl.scene.background.set(shade(S.m.theme.ground,-0.34));
   /* static visibility: floor view + interior shell */
@@ -14506,11 +14782,20 @@ function glRender(now){
     wm.opacity=0.3+0.09*Math.sin(t*1.6);
   /* ----- dynamic entities ----- */
   const hiddenInside=(x,y)=>shellCovered(x,y);
+  /* offscreen cull for dynamic sync (cones are the expensive part:
+     visibility polygons). Margin in world units. */
+  const hwC=view.w/(2*cam.scale), hhC=view.h/(2*cam.scale);
+  const glOnScreen=(x,y,z,margin)=>{
+    const p=proj(x,y,z||0);
+    return p[0]>-hwC-margin&&p[0]<hwC+margin&&
+           p[1]>-hhC-margin&&p[1]<hhC+margin;
+  };
   /* vision cones + hearing/noise rings */
   if(showCones){
     for(const e of S.enemies){
       if(!e.alive||e.stunned>0||!unitVisible(e))continue;
       const range=e.vision*DIFF[S.diff].vision, d=e.detect;
+      if(!glOnScreen(e.x,e.y,unitZ(e),range+50))continue;
       const alert=e.state==='alert';
       const wedge=glDynGet('coneshadow'+e.id,glFanMesh);
       wedge.renderOrder=3;
@@ -14523,6 +14808,7 @@ function glRender(now){
     }
     for(const s of S.searchlights){
       if(!searchlightActive(s)||!floorVisibleAt(s.x,s.y))continue;
+      if(!glOnScreen(s.x,s.y,tierZAt(s.x,s.y),320))continue;
       const fan=glDynGet('sl'+s.x+','+s.y,glFanMesh);
       const svis=glConeVis(s,s.x,s.y,s.angle,0.6,255,true);
       glFanSetPoly(fan,s.x,s.y,tierZAt(s.x,s.y)+1.6,svis.tall,
@@ -14531,6 +14817,7 @@ function glRender(now){
         const grp=new THREE.Group();
         glBox(grp,0,0,-8,17,15,15,'#39414a',{edges:true});
         glSph(grp,9,0,0,5.4,'#f7efd2',{emissive:'#a87c2a',shadow:false});
+        glMergeChildren(grp,{always:true});
         return grp;
       });
       head.position.set(s.x,tierZAt(s.x,s.y)+(s.z||48),s.y);
@@ -14549,6 +14836,7 @@ function glRender(now){
     const hr=hearRadius();
     for(const e of S.enemies){
       if(!e.alive||e.stunned>0||!unitVisible(e)||hiddenInside(e.x,e.y))continue;
+      if(!glOnScreen(e.x,e.y,unitZ(e),hr+30))continue;
       const ring=glDynGet('hear'+e.id,glRingMesh);
       glRingSet(ring,e.x,e.y,unitZ(e)+1.2,hr,'#8cb9e6',
         (e.heardT||0)>0?0.95:0.42);
@@ -14668,6 +14956,7 @@ function glRender(now){
       glCyl(g2,0,0,6,11.7,11.7,2.4,'#54482a',{seg:14,shadow:false});
       glCyl(g2,0,0,16,11.7,11.7,2.4,'#54482a',{seg:14,shadow:false});
       glBox(g2,0,0,24,12,8,2,'#b03a28',{shadow:false});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     grp.position.set(b.x,tierZAt(b.x,b.y),b.y);
@@ -14687,6 +14976,7 @@ function glRender(now){
       glBox(g2,0,0,11,21,16,3,'#a8845a',{edges:true});
       glBox(g2,0,0,6,7,16.4,4,'#f2e8c8',{shadow:false});
       glBox(g2,0,0,6,20.4,5,4,'#c9862b',{shadow:false});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     grp.position.set(it.x,tierZAt(it.x,it.y)+Math.sin(t*2.6+i)*1.6,it.y);
@@ -14701,6 +14991,7 @@ function glRender(now){
         glCyl(g2,(k-1)*5,0,0,2.6,2.6,15,'#b03a28',{seg:8});
       glBox(g2,0,0,13,17,7,4,'#2c343c',{});
       glSph(g2,0,0,19,2.4,'#d95434',{emissive:'#7a2412',shadow:false});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     grp.position.set(p.x,tierZAt(p.x,p.y),p.y);
@@ -14721,6 +15012,7 @@ function glRender(now){
       const g2=new THREE.Group();
       glCyl(g2,0,0,0,7.6,8.4,4.6,mn.friendly?'#4c7a3e':'#2f2e28',{seg:12});
       glSph(g2,0,0,5.4,2.3,'#d95434',{emissive:'#7a2412',shadow:false});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     grp.position.set(mn.x,tierZAt(mn.x,mn.y),mn.y);
@@ -14731,7 +15023,7 @@ function glRender(now){
     const v=S.vehicle;
     const grp=glDynGet('vehicle',()=>glVehicleMesh(v.kind,v.label));
     if(grp.userData.kind!==v.kind){
-      gl.dynG.remove(grp); glDyn.delete('vehicle');
+      gl.dynG.remove(grp); glDisposeObject(grp); glDyn.delete('vehicle');
     }else{
       const vz=(v.z||0)+groundZAt(v.x,v.y);
       grp.position.set(v.x,vz,v.y);
@@ -14768,6 +15060,7 @@ function glRender(now){
       glBox(g2,0,0,44,46,46,4,'#4c565e',{edges:true});
       glBox(g2,0,23,8,30,2,32,'#7a8a94',{shadow:false,
         emissive:S.mech.elevUnlocked?'#1a3a2a':null});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     cabin.position.set(el.x,pz+clamp(S.mech.elevZ||0,0,ROOF_Z),el.y+14);
@@ -14777,6 +15070,7 @@ function glRender(now){
       glBox(g2,0,4.2,16,11,1.8,13,'#1c242e',{emissive:'#2e6a7a',shadow:false});
       glSph(g2,0,4.6,25,2.2,S.mech.elevUnlocked?'#7ac74f':'#d95434',
         {emissive:'#5a1a0a',shadow:false});
+      glMergeChildren(g2,{always:true});
       return g2;
     });
     panel.position.set(el.panel.x,tierZAt(el.panel.x,el.panel.y),el.panel.y);
@@ -14793,6 +15087,7 @@ function glRender(now){
   for(const e of S.enemies){
     const carried=S.commandos.some(c=>c.carrying===e);
     if(carried||hiddenInside(e.x,e.y)||!unitVisible(e))continue;
+    if(!glOnScreen(e.x,e.y,unitZ(e),100))continue;
     glSyncFigure('enemy'+e.id,e,enemyPal(e),{
       moving:e.state==='patrol'||e.state==='investigate'||e.state==='alert',
       walkPh:e.scanPh*4.4,flash:e.flash>0,
@@ -14803,6 +15098,7 @@ function glRender(now){
     if(c.forkReady||(S.mech&&S.mech.fork&&S.mech.fork.passengerIdx===c.idx))
       continue;
     if(!unitVisible(c))continue;
+    if(c.idx!==S.primary&&!glOnScreen(c.x,c.y,figureZ(c),140))continue;
     const submerged=c.id==='fins'&&c.inWater&&c.crouched;
     const swimA=c.id==='fins'?(c.swim||0):0;
     const grp=glSyncFigure('cmd'+c.idx,c,figurePal(c),{
@@ -14823,6 +15119,7 @@ function glRender(now){
         const g2=new THREE.Group();
         glBox(g2,0,0,0,30,11,9,'#383e34',{edges:true});
         glSph(g2,18,0,4.5,4.6,'#b89368',{});
+        glMergeChildren(g2,{always:true});
         return g2;
       });
       body.position.set(c.x,figureZ(c)+40,c.y);
@@ -14836,12 +15133,14 @@ function glRender(now){
     }
   }
   /* footprints in snow/sand */
-  if(S.footprints)for(let i=0;i<S.footprints.length;i++){
+  if(S.footprints)for(let i=Math.max(0,S.footprints.length-110);i<S.footprints.length;i++){
     const fp=S.footprints[i], age=S.time-fp.t0;
     if(age>=fp.life)continue;
     const mark=glDynGet('fp'+i,()=>{
       const g2=new THREE.Group();
-      const mm=new THREE.Mesh(new THREE.CircleGeometry(6,12),
+      let fpGeo=glGeoCache.get('footprint');
+      if(!fpGeo)fpGeo=glCacheGeo('footprint',new THREE.CircleGeometry(6,12));
+      const mm=new THREE.Mesh(fpGeo,
         new THREE.MeshBasicMaterial({color:0x18284a,transparent:true,
           opacity:0.5,depthWrite:false}));
       mm.rotation.x=-Math.PI/2; mm.scale.set(1.4,0.75,1);
@@ -14855,34 +15154,36 @@ function glRender(now){
     mark.userData.mat.color.set(fp.kind==='snow'?'#28406a':'#5a3c1e');
   }
   glDynSweep();
-  /* x-ray: obstacles between camera and the primary commando fade */
+  /* x-ray: obstacles between camera and the primary commando fade.
+     Material swap to a cached transparent variant (flipping
+     .transparent at runtime would recompile the shader program);
+     raycast only the layer-1 occluder list, every 6th frame. */
   if((gl.frame||0)%6===0){
-    for(const mesh of glXrayPrev){
-      if(mesh.material&&mesh.material.transparent&&mesh.userData.xray){
-        mesh.material.opacity=1; mesh.material.transparent=false;
-        mesh.userData.xray=false;
-      }
-    }
+    for(const mesh of glXrayPrev)
+      if(mesh.userData.baseMat)mesh.material=mesh.userData.baseMat;
     glXrayPrev=[]; S._primaryOccluded=false;
-  }
-  const primary=S.commandos[S.primary];
-  if(primary&&primary.alive&&!primary.aboard&&((gl.frame||0)%6===0)){
-    const from=cam3.position.clone();
-    const to=new THREE.Vector3(primary.x,(figureZ(primary)+22)*GL_ZS,primary.y);
-    const dir=to.clone().sub(from), len=dir.length();
-    gl.ray.set(from,dir.normalize());
-    gl.ray.far=len-26;
-    const hits=gl.ray.intersectObjects(gl.staticMeshes||[],false);
-    for(const hit of hits){
-      const mesh=hit.object;
-      if(!mesh.material||mesh.userData.ground)continue;
-      if(mesh.material.transparent)continue;
-      if(hit.distance>len-60)continue;
-      mesh.material.transparent=true;
-      mesh.material.opacity=0.3;
-      mesh.userData.xray=true;
-      glXrayPrev.push(mesh);
-      S._primaryOccluded=true;
+    const primary=S.commandos[S.primary];
+    if(primary&&primary.alive&&!primary.aboard){
+      const from=glTmpA.copy(cam3.position);
+      const to=glTmpB.set(primary.x,(figureZ(primary)+22)*GL_ZS,primary.y);
+      const dir=glTmpC.copy(to).sub(from), len=dir.length();
+      gl.ray.set(from,dir.normalize());
+      gl.ray.far=len-26;
+      gl.ray.layers.set(1);
+      const hits=gl.ray.intersectObjects(gl.staticMeshes||[],false);
+      for(const hit of hits){
+        const mesh=hit.object;
+        if(hit.distance>len-60)continue;
+        if(!mesh.userData.baseMat){
+          mesh.userData.baseMat=mesh.material;
+          const xm=mesh.material.clone();
+          xm.transparent=true; xm.opacity=0.3; xm.forceSinglePass=true;
+          mesh.userData.xrayMat=xm;
+        }
+        mesh.material=mesh.userData.xrayMat;
+        glXrayPrev.push(mesh);
+        S._primaryOccluded=true;
+      }
     }
   }
   gl.frame=(gl.frame||0)+1;
@@ -15248,7 +15549,9 @@ function glPickSurface(sx,sy){
   if(glPickPad)targets.push(glPickPad);
   if(glPickHall)targets.push(glPickHall);
   if(!targets.length)return null;
-  const ndc=new THREE.Vector2((sx/view.w)*2-1,-(sy/view.h)*2+1);
+  const ndc=glTmpNDC.set((sx/view.w)*2-1,-(sy/view.h)*2+1);
+  gl.ray.layers.set(2);   /* only pad/hall pick targets */
+  gl.ray.near=0; gl.ray.far=Infinity;  /* x-ray pass sets far */
   gl.ray.setFromCamera(ndc,gl.camera);
   const hits=gl.ray.intersectObjects(targets,false);
   if(!hits.length)return null;

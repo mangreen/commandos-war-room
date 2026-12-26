@@ -1625,7 +1625,7 @@ function canvasTex(canvas,repeat,srgb){
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   if(repeat)t.repeat.set(repeat,repeat);
   if(srgb!==false)t.colorSpace=THREE.SRGBColorSpace;
-  t.anisotropy=4;
+  t.anisotropy=8;
   t.userData.loaded=true;
   return t;
 }
@@ -1712,7 +1712,7 @@ var TEX = {};
     var t=new THREE.Texture();
     t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
     if(srgb!==false)t.colorSpace=THREE.SRGBColorSpace;
-    t.anisotropy=4;
+    t.anisotropy=8;
     var src=window.CHAR_TEXTURES&&window.CHAR_TEXTURES[key];
     if(src){
       var img=new Image();
@@ -3617,7 +3617,7 @@ return {buildCharacter:buildCharacter,updateCharacter:updateCharacter,
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 21:51';
+const BUILD_VERSION = '2026-12-26 22:08';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -3793,7 +3793,7 @@ const MISSIONS = [
     E(476,252,[[400,345],[522,345]]),
     E(800,244,[[728,244],[850,244]]),
     E(640,340,[],'mg',Math.PI/2),
-    E(640,190,[[560,180],[720,180]]),
+    E(640,190,[[560,180],[720,158]]),
     E(330,228,[[330,228],[330,160]]),
     E(950,205,[[950,205],[884,205]]),
     E(420,350,[[420,350],[500,350]]),
@@ -4000,7 +4000,7 @@ const MISSIONS = [
     E(545,545,[[420,545],[660,545]]),
     E(390,300,[[390,200],[390,430]]),
     E(850,500,[[800,500],[850,620]]),
-    E(622,116,[],'sniper',2.7)
+    E(668,136,[],'sniper',2.7)
   ],
   hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。沙丘是低緩的沙面隆起、可直接走過也不擋視線；仙人掌與棕櫚完全擋視線，枯木與岩石是低掩體（蹲伏隱蔽）。八角形堡壘正門在南牆（東南角樓探照燈掃著門前路）、西牆另有側門，角樓立在轉角；任一隊員進堡壘，屋頂自動淡出露出內院與房間、鏡頭拉近，全員離開後恢復。佈防圖在東北指揮室、戰俘在東南牢房——救出後他會跟隨救援者，護送他出堡壘到西側公路。東南綠洲只有水鬼（3）能下水潛泳繞路。隊員已換沙黃色服裝加風鏡與頭巾，敵人是較深的橄欖沙色。沙地移動約 0.75 倍速、腳步聲較小（噪音圈較小），但會留下腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮），好在沙地腳印約 18 秒就消失、比雪地短得多；公路、堡壘內與水中不留印，可用來斷跡。仍留意兩圈重疊被聽見，蹲伏更安靜、腳印也較淺。'
 },
@@ -4079,14 +4079,14 @@ const MISSIONS = [
   enemies:[
     E(740,170,[[700,170],[782,170]],'officer'),
     E(852,168,[[852,168],[958,216]]),
-    E(830,298,[[684,298],[966,298]]),
-    E(728,400,[[702,400],[754,400]]),
-    E(786,468,[[786,398],[852,332],[786,468]]),
+    E(830,298,[[684,298],[966,282]]),
+    E(728,400,[[726,394],[754,400]]),
+    E(786,484,[[786,398],[852,332],[786,484]]),
     E(850,505,[[820,540],[940,470]]),
-    E(712,460,[],'mg',Math.PI/2),
+    E(764,478,[],'mg',Math.PI/2),
     E(390,200,[[390,200],[390,540]]),
     E(300,140,[[300,140],[515,140]]),
-    E(576,307,[[576,252],[576,368]])
+    E(580,307,[[576,252],[580,368]])
   ],
   hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；冰面很滑：轉向遲緩、停下會滑行一段，奔跑（Shift 按住／R 切換）更滑，滑行時腳下有冰屑與滑痕。白色蓬鬆的粉雪區移動約 0.6 倍速、噪音更小、腳印更深。蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
 },
@@ -4209,12 +4209,12 @@ const MISSIONS = [
     E(310,180,[[310,120],[310,260]]),
     Object.assign(E(502,144,[],'guard',Math.PI),
       {tag:'anchorGuard',baseAngle:Math.PI}),
-    E(596,330,[[560,300],[632,362]]),
+    E(612,330,[[560,300],[632,362]]),
     E(636,448,[],'mg',Math.PI),
-    Object.assign(E(678,500,[[640,500],[716,500]],'officer',Math.PI/2),
+    Object.assign(E(678,500,[[640,500],[716,520]],'officer',Math.PI/2),
       {tag:'heliKey'}),
     E(920,330,[[862,330],[990,330]]),
-    E(1000,128,[[1000,96],[1000,164]],'guard',Math.PI)
+    E(1000,128,[[984,96],[1000,164]],'guard',Math.PI)
   ],
   hint:'<b>全隊接力（依目標順序）：</b>①高原勾點有<b>探照燈哨</b>往山谷掃描——狙擊手（2）在山谷開闊處先狙殺操作探照燈的守衛，<b>探照燈熄滅</b>後才安全。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩，<b>全員依序爬勾索上高原</b>（沒有樓梯，點高原地面即自動攀爬）。③間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。④機庫沒有岩縫：<b>綠扁帽（1）點機庫西牆窗戶</b>投石破窗（聲音小）翻窗進入，再<b>點大門從裡面開啟</b>讓全員進洞廳（用槍射窗聲音很大，會吸引敵人過來）。⑤<b>工兵（4）點機庫電腦駭客</b>取得電梯四位密碼（每局隨機）。⑥任一隊員<b>點電梯面板輸入密碼</b>解鎖，之後全員可搭電梯自由升降上<b>岩頂 H 停機坪</b>（點停機坪面＝去屋頂、自動經電梯，點坪下洞廳地面＝去洞廳）。⑦全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
 },
@@ -4300,7 +4300,7 @@ const MISSIONS = [
   vehicle:{x:930,y:668,angle:0,label:'潛水艇',kind:'boat'},
   staging:null, camStart:[420,320],
   extract:{x:760,y:540,w:256,h:96,label:'下層碼頭 · 潛水艇泊位'},
-  reinforce:{x:700,y:140},
+  reinforce:{x:700,y:172},
   roads:[{x:98,y:358,w:392,h:26},{x:596,y:358,w:406,h:26},
          {x:98,y:236,w:260,h:26},{x:640,y:236,w:362,h:26}],
   water:[{x:0,y:0,w:1100,h:48},{x:0,y:48,w:48,h:588},
@@ -4414,13 +4414,13 @@ const MISSIONS = [
   searchlights:[{x:272,y:302,base:Math.PI/2,sweep:0.9,speed:0.32,z:16},
                 {x:550,y:66,base:Math.PI/2,sweep:0.85,speed:0.24,z:92}],
   enemies:[
-    Object.assign(E(826,250,[[700,250],[826,250],[826,330],[700,330]]),{tag:'cellKey'}),
+    Object.assign(E(826,250,[[700,250],[826,250],[826,330],[700,314]]),{tag:'cellKey'}),
     Object.assign(E(856,370,[[760,370],[856,370]]),{tag:'hancockKey'}),
-    E(360,150,[[300,150],[430,150]]),
-    E(300,400,[[180,400],[330,400],[330,300]]),
-    E(700,150,[],'sniper',Math.PI),
+    E(360,150,[[272,150],[430,150]]),
+    E(300,400,[[180,388],[330,400],[330,300]]),
+    E(684,150,[],'sniper',Math.PI),
     E(936,458,[[880,443],[940,470]],'officer'),
-    E(700,560,[[640,560],[820,560]]),
+    E(714,560,[[714,560],[820,560]]),
     E(880,540,[],'mg',-Math.PI/2),
     E(760,72,[[660,72],[880,72]],'sniper')
   ],
@@ -4563,7 +4563,14 @@ function newState(mi, diff){
   /* safety net: nobody starts inside a footprint (map points are
      audited separately; this only guards against decor variance) */
   for(const c of state.commandos) placeFree(c,c.id,state);
-  for(const e of state.enemies) placeFree(e,'enemy',state);
+  for(const e of state.enemies){
+    placeFree(e,'enemy',state);
+    e.home.x=e.x; e.home.y=e.y;
+    /* 巡邏點同樣淨空：點位壓在木箱/油桶/牆 footprint 內時，巡邏
+       會走到物件邊卡住不動（看起來像物件卡著一個人）。地圖資料
+       已逐關稽核，這裡是保險絲——壓住就挪到最近可站處。 */
+    for(const wp of e.path) placeFree(wp,'enemy',state);
+  }
   if(state.prisoner) placeFree(state.prisoner,'prisoner',state);
   if(state.vehicle) placeFree(state.vehicle,'vehicle',state);
   return state;
@@ -15624,7 +15631,7 @@ function sortDrawables(list){
      樓層/殼層可見性以群組為單位，instancing 會破壞粒度。
      動態組件（人物軀幹/載具/道具…）同法合併子組件。
    - performance：renderer.info 量測（假 renderer 計數 harness
-     前後對照）；pixelRatio 上限 1.5＋幀時自適應降檔；陰影
+     前後對照）；pixelRatio 上限 2＋幀時自適應降檔（可回復）；陰影
      autoUpdate=false、每 4 幀更新；靜態 matrixAutoUpdate=false；
      合併後 frustum culling 以群組 bounding sphere 為單位；
      動態物件池（glDyn）重用，離屏單位跳過同步。
@@ -15860,7 +15867,7 @@ function glTerrainTex(){
   if(!glTerrainTexture){
     glTerrainTexture=new THREE.CanvasTexture(terrain);
     glTerrainTexture.colorSpace=THREE.SRGBColorSpace;
-    glTerrainTexture.anisotropy=4;
+    glTerrainTexture.anisotropy=8;
   }else glTerrainTexture.needsUpdate=true;  /* terrain redrawn per mission */
   return glTerrainTexture;
 }
@@ -15894,7 +15901,8 @@ function glInit(){
     moon.position.set(W/2-650,950,H/2-520);
     moon.target.position.set(W/2,0,H/2);
     moon.castShadow=true;
-    moon.shadow.mapSize.set(1024,1024);
+    moon.shadow.mapSize.set(renderer.__softwareGL?1024:2048,
+      renderer.__softwareGL?1024:2048);
     const sc=moon.shadow.camera;
     sc.left=-850; sc.right=850; sc.top=850; sc.bottom=-850;
     sc.near=100; sc.far=3200; moon.shadow.bias=-0.0006;
@@ -16595,7 +16603,7 @@ function glDynSweep(){
    完全不變，只換人物渲染：六隊員用引擎預設參數（依 biome 換
    服裝/頭部、outfit 對齊 figurePal 主色），敵人用參數表
    （士兵/軍官/雪地/沙漠）+ id 種子微調身形膚色。引擎未載入
-   或角色尚未建好時退回紙雕 glFigure。角色 wrap 放在 gl.charG
+   或建角失敗時才退回紙雕 glFigure（建角排隊中不畫紙雕）。角色 wrap 放在 gl.charG
    （不進 dynG，靜態場景重建不 dispose），參數變體以 paramKey
    快取（偽裝/易容切換即換變體），建角有每幀時間預算不卡幀。
    LOD：依人物螢幕高度切換身體索引（完整/LOD）、眉睫眼與陰影。 */
@@ -16657,7 +16665,7 @@ function charParamsFor(key,u,pal){
 function charVariant(paramKey,params,detail,seed){
   let v=charVariants.get(paramKey);
   if(v){ v.used=charFrameNow; return v; }
-  if(charBuildBudgetMs<=0)return null;   /* 本幀預算用完，先紙雕 */
+  if(charBuildBudgetMs<=0)return null;   /* 本幀預算用完，下一幀再建 */
   const t0=performance.now();
   let ch=null;
   try{ ch=window.CharEngine.buildCharacter(params,detail); }
@@ -16675,10 +16683,14 @@ function charVariant(paramKey,params,detail,seed){
   gl.charG.add(wrap);
   v={ch:ch,wrap:wrap,used:charFrameNow};
   charVariants.set(paramKey,v);
-  if(charVariants.size>42){   /* 淘汰最久未用變體，釋放 geometry */
+  if(charVariants.size>48){   /* 淘汰最久未用變體，釋放 geometry；
+     正被某個 slot 引用（在場單位）的變體永不淘汰，否則單位會
+     變成無身體或留下已 dispose 的殘影 */
+    const referenced=new Set();
+    for(const s of charSlots.values()) if(s.variant) referenced.add(s.variant);
     let oldest=null,oldestT=1e18;
     for(const entry of charVariants){
-      if(entry[0]!==paramKey&&entry[1].used<oldestT){
+      if(entry[0]!==paramKey&&!referenced.has(entry[1])&&entry[1].used<oldestT){
         oldest=entry[0]; oldestT=entry[1].used;
       }
     }
@@ -16703,9 +16715,26 @@ function charSlot(key){
   return s;
 }
 function charSweep(){
+  /* 本幀被認領（有活單位在同步）的人物才可見；其餘一律隱藏——
+     包括換裝/易容/切關後被 slot 放掉的舊變體。舊版只藏 slot 當前
+     變體，舊變體留在原座標變成卡在屋頂/木箱/灌木裡的靜態人形
+     （不是活敵人、只是物件），這裡以認領集合根除。 */
+  const claimed=new Set();
   for(const s of charSlots.values()){
-    if(!s.used&&s.variant&&s.variant.wrap)s.variant.wrap.visible=false;
+    if(s.used&&s.variant&&s.variant.wrap)claimed.add(s.variant.wrap);
     s.used=false;
+  }
+  for(const v of charVariants.values())
+    if(v.wrap&&!claimed.has(v.wrap))v.wrap.visible=false;
+}
+function charResetAll(){
+  /* 切關/重開：所有人物先藏起來、slot 解綁，變體快取保留重用；
+     新關單位同步時才逐一認領顯示，舊關人形絕不留在新地圖上 */
+  for(const v of charVariants.values()) if(v.wrap)v.wrap.visible=false;
+  for(const s of charSlots.values()){
+    s.variant=null; s.paramKey=''; s.used=false;
+    s.deadPosed=false; s.carriedPosed=false; s.posedOnce=false;
+    s.lastX=null; s.speed=0; s.accDt=0;
   }
 }
 function glSyncFigure(key,u,pal,opts){
@@ -16719,14 +16748,24 @@ function glSyncFigure(key,u,pal,opts){
   const paramKey=key+'|'+(detail?1:0)+'|'+JSON.stringify(params);
   const slot=charSlot(key);
   if(slot.paramKey!==paramKey){
+    /* 換裝/易容/偽裝/切關：舊變體先藏再解綁，不留靜態人形 */
+    if(slot.variant&&slot.variant.wrap)slot.variant.wrap.visible=false;
     slot.paramKey=paramKey; slot.variant=null;
     slot.deadPosed=false; slot.lastX=null; slot.speed=0;
   }
   const seed=u.idx!==undefined?u.idx*3+1:(u.id||0)*7+2;
   if(!slot.variant)slot.variant=charVariant(paramKey,params,detail,seed);
-  if(!slot.variant||slot.variant.failed)
+  if(!slot.variant){
+    /* 建角排隊中（本幀預算用完）：這一兩幀不畫身體，也不退回舊
+       紙雕人物——紙雕靜態人形正是「物件卡著人」的來源之一。
+       只有引擎缺失或建角真的失敗才用紙雕保底（單位不可消失）。 */
+    u._charEngine=true;
+    return null;
+  }
+  if(slot.variant.failed)
     return glSyncFigurePaper(key,u,pal,opts);
   const v=slot.variant, ch=v.ch, wrap=v.wrap;
+  if(wrap.parent!==gl.charG)gl.charG.add(wrap);
   v.used=charFrameNow; slot.used=true; wrap.visible=true;
   /* 實際移動速度（動畫速率對齊地面，避免滑步；暫停時歸零凍結） */
   const now=charFrameNow;
@@ -16773,21 +16812,25 @@ function glSyncFigure(key,u,pal,opts){
     anim='aim';
   }
   ch.forceSlung=!!u.carrying;
-  /* LOD：螢幕高度 >105 全細節，52–105 降身體索引，<52 再關陰影 */
+  /* LOD：依人物螢幕高度（CSS px）——預設鏡頭（桌面 scale≈1.25、
+     手機≈0.62）就要清晰：>54 全細節身體索引＋眼，27–54 降身體
+     索引但保留陰影，<27（縮到全圖）才關陰影。敵人與隊員同標準，
+     不再強制敵人永遠低模。幀壓真的撐不住（持續 <30fps）才降檔。 */
   const screenH=46*cam.scale;
-  let lod=screenH>105?0:screenH>52?1:2;
+  let lod=screenH>54?0:screenH>27?1:2;
   const ema=(gl&&gl.frameEma)||0;   /* 幀壓大時強制降級（低階裝置） */
-  if(ema>45||(gl.renderer&&gl.renderer.__softwareGL))lod=2;
-  else if(ema>26)lod=Math.max(lod,1);
-  CE.setBodyLOD(ch,detail?lod:Math.max(1,lod));
+  if(ema>50)lod=2;
+  else if(ema>34||(gl.renderer&&gl.renderer.__softwareGL))
+    lod=Math.max(lod,1);
+  CE.setBodyLOD(ch,lod);
   slot.accDt+=charDt;
   /* 作戰室開啟時凍結動畫更新（角色照常預建，進任務即就緒）；
-     遠距 LOD 降更新率：敵人 lod1 隔幀、lod2 三幀一次 */
+     遠距 LOD 降更新率：lod2 隔幀 */
   if(charBriefingOpen&&slot.posedOnce)return wrap;
   /* 畫面外角色跳過動畫更新（位置/朝向照常同步，進畫面即恢復） */
   const viewR=(Math.hypot(view.w,view.h)/2)/Math.max(cam.scale,0.2)+260;
   if(Math.hypot(u.x-cam.x,u.y-cam.y)>viewR&&slot.posedOnce)return wrap;
-  const period=lod===2?3:(lod===1&&!detail)?2:1;
+  const period=lod===2?3:(!detail&&lod===1)?2:1;
   if(period>1&&(slot.skip++%period!==0))return wrap;
   CE.updateCharacter(ch,anim,t,Math.min(slot.accDt,0.09),rate);
   slot.accDt=0; slot.posedOnce=true;
@@ -16804,12 +16847,15 @@ function glSyncCarried(c){
   const paramKey='carry'+c.idx+'|0|'+JSON.stringify(params);
   const slot=charSlot('carry'+c.idx);
   if(slot.paramKey!==paramKey){
+    if(slot.variant&&slot.variant.wrap)slot.variant.wrap.visible=false;
     slot.paramKey=paramKey; slot.variant=null; slot.carriedPosed=false;
   }
   if(!slot.variant)
     slot.variant=charVariant(paramKey,params,false,(e.id||0)*7+2);
-  if(!slot.variant||slot.variant.failed)return false;
+  if(!slot.variant)return true;   /* 建角排隊中：不退回舊紙雕盒子屍體 */
+  if(slot.variant.failed)return false;
   const v=slot.variant, ch=v.ch, wrap=v.wrap;
+  if(wrap.parent!==gl.charG)gl.charG.add(wrap);
   v.used=charFrameNow; slot.used=true; wrap.visible=true;
   if(!slot.carriedPosed){
     CE.updateCharacter(ch,'idle',charFrameNow/1000,0.016,1);
@@ -17177,22 +17223,28 @@ const glTmpA=typeof THREE!=='undefined'?new THREE.Vector3():null,
 function glRender(now){
   if(!glInit()) return false;
   charDt=charLastNow?clamp((now-charLastNow)/1000,0.001,0.05):1/60;
-  charLastNow=now; charFrameNow=now; charBuildBudgetMs=18;
+  charLastNow=now; charFrameNow=now; charBuildBudgetMs=24;
   charBriefingOpen=$('briefing').classList.contains('on');
   const t=now/1000;
   RC=Math.cos(cam.rot); RS=Math.sin(cam.rot);
-  /* adaptive pixel ratio: cap 1.5, step down under sustained frame
-     pressure (fill rate scales with ratio^2), recover when fast */
+  /* adaptive pixel ratio: cap 2 (full device resolution on phones),
+     step down only under sustained frame pressure (fill rate scales
+     with ratio^2), and always recover on a healthy 60Hz frame time.
+     Frame hitches are clamped out of the EMA so a loading stall can
+     never tank the resolution for the rest of the mission (the old
+     thresholds dropped at >19ms and recovered only below 12.5ms —
+     unreachable on a 60Hz display, so one jank blurred everything
+     permanently). */
   if(gl.lastNow!==undefined){
     const dtMs=now-gl.lastNow;
     if(dtMs>0&&dtMs<2000)
-      gl.frameEma=gl.frameEma===undefined?Math.min(dtMs,500):
-        gl.frameEma*0.92+Math.min(dtMs,500)*0.08;
-    if((gl.frame||0)%15===14&&gl.frameEma!==undefined){
+      gl.frameEma=gl.frameEma===undefined?Math.min(dtMs,50):
+        gl.frameEma*0.88+Math.min(dtMs,80)*0.12;
+    if((gl.frame||0)%30===29&&gl.frameEma!==undefined){
       const cur=gl.prScale||1;
-      if(gl.frameEma>40&&cur>0.45)gl.prScale=Math.max(0.45,cur-0.3);
-      else if(gl.frameEma>19&&cur>0.5)gl.prScale=Math.max(0.5,cur-0.25);
-      else if(gl.frameEma<12.5&&cur<1)gl.prScale=Math.min(1,cur+0.17);
+      if(gl.frameEma>46&&cur>0.6)gl.prScale=Math.max(0.6,cur-0.2);
+      else if(gl.frameEma>30&&cur>0.72)gl.prScale=Math.max(0.72,cur-0.14);
+      else if(gl.frameEma<20.5&&cur<1)gl.prScale=Math.min(1,cur+0.14);
       if(gl.prScale!==cur)gl.w=0;   /* force resize below */
     }
   }
@@ -17200,7 +17252,7 @@ function glRender(now){
   /* renderer size follows the stage */
   if(gl.w!==view.w||gl.h!==view.h||gl.dpr!==view.dpr){
     gl.w=view.w; gl.h=view.h; gl.dpr=view.dpr;
-    gl.renderer.setPixelRatio(Math.min(view.dpr,1.5)*(gl.prScale||1));
+    gl.renderer.setPixelRatio(Math.min(view.dpr,2)*(gl.prScale||1));
     gl.renderer.setSize(view.w,view.h,false);
   }
   if(gl.charG)gl.charG.visible=!!S&&!charBriefingOpen;
@@ -17208,12 +17260,19 @@ function glRender(now){
   destTagQueue.length=0;
   const key=glStaticKeyNow();
   if(glStateRef!==S||key!==glStaticKey){
+    const newMission=glStateRef!==S;
     glStateRef=S; glStaticKey=key;
     glBuildStatic(); glCollectMeshes();
     for(const e of glDyn.values()){
       gl.dynG.remove(e.obj); glDisposeObject(e.obj);
     }
     glDyn.clear(); glXrayPrev=[];
+    if(newMission){
+      /* 新關：舊關人物全部解綁隱藏（不留在新地圖物件裡），
+         解析度回到全檔重新量測，不繼承上一關的降檔 */
+      charResetAll();
+      gl.prScale=1; gl.frameEma=undefined; gl.w=0;
+    }
   }
   /* camera: orthographic, exact match with proj() */
   const shx=S.shake?(Math.random()-0.5)*S.shake:0;

@@ -1382,7 +1382,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 10:43';
+const BUILD_VERSION = '2026-12-26 11:35';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1860,7 +1860,7 @@ const MISSIONS = [
   theme:{ground:'#2f3d36',ground2:'#27342e',patch:'#3d5044',dirt:'#4c4436',road:'#5a5342',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#5c3a30',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e',rock:'#6a6258',bank:'#7a7264',plateau:'#46503f',scree:'#77694f'},
   biome:'mountain', decorCount:12,
   spawn:[[60,470],[60,525],[60,580],[110,495],[110,555],[150,525]],
-  props:[{kind:'box',x:190,y:455},{kind:'trash',x:190,y:595},{kind:'drum',x:215,y:500},{kind:'box',x:800,y:405},{kind:'trash',x:962,y:392}],
+  props:[],   /* 第 7 關不放偽裝道具（紙箱／垃圾桶／油桶），其他關保留 */
   vehicle:{x:940,y:126,angle:0.1,label:'直升機',kind:'heli'},
   staging:{x:24,y:432,w:190,h:196}, camStart:[300,520],
   extract:{x:856,y:84,w:176,h:104,label:'機庫洞廳屋頂 H 停機坪 · 直升機'},
@@ -1890,8 +1890,10 @@ const MISSIONS = [
             approach:{x:398,y:122}}],
   hangarWindow:{id:'hangar',x:694,y:256,outside:{x:652,y:256},
                 inside:{x:728,y:256}},
-  consoles:[{id:'hangarPC',x:852,y:238,label:'機庫電腦 · 工兵駭客',
-             approach:{x:852,y:272}}],
+  /* 電腦在洞廳東北角、電梯在西北隔牆——兩端相距約 240，
+     標籤／點擊半徑／鏡頭焦點互不重疊，不再互相搶 */
+  consoles:[{id:'hangarPC',x:1000,y:238,label:'機庫電腦 · 工兵駭客',
+             approach:{x:952,y:238}}],
   elevator:{x:762,y:196,panel:{x:762,y:238},roofExit:{x:762,y:158}},
   roofDeck:{x:700,y:52,w:362,h:140,label:'機庫洞廳屋頂平台',
     padPoly:[[748,84],[1008,84],[1032,108],[1032,168],[1008,192],
@@ -1949,7 +1951,7 @@ const MISSIONS = [
     /* 屋頂透氣孔：裝飾實體（矮於人物、不可攀爬、無勾點） */
     O(818,148,24,24,'ventstack','屋頂透氣孔'),
     /* 洞廳家具／掩體（避開電梯、電腦與通道） */
-    O(828,224,48,28,'desk','機庫電腦'),
+    O(976,224,48,28,'desk','機庫電腦'),
     O(900,250,54,32,'crate'), O(936,352,54,32,'crate'),
     O(820,356,54,32,'crate'), O(986,272,52,24,'cabinet','檔案櫃'),
     /* 高原營地 */
@@ -1961,7 +1963,7 @@ const MISSIONS = [
   bushes:[{x:250,y:540,r:44},{x:360,y:380,r:42},{x:628,y:88,r:42},
           {x:980,y:560,r:46},{x:170,y:260,r:44}],
   mines:[{x:662,y:502},{x:560,y:660}],
-  barrels:[{x:1018,y:238},{x:876,y:612},{x:898,y:628}],
+  barrels:[{x:1022,y:336},{x:876,y:612},{x:898,y:628}],
   items:[{id:'medkit',x:318,y:104,label:'急救包'}],
   plantTargets:[], prisoner:null,
   /* 高原探照燈哨：守衛操作探照燈往高原下山谷掃描（光錐照到
@@ -9178,6 +9180,21 @@ function drawPrisonGate(g,o){
     {front:bars,east:bars,west:bars,north:bars},
     {topHex:shade(face,0.14)});
 }
+/* 電梯井頂框（第 7 關）：高出停機坪面 ROOF_Z+38、也高於岩頂
+   稜線，獨立繪圖層排在殼層/坪板/岩牆之後——任意方位×俯仰
+   井頂都露在屋頂輪廓之上，不被山體切掉；井柱/轎廂/面板在
+   drawObstacle 依一般深度排序，背對時被山體合理遮擋。 */
+function drawElevatorCap(g,o){
+  const cx=o.x+o.w/2, cy=o.y+o.h/2, gz=tierZAt(cx,cy);
+  extrudeQuad(g,baseQuadRect({x:o.x-3,y:o.y-3,w:o.w+6,h:o.h+6},
+    gz+ROOF_Z+38),7,'#39414a',{},{topHex:'#4c565e'});
+  /* 井頂橫樑＋狀態燈，遠看也讀得出是電梯井頂 */
+  extrudeQuad(g,baseQuadRect({x:o.x-3,y:cy-2.5,w:o.w+6,h:5},
+    gz+ROOF_Z+45),3,'#2e3438');
+  const lp=proj(cx,cy,gz+ROOF_Z+52);
+  g.fillStyle=S.mech.elevUnlocked?'#7fc46a':'#d95434';
+  g.beginPath(); g.arc(lp[0],lp[1],3.4,0,7); g.fill(); cut(g,1.1);
+}
 function drawObstacle(g,o){
   const th=S.m.theme, sd=o.x*0.37+o.y*0.73;
   if(o.gateId){ drawPrisonGate(g,o); return; }
@@ -9783,10 +9800,8 @@ function drawObstacle(g,o){
     const unlocked=S.mech.elevUnlocked;
     const ez=clamp(S.mech.elevZ||0,0,ROOF_Z);
     if(shellCovered(cx,cy+40)){
-      /* 無人進洞廳：只露停機坪上的井頂框與標籤，轎廂/面板
-         在岩頂之下不透視 */
-      extrudeQuad(g,baseQuadRect({x:o.x-3,y:o.y-3,w:o.w+6,h:o.h+6},
-        gz+ROOF_Z+38),7,'#39414a',{},{topHex:'#4c565e'});
+      /* 無人進洞廳：只露停機坪上的井柱與標籤（井頂框在
+         drawElevatorCap 獨立層），轎廂/面板在岩頂之下不透視 */
       for(const px of [o.x,o.x+o.w-6]) for(const py of [o.y,o.y+o.h-6])
         extrudeQuad(g,baseQuadRect({x:px,y:py,w:6,h:6},gz+ROOF_Z),
           38,'#2e3438');
@@ -9798,10 +9813,8 @@ function drawObstacle(g,o){
       return;
     }
     contactRect(g,o,ROOF_Z+44);
-    /* 井道底座（洞廳地面）與頂框（停機坪面） */
+    /* 井道底座（洞廳地面）；頂框在 drawElevatorCap 獨立層 */
     extrudeQuad(g,baseQuadRect(o,gz),5,'#454d52',{},{topHex:'#5a646c'});
-    extrudeQuad(g,baseQuadRect({x:o.x-3,y:o.y-3,w:o.w+6,h:o.h+6},gz+ROOF_Z+38),
-      7,'#39414a',{},{topHex:'#4c565e'});
     /* 四角柱 */
     for(const px of [o.x,o.x+o.w-6]) for(const py of [o.y,o.y+o.h-6])
       extrudeQuad(g,baseQuadRect({x:px,y:py,w:6,h:6},gz),ROOF_Z+38,'#2e3438');
@@ -13267,21 +13280,51 @@ function sortDrawables(list){
      直升機與透氣孔站在坪上——三者明確排在殼層岩坡與
      洞廳北隔牆之後，任意方位/俯仰都不被高稜線切掉；
      基座排在坪面/直升機/透氣孔之前（北面看基座頂面
-     不蓋坪板與機身）。其餘物件維持深度鍵排序。 */
+     不蓋坪板與機身）。其餘物件維持深度鍵排序。
+     【360/720 破圖稽核——每次地圖更新必做】
+     殼層以整個室內範圍的最大深度鍵排序，幾乎永遠最後畫，
+     嵌在牆面/凸出屋頂的互動實體（窗戶、大門、電梯井）若
+     只靠深度鍵，會在某些方位被殼層/長牆段錯誤蓋掉（標籤
+     還在、本體消失）。每次更新地圖後必須跑截圖矩陣：
+     8 方位（0/45/…/315°）× 3 俯仰（低 15°/預設 51°/高 80°）
+     檢視第 7 關全圖＋窗戶＋電梯（洞廳內外兩端）＋停機坪，
+     逐格確認無破圖（本體不消失、不穿牆、背對時合理遮擋、
+     標籤與本體對得上）；其他關地圖物件同矩陣抽查。
+     下面的方位條件邊就是稽核結論：RS=sin(rot)>0 是鏡頭在
+     西側半球（窗戶/大門所在的西牆朝向鏡頭），RS>-0.2 是
+     鏡頭不在東側（電梯井不被東側山體擋）；東側看窗戶/電梯
+     本體被山體遮擋是正確的，只露井頂框與標籤。 */
   if(S.m.roofDeck){
     const idx=src=>list.findIndex(d=>d.src===src);
     const iShell=idx('shell'), iBase=idx('padBase'), iPad=idx('pad'),
           iVeh=idx('vehicle'), iVent=idx('ventstack');
+    const iWin=list.findIndex(d=>d.win),
+          iDoor=list.findIndex(d=>d.door),
+          iElev=list.findIndex(d=>d.elev),
+          iCap=list.findIndex(d=>d.src==='elevCap');
     for(const a of [iShell,iBase]) for(const b of [iPad,iVeh,iVent])
       if(a>=0&&b>=0) addEdge(a,b);
     if(iPad>=0&&iVeh>=0) addEdge(iPad,iVeh);
     if(iPad>=0&&iVent>=0) addEdge(iPad,iVent);
+    /* 井頂框高於稜線：永遠排在殼層/基座/坪板之後 */
+    for(const a of [iShell,iBase,iPad])
+      if(a>=0&&iCap>=0) addEdge(a,iCap);
+    /* 西牆窗戶/大門：鏡頭在西側半球時排在殼層之後，
+       嵌牆面完整顯示；東側被山體擋住是正確遮擋 */
+    if(RS>0.02) for(const b of [iWin,iDoor])
+      if(iShell>=0&&b>=0) addEdge(iShell,b);
+    /* 電梯本體（井柱/轎廂/面板）：洞廳淡出時或鏡頭不在
+       東側時排在殼層之後；東側山體在前，合理遮擋 */
+    if(iShell>=0&&iElev>=0&&((S.roofFade||0)>0.35||RS>-0.2))
+      addEdge(iShell,iElev);
     for(let j=0;j<n;j++){
       /* 山體外環岩牆頂低於坪面、北隔牆齊坪面：都不蓋
-         坪板/直升機/透氣孔（斜長段的深度鍵在某些方位
-         比坪大，會切掉坪緣與機身） */
+         坪板/直升機/透氣孔/井頂框（斜長段的深度鍵在
+         某些方位比坪大，會切掉坪緣與機身）；西側半球
+         也不蓋同牆面的窗戶/大門 */
       if(list[j].src!=='rockwall') continue;
-      for(const b of [iPad,iVeh,iVent]) if(b>=0) addEdge(j,b);
+      for(const b of [iPad,iVeh,iVent,iCap]) if(b>=0) addEdge(j,b);
+      if(RS>0.02) for(const b of [iWin,iDoor]) if(b>=0) addEdge(j,b);
     }
   }
   const done=new Array(n).fill(false), out=[];
@@ -14109,8 +14152,15 @@ function render(now){
        o.type!=='lowgate'&&o.type!=='climbgate'&&o.type!=='cliff') continue;
     push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+120,
       ()=>drawObstacle(g,o),
-      {kind:'object',src:o.type,part:!!o.part,
+      {kind:'object',src:o.type,part:!!o.part,win:!!o.window,
+       elev:!!o.elevator,door:o.type==='mechdoor',
        shapes:[obstacleOccluder(o)]});
+    /* 電梯井頂框高出停機坪與岩頂稜線，獨立成一層排在殼層/
+       坪板之後（見 sortDrawables），任意方位都看得到井頂，
+       轎廂/面板仍依一般深度被山體合理遮擋 */
+    if(o.elevator)
+      push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+150,
+        ()=>drawElevatorCap(g,o),{kind:'object',src:'elevCap'});
   }
   if(S.m.tiers){
     if(vf===1) for(const r of S.m.tiers.platforms)
@@ -16946,6 +16996,18 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
   const barrel=barrelHit?barrelHit.o:null;
   const prisonerHit=prisonerPick?prisonerPick.o:null;
   const vehicleHit=vehiclePick?vehiclePick.o:null;
+  /* 通用機關標記命中先算：與下方智慧下令（道具/窗戶/大門/
+     電梯）以最近優先決勝——電梯與電腦相鄰時點誰就是誰，
+     不再由區塊先後搶走點擊（互相搶鏡頭的根因） */
+  const mechHits=(!rightBtn&&S.mech)?[
+    pickHitAt(sx,sy,S.m.anchors||[],42,-18),
+    (S.m.ladderWinch&&!S.mech.ladderDown)
+      ?pickHitAt(sx,sy,[S.m.ladderWinch],42,-16):null,
+    pickHitAt(sx,sy,S.m.consoles||[],42,-16),
+    pickHitAt(sx,sy,S.m.forklifts||[],50,-18),
+    S.m.ropePull?pickHitAt(sx,sy,[S.m.ropePull],40,-14):null
+  ]:[];
+  const mechScore=Math.min.apply(null,mechHits.map(h=>h?h.score:99));
   /* 綠扁帽專屬：偽裝道具／窗戶；機庫大門／電梯面板智能下令 */
   if(!rightBtn&&!enemy){
     const propHit=pickHitAt(sx,sy,(S.props||[]).filter(q=>!q.worn),40,-14);
@@ -16957,9 +17019,12 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
       ?pickHitAt(sx,sy,[{x:762,y:180},{x:762,y:238}],46,-20):null;
     const smartHits=[propHit,winHit,doorHit,elevHit];
     const smartScore=Math.min.apply(null,smartHits.map(h=>h?h.score:99));
-    if(smartScore<=otherScore*1.15){
+    /* 區塊內也最近優先，不依固定順序搶 */
+    const smartKind=['prop','win','door','elev'][
+      smartHits.findIndex(h=>h&&h.score===smartScore)];
+    if(smartScore<=otherScore*1.15&&smartScore<=mechScore){
       const jack=commandoById('jack');
-      if(propHit){
+      if(smartKind==='prop'){
         const pr=propHit.o;
         if(primary.id!=='jack'){
           selectCommando(jack.idx,false);
@@ -16977,7 +17042,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
           '——靜止完全偽裝，移動慢且移動中或太靠近會被察覺。');
         sfx.order(); return;
       }
-      if(winHit){
+      if(smartKind==='win'){
         const win=S.m.hangarWindow;
         if(primary.id!=='jack'){
           selectCommando(jack.idx,false);
@@ -17000,7 +17065,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
         }
         sfx.order(); return;
       }
-      if(doorHit){
+      if(smartKind==='door'){
         if(pointInInterior(jack.x,jack.y,S.m)){
           selectCommando(jack.idx,false);
           giveOrder(jack,{type:'openHangarDoor'},shift);
@@ -17011,7 +17076,7 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
         addLog('機庫大門從外面打不開——綠扁帽先破窗進入。','warn');
         sfx.bad(); return;
       }
-      if(elevHit){
+      if(smartKind==='elev'){
         const elev=S.m.elevator;
         if(S.mech.elevUnlocked){
           const toRoof=unitLayer(primary)!=='roof';
@@ -17035,16 +17100,8 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy,clickLayer){
       }
     }
   }
-  /* 通用機關標記智能下令：點標記自動選指定隊員執行（同監牢門） */
-  const mechHits=(!rightBtn&&S.mech)?[
-    pickHitAt(sx,sy,S.m.anchors||[],42,-18),
-    (S.m.ladderWinch&&!S.mech.ladderDown)
-      ?pickHitAt(sx,sy,[S.m.ladderWinch],42,-16):null,
-    pickHitAt(sx,sy,S.m.consoles||[],42,-16),
-    pickHitAt(sx,sy,S.m.forklifts||[],50,-18),
-    S.m.ropePull?pickHitAt(sx,sy,[S.m.ropePull],40,-14):null
-  ]:[];
-  const mechScore=Math.min.apply(null,mechHits.map(h=>h?h.score:99));
+  /* 通用機關標記智能下令：點標記自動選指定隊員執行（同監牢門）；
+     mechHits/mechScore 已在智慧下令前算好供最近優先比較 */
   if(!rightBtn&&S.mech&&(S.m.anchors||S.m.consoles||S.m.forklifts)&&
      mechScore<=otherScore*1.15&&mechScore<=(cHit?cHit.score:99)*1.15){
     const ancHit=mechHits[0]?mechHits[0].o:null;
@@ -18790,7 +18847,9 @@ function applySave(d){
   if(Array.isArray(d.mines)&&d.mines.length) S.mines=d.mines;
   (d.barrels||[]).forEach((alive,i)=>{ if(S.barrels[i]) S.barrels[i].alive=!!alive; });
   if(Array.isArray(d.props)){
-    S.props=d.props.map((pr,i)=>({id:i,kind:pr.kind,x:pr.x,y:pr.y,worn:!!pr.worn}));
+    /* 第 7 關已移除偽裝道具：舊存檔的道具與罩身狀態一併清掉 */
+    S.props=S.mi===6?[]:d.props.map((pr,i)=>({id:i,kind:pr.kind,x:pr.x,y:pr.y,worn:!!pr.worn}));
+    if(S.mi===6) for(const c of S.commandos){ c.propKind=null; c.propId=null; }
     /* 罩身狀態與道具表一致化 */
     for(const c of S.commandos){
       if(c.propKind){

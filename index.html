@@ -1144,7 +1144,7 @@
               <li>物件底部接觸影＝實際遮擋範圍，躲進楔形就安全。</li>
               <li>前三關建築不可進入、情報在門外；柵門是真開口，視線可穿、牆段照常擋。</li>
               <li>遠距瞄準顯示射程圈與虛線（狙擊 360／機槍 215／魚叉 135／勾索 175／手榴彈 175／壓制 230／套話 52）。</li>
-              <li>搬屍兩段式：選「搬屍」→點屍體→點放置地點。勾索建繩／拉人／勾物品、機關台開門，點地圖標記自動選指定隊員；堆高機先讓司機點車上車，隊員站上貨叉腳印站位後按「堆高機升降」送上高處。</li>
+              <li>搬屍兩段式：選「搬屍」→點屍體→點放置地點。水鬼勾索建繩（建好後全員都能爬）／勾物品、機關台開門，點地圖標記自動選指定隊員。</li>
               <li>綠線＋準星＝可射擊，紅線＝超射程，橘線打叉＝視線被擋（橫幅顯示距離／射程）。</li>
               <li>觸控瞄準：拖曳移準星、放開保留、再點目標執行。</li>
               <li>投石有拋物線與落點聲音圈預覽。</li>
@@ -1211,12 +1211,11 @@
               <li>岩壁、岩柱完全擋視線，雪堆是低掩體；進洞岩頂淡出，全在洞外不能透視。</li>
               <li>工兵裝炸藥後有 40 秒引爆倒數。</li>
               <li class="sub">第 7 關・山地（全隊接力）</li>
-              <li>狙擊手先殺峭壁勾點守衛，水鬼魚叉勾索建攀爬繩。</li>
-              <li>綠扁帽沿繩爬上高原放下樓梯，全員走樓梯上高原。</li>
+              <li>高原勾點有探照燈哨往山谷掃描：狙擊手先狙殺操作探照燈的守衛，燈熄滅後水鬼才能勾索建繩。</li>
+              <li>勾索繩全員都能爬，依序爬上高原（沒有樓梯）。</li>
               <li>間諜易容套話騙鑰匙守衛，取得直升機鑰匙。</li>
-              <li>工兵鑽低矮岩縫進機庫（會自動蹲伏），操作機關從裡面開大門。</li>
-              <li>直升機在機庫屋頂、索梯已斷：司機先上堆高機，隊員站上貨叉站位，逐一送上屋頂。</li>
-              <li>水鬼在屋頂放勾索拉司機上來，全員上機起飛。</li>
+              <li>工兵鑽低矮岩縫進機庫洞廳（會自動蹲伏），操作機關從裡面開大門。</li>
+              <li>直升機停在機庫洞廳屋頂平台，沒有樓梯上屋頂：水鬼勾住屋頂透氣孔建繩，全員爬勾索上屋頂上機起飛。</li>
               <li class="sub">第 8 關・海上監牢</li>
               <li>三層要塞：B1 水道／碼頭／水牢，1F 主牢房，2F 屋頂／塔樓。</li>
               <li>1F 中央天井水道隔開 A／B 兩翼，陸路不通。</li>
@@ -1344,7 +1343,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 07:01';
+const BUILD_VERSION = '2026-12-26 08:41';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1366,12 +1365,12 @@ const ICONS = {
 const CHARS = [
  {id:'jack', role:'綠扁帽', name:'傑克·奧哈拉', nick:'行動先鋒', color:'#4a7c3a', icon:'beret', speed:98, hp:115,
   desc:'近身格鬥與匕首刺殺的專家，能攀爬低牆與板條箱抄近路，常擔任行動先鋒。拳擊可無聲擊暈敵人，投石能引開巡邏。',
-  trait:'被動：攀爬低牆／板條箱；勾索繩攀爬、放下樓梯'},
+  trait:'被動：攀爬低牆／板條箱；勾索繩攀爬最快'},
  {id:'duke', role:'狙擊手', name:'法蘭西斯·T·伍德里奇', nick:'「公爵」', color:'#7a7a42', icon:'scope', speed:80, hp:95, ammo:6,
   desc:'遠距離精準狙殺，射程極長但彈藥嚴格管制——每一發子彈都要用在刀口上。觀測技能可揭露敵軍巡邏路線。',
   trait:'被動：狙擊射程 360'},
  {id:'fins', role:'水鬼', name:'詹姆斯·布萊克伍德', nick:'「魚鰭」', color:'#2e7a8a', icon:'anchor', speed:86, hp:105, ammo:6,
-  desc:'海軍陸戰隊員，精通潛水與操船。入水後自動俯臥游泳（岸邊先涉水漸入，水花有小噪音）；水中蹲伏＝潛水：全身沒入、蛙鞋推進比游泳快約 1.4 倍且完全無聲，並以魚叉無聲解決岸邊敵人。魚叉也可當勾索：勾住錨點建立攀爬繩、在高處放索拉隊友上來、勾取遠處物品。',
+  desc:'海軍陸戰隊員，精通潛水與操船。入水後自動俯臥游泳（岸邊先涉水漸入，水花有小噪音）；水中蹲伏＝潛水：全身沒入、蛙鞋推進比游泳快約 1.4 倍且完全無聲，並以魚叉無聲解決岸邊敵人。魚叉也可當勾索：勾住錨點建立攀爬繩（建好後全員都能爬）、勾取遠處物品。',
   trait:'被動：游泳渡河；水中蹲伏＝潛水（更快、無聲）'},
  {id:'hancock', role:'工兵', name:'湯瑪斯·漢考克', nick:'爆破專家', color:'#b07a2e', icon:'bomb', speed:64, hp:110,
   desc:'負責爆破與陷阱拆除。裝備沉重、移動較慢，但能安裝炸藥、手榴彈，也能安全拆除敵方雷區，並操作機關台／駭客電腦開門、解鎖設備。',
@@ -1810,14 +1809,14 @@ const MISSIONS = [
   ],
   hint:'<b>提示：</b>藍色虛線部署區在所有敵人視野之外，先觀測巡邏再前進。淺藍色結冰河面是實心冰、全員可直接走過（不是水，水鬼也不用游）。不規則山體的洞口在南側岩壁（營火與機槍哨前方），西側岩壁另有一道岩縫可鑽入主洞廳；任一隊員進洞，岩頂自動淡出露出大小不一的洞室與彎曲隧道、鏡頭拉近，全員離開後恢復。斜切岩壁與岩柱完全擋視線，雪堆是低掩體（後方蹲伏隱蔽、綠扁帽可攀爬）。隊員已換白色防寒服、毛帽與圍巾（綠扁帽保留綠扁帽加耳罩），敵人是深色大衣。雪地腳步聲小（噪音圈比平地小），但會留下約 50 秒的腳印：巡邏看見新鮮腳印會循跡追來（頭上腳印圖示、腳印串琥珀高亮）。冰面不留印但踩踏聲較大、洞內不留印，都可用來斷跡；冰面很滑：轉向遲緩、停下會滑行一段，奔跑（Shift 按住／R 切換）更滑，滑行時腳下有冰屑與滑痕。白色蓬鬆的粉雪區移動約 0.6 倍速、噪音更小、腳印更深。蹲伏腳印較淺但仍會被追。先刺殺深處洞室軍官、把其他人撤往西北，再讓工兵（4）最後安裝炸藥——引爆倒數 40 秒。探照燈塔掃向洞口南側，算準節奏通過。'
 },
-{ id:6, name:'山地', en:'OPERATION MOUNTAIN', tag:'全隊接力 · 勾索攀崖 · 偷直升機逃走', boomSecs:0,
-  brief:'六人接力：狙擊手清勾點守衛→水鬼勾索建繩→綠扁帽爬上高原放樓梯→間諜易容騙鑰匙→工兵鑽洞開機關大門→司機堆高機送隊員上機庫屋頂→水鬼放索拉司機→全員上直升機起飛。',
+{ id:6, name:'山地', en:'OPERATION MOUNTAIN', tag:'全隊接力 · 探照燈哨 · 全員勾索攀崖上屋頂 · 偷直升機逃走', boomSecs:0,
+  brief:'六人接力：狙擊手狙殺高原探照燈守衛（燈熄滅）→水鬼勾索建繩、全員爬上高原→間諜易容騙鑰匙→工兵鑽洞開機關大門→水鬼勾住屋頂透氣孔建繩、全員爬勾索上機庫洞廳屋頂平台→上直升機起飛。',
   theme:{ground:'#2f3d36',ground2:'#27342e',patch:'#3d5044',dirt:'#4c4436',road:'#5a5342',water:'#16303c',water2:'#1f4552',floor:'#4c4636',shadow:'rgba(10,18,34,.5)',roof:'#5c3a30',tank:'#5e6258',bush:'#22392c',bushLeaf:'#33523e',rock:'#6a6258',bank:'#7a7264',plateau:'#46503f',scree:'#77694f'},
   biome:'mountain', decorCount:12,
   spawn:[[60,470],[60,525],[60,580],[110,495],[110,555],[150,525]],
   vehicle:{x:940,y:118,angle:0.1,label:'直升機',kind:'heli'},
   staging:{x:24,y:432,w:190,h:196}, camStart:[300,520],
-  extract:{x:852,y:64,w:196,h:116,label:'機庫屋頂 · 直升機'},
+  extract:{x:852,y:64,w:196,h:116,label:'機庫洞廳屋頂平台 · 直升機'},
   reinforce:{x:700,y:640},
   roads:[{x:8,y:0,w:96,h:700},{x:0,y:620,w:1100,h:64}],
   water:[], bridges:[],
@@ -1827,26 +1826,24 @@ const MISSIONS = [
               {x:548,y:648,kind:'pine',s:1.0},{x:1024,y:524,kind:'pine',s:1.1},
               {x:706,y:646,kind:'pine',s:0.95},{x:330,y:612,kind:'pine',s:1.0}],
   fires:[{x:678,y:538,r:95}],
-  /* ---- 全隊接力機關（通用機制在本關的佈置） ----
-     anchors: 水鬼魚叉勾索錨點（guardTag 守衛未倒下前不可勾）；
-     ladderWinch: 綠扁帽爬上後放下樓梯的絞盤；
-     consoles: 工兵操作機關（開大門＋解鎖堆高機電源）；
-     forklifts: 司機操作、貨叉載一名乘員升上屋頂；
-     ropePull: 水鬼在屋頂放下勾索拉人上來的邊緣點；
-     roofDeck: 山洞機庫屋頂（直升機停機坪，索梯已被守衛破壞）。 */
+  /* ---- 全隊接力機關（通用機制在本關的佈置，精簡版） ----
+     anchors: 水鬼魚叉勾索錨點（建繩後全員都能爬）——峭壁勾點
+       由探照燈守衛看守（guardTag 未倒下前不可勾、探照燈往山谷
+       掃描）；屋頂透氣孔勾點在機庫洞廳屋頂平台南緣，水鬼在
+       洞廳內勾住透氣孔建繩，全員爬勾索上屋頂（無樓梯）；
+     consoles: 工兵操作機關（從裡面開大門）；
+     roofDeck: 機庫洞廳屋頂平台（直升機停機坪）。
+     本關無樓梯絞盤、無堆高機。 */
   anchors:[{id:'cliff',x:488,y:122,label:'峭壁勾點',guardTag:'anchorGuard',
-            approach:{x:398,y:122}}],
-  ladderWinch:{x:514,y:276,label:'樓梯絞盤 · 放下樓梯'},
+            approach:{x:398,y:122}},
+           {id:'vent',x:800,y:172,label:'屋頂透氣孔勾點',vent:true,
+            approach:{x:800,y:246}}],
   consoles:[{id:'hangarGate',x:748,y:291,label:'機關台 · 開大門',
              approach:{x:748,y:322}}],
-  forklifts:[{id:'hangarLift',x:806,y:240,label:'堆高機',
-              operator:{x:758,y:254},stand:{x:806,y:230},
-              landing:{x:806,y:156}}],
-  ropePull:{x:884,y:158,below:{x:884,y:238},label:'屋頂勾索點'},
-  brokenLadder:{x:742,y:198,label:'索梯已被破壞'},
-  roofDeck:{x:700,y:52,w:362,h:140,label:'山洞機庫屋頂'},
-  /* 山洞機庫內部（屋頂下方南半）：西側低矮岩縫（蹲伏鑽入）＋
-     機關控制的大門；進洞岩頂淡出。屋頂停機坪在北半、露天。 */
+  roofDeck:{x:700,y:52,w:362,h:140,label:'機庫洞廳屋頂平台'},
+  /* 機庫洞廳（屋頂平台南側下方）：西側低矮岩縫（蹲伏鑽入）＋
+     機關控制的大門；進洞岩頂淡出。屋頂平台在北半、露天，
+     直升機停在平台上，南緣透氣孔是唯一上屋頂的勾點。 */
   interior:{x:700,y:205,w:362,h:210,label:'山洞機庫',kind:'cave',
     poly:[[700,205],[1062,205],[1062,415],[700,415]],
     rooms:[
@@ -1856,26 +1853,26 @@ const MISSIONS = [
            DR(700,347,Math.PI/2,50,'rockwall',1,20)],
     lamps:[{x:790,y:300,r:85},{x:950,y:300,r:90},{x:880,y:380,r:80}]},
   obstacles:[
-    /* 峭壁兩個分開的缺口（中間隔峭壁段，互不重疊遮擋）：
-       北側勾索攀爬點（繩索建立後只有綠扁帽能爬）、
-       南側樓梯缺口（絞盤放下前完全封閉，放下後全員可走）。
-       綠扁帽爬繩上高原後往南走到絞盤放樓梯。 */
-    SEG(458,-12,446,100,48,'cliff'), SEG(446,170,458,218,48,'cliff'),
-    SEG(446,252,458,712,48,'cliff'),
-    Object.assign(O(424,100,56,70,'climbgate','勾索攀爬繩'),
-      {jackOnly:true,mechGate:'rope:cliff'}),
-    Object.assign(O(424,218,56,34,'climbgate','樓梯'),
-      {mechGate:'ladder'}),
-    /* 機庫屋頂女兒牆＋南北隔牆（堆高機／勾索跨越，索梯已斷） */
+    /* 峭壁只有一個缺口：勾索攀爬點（繩索建立後全員都能爬，
+       沒有樓梯）。缺口北南都是連續峭壁，探照燈守衛站在
+       缺口東側高原邊緣操作探照燈往山谷掃描。 */
+    SEG(458,-12,446,100,48,'cliff'), SEG(446,170,458,712,48,'cliff'),
+    Object.assign(O(424,100,56,70,'climbgate','勾索攀爬繩 · 全員攀爬'),
+      {mechGate:'rope:cliff'}),
+    /* 屋頂平台女兒牆＋南北隔牆：隔牆只留透氣孔勾索缺口
+       （x776-824，繩索建立前封閉、建立後全員爬勾索跨越；
+       沒有樓梯上屋頂） */
     SEG(700,52,1062,52,20,'rockwall'), SEG(700,52,700,198,20,'rockwall'),
     SEG(1062,52,1062,415,20,'rockwall'),
-    SEG(700,198,1062,198,18,'rockwall'),
+    SEG(700,198,776,198,18,'rockwall'), SEG(824,198,1062,198,18,'rockwall'),
+    Object.assign(O(776,178,48,40,'climbgate','透氣孔勾索繩 · 全員上屋頂'),
+      {mechGate:'rope:vent'}),
     /* 機庫洞廳牆：西牆留低矮岩縫與機關大門兩個真缺口 */
     SEG(700,205,700,238,20,'rockwall'), SEG(700,272,700,322,20,'rockwall'),
     SEG(700,372,700,415,20,'rockwall'), SEG(700,415,1062,415,20,'rockwall'),
     Object.assign(O(688,322,24,50,'mechdoor','機庫大門'),{mechGate:'gate:hangarGate'}),
     O(636,238,124,34,'lowgate','低矮岩縫 · 自動蹲伏'),
-    /* 洞廳家具／掩體（避開堆高機、機關台與通道） */
+    /* 洞廳家具／掩體（避開機關台、透氣孔勾索落點與通道） */
     O(736,282,24,18,'desk','機關台'),
     O(900,250,54,32,'crate'), O(968,356,54,32,'crate'),
     O(820,356,54,32,'crate'), O(986,272,52,24,'cabinet','檔案櫃'),
@@ -1890,11 +1887,15 @@ const MISSIONS = [
   mines:[{x:662,y:502},{x:560,y:660}],
   barrels:[{x:1018,y:238},{x:876,y:612},{x:898,y:628}],
   items:[{id:'medkit',x:318,y:104,label:'急救包'}],
-  plantTargets:[], prisoner:null, searchlights:[],
+  plantTargets:[], prisoner:null,
+  /* 高原探照燈哨：守衛操作探照燈往高原下山谷掃描（光錐照到
+     察覺）；狙擊手狙殺守衛後探照燈熄滅停掃，才能安全勾索 */
+  searchlights:[{x:522,y:118,base:Math.PI,sweep:0.62,speed:0.32,z:24,
+                 guardTag:'anchorGuard'}],
   enemies:[
     E(310,180,[[310,120],[310,260]]),
-    Object.assign(E(494,128,[[494,112],[494,144]],'guard',Math.PI),
-      {tag:'anchorGuard'}),
+    Object.assign(E(502,144,[],'guard',Math.PI),
+      {tag:'anchorGuard',baseAngle:Math.PI}),
     E(596,330,[[560,300],[632,362]]),
     E(636,448,[],'mg',Math.PI),
     Object.assign(E(678,500,[[640,500],[716,500]],'officer',Math.PI/2),
@@ -1902,7 +1903,7 @@ const MISSIONS = [
     E(920,330,[[862,330],[990,330]]),
     E(1012,120,[[1012,84],[1012,158]],'guard',Math.PI)
   ],
-  hint:'<b>全隊接力（依目標順序）：</b>①狙擊手（2）先殺峭壁勾點守衛（高原邊緣、面朝山谷）。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩。③綠扁帽（1）沿繩爬上高原，點<b>樓梯絞盤</b>放下樓梯，全員走樓梯上高原。④間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。⑤工兵（4）鑽低矮岩縫進機庫（移動時會自動蹲伏通過、出來自動起身），選「操作機關」點<b>機關台</b>從裡面開大門（同時解鎖堆高機電源）；大門開後隊員會優先站著走大門，不再鑽岩縫。⑥直升機在機庫屋頂、索梯已被破壞：司機（5）點堆高機走過去<b>上車坐進駕駛座</b>（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉的<b>腳印站位</b>（標籤「站這裡」）就緒後，司機按「堆高機升降」把乘員送上屋頂，貨叉降回接下一人（先送水鬼）。⑦水鬼上屋頂後，司機下堆高機走到牆下方勾索點，水鬼選「魚叉勾索」點司機，放索把他拉上來。⑧全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
+  hint:'<b>全隊接力（依目標順序）：</b>①高原勾點有<b>探照燈哨</b>往山谷掃描——狙擊手（2）在山谷開闊處先狙殺操作探照燈的守衛，<b>探照燈熄滅</b>後才安全。②水鬼（3）選「魚叉勾索」點<b>峭壁勾點</b>建立攀爬繩，<b>全員依序爬勾索上高原</b>（沒有樓梯，點高原地面即自動攀爬）。③間諜（6）易容後對營地鑰匙守衛「套話引開」騙到<b>直升機鑰匙</b>。④工兵（4）鑽低矮岩縫進機庫洞廳（移動時會自動蹲伏通過、出來自動起身），選「操作機關」點<b>機關台</b>從裡面開大門；大門開後隊員會優先站著走大門，不再鑽岩縫。⑤直升機停在<b>機庫洞廳屋頂平台</b>、沒有樓梯上屋頂：全員進洞廳後，水鬼選「魚叉勾索」點<b>屋頂透氣孔勾點</b>勾住透氣孔建繩，<b>全員爬勾索上屋頂平台</b>。⑥全員點直升機上機（需鑰匙＋司機）起飛。搬屍：選「搬屍」先點屍體、再點放置地點。'
 },
 { id:7, name:'海上監牢', en:'OPERATION SEA PRISON', tag:'同一座三層要塞監牢 · A/B 兩翼 · 技能接力救援 · 潛水艇下潛逃離', boomSecs:0,
   brief:'三層海上監牢，開局只控綠扁帽。依序救出狙擊手、水鬼、間諜、工兵、司機（選執行者有黃色引導線），取得艇鑰匙後六人上潛水艇下潛逃離。',
@@ -2265,13 +2266,13 @@ function objectivesFor(mi){
     {id:'officer', text:'刺殺軍官室內的指揮官'},
     {id:'extract', text:'全員撤回西側公路撤離點'}];
   if(mi===6) return [
-    {id:'mGuard', text:'狙擊手殺掉峭壁勾點守衛'},
-    {id:'mRope', text:'水鬼魚叉勾索建立攀爬繩'},
-    {id:'mLadder', text:'綠扁帽爬上高原放下樓梯（全員上高原）'},
+    {id:'mGuard', text:'狙擊手狙殺高原探照燈守衛（探照燈熄滅）'},
+    {id:'mRope', text:'水鬼魚叉勾索建立峭壁攀爬繩'},
+    {id:'mCliff', text:'全員爬勾索上高原'},
     {id:'mKey', text:'間諜易容套話騙到直升機鑰匙'},
-    {id:'mGate', text:'工兵鑽岩縫進機庫，操作機關從裡面開大門'},
-    {id:'mRoof', text:'司機上堆高機，送隊員站貨叉上機庫屋頂（索梯已斷）'},
-    {id:'mPull', text:'水鬼在屋頂放勾索拉司機上來'},
+    {id:'mGate', text:'工兵鑽岩縫進機庫洞廳，操作機關從裡面開大門'},
+    {id:'mVent', text:'水鬼勾住屋頂透氣孔建立勾索繩'},
+    {id:'mRoof', text:'全員爬勾索上機庫洞廳屋頂平台（無樓梯）'},
     {id:'board', text:'全員登上直升機（需鑰匙＋司機駕駛）'},
     {id:'takeoff', text:'起飛逃離山地'}];
   if(mi===7) return [
@@ -2650,50 +2651,44 @@ function mechStageHint(){
   if(!S||S.mi!==6||!S.mech) return '';
   const m=S.mech, g=keyGuard('anchorGuard'), kg=keyGuard('heliKey');
   if(g&&g.alive&&g.stunned<=0)
-    return '①狙擊手（2）先殺峭壁勾點守衛（高原邊緣面朝山谷，山谷開闊處可狙擊）。';
+    return '①高原探照燈往山谷掃描——狙擊手（2）在山谷開闊處狙殺操作探照燈的守衛，探照燈熄滅後水鬼才能安全勾索。';
   if(!m.ropes.cliff)
-    return '②水鬼（3）選「魚叉勾索」點峭壁勾點，在峭壁建立攀爬繩。';
-  if(!m.ladderDown)
-    return '③綠扁帽（1）沿勾索繩爬上高原，點樓梯絞盤放下樓梯，全員才能上高原。';
+    return '②探照燈已熄滅——水鬼（3）選「魚叉勾索」點峭壁勾點，在峭壁建立攀爬繩。';
+  const below=S.commandos.filter(c=>c.alive&&!c.aboard&&c.x<476);
+  if(below.length)
+    return '③勾索繩全員都能爬——還有 '+below.map(c=>c.role).join('、')+
+      ' 在山谷，點高原地面依序爬勾索上高原（沒有樓梯）。';
   if(!m.key)
     return '④間諜（6）易容（Z）後對營地鑰匙守衛「套話引開」，騙到直升機鑰匙'+
       (kg&&(!kg.alive||kg.stunned>0)?'（守衛已倒下：選間諜點守衛屍體搜身拿鑰匙）':'')+'。';
   if(!m.consoles.hangarGate)
-    return '⑤工兵（4）鑽低矮岩縫進機庫（會自動蹲伏），選「操作機關」點機關台從裡面開大門（同時解鎖堆高機電源）。';
-  const drv=commandoById('brooklyn'), fins=commandoById('fins');
-  if(!onRoofDeck(fins)&&!fins.aboard){
-    const fk=forkliftDef('hangarLift');
-    if(fk&&drv.onFork===fk.id){
-      const ps=forkPassengerReady(fk);
-      return ps
-        ?'⑥'+ps.role+'已站上貨叉站位就緒——司機按「堆高機升降」（V）送他上機庫屋頂。'
-        :'⑥司機已上堆高機——讓隊員（先水鬼）站上貨叉腳印站位（標籤「站這裡」），就緒後司機按「堆高機升降」送上屋頂。';
-    }
-    return '⑥司機（5）點堆高機走過去上車坐進駕駛座（上車後「堆高機升降」才啟用），隊員站上貨叉腳印站位，逐一送上機庫屋頂；索梯已被破壞，屋頂只能這樣上。';
-  }
-  if(!onRoofDeck(drv)&&!drv.aboard)
-    return '⑦司機先下堆高機（Z）走到屋頂牆下方勾索點，水鬼在屋頂選「魚叉勾索」點司機，放下勾索把他拉上屋頂。';
-  if(!m.key) return '還缺直升機鑰匙——間諜易容套話騙守衛取得。';
+    return '⑤工兵（4）鑽低矮岩縫進機庫洞廳（會自動蹲伏），選「操作機關」點機關台從裡面開大門。';
+  if(!m.ropes.vent)
+    return '⑥直升機在機庫洞廳屋頂平台、沒有樓梯上屋頂——全員進洞廳後，水鬼（3）選「魚叉勾索」點屋頂透氣孔勾點，勾住透氣孔建立勾索繩。';
+  const notRoof=S.commandos.filter(c=>c.alive&&!c.aboard&&!onRoofDeck(c));
+  if(notRoof.length)
+    return '⑦透氣孔勾索繩已建立——還有 '+notRoof.map(c=>c.role).join('、')+
+      ' 未上屋頂，點屋頂平台地面爬勾索上去。';
   return '⑧全員點直升機上機（司機駕駛、鑰匙已取得）起飛逃走。';
 }
 function mechGuideInfo(){
   if(!S||S.mi!==6||!S.mech) return null;
   const m=S.mech, g=keyGuard('anchorGuard'), kg=keyGuard('heliKey');
-  const anc=anchorDef('cliff'), con=consoleDef('hangarGate'),
-        fk=forkliftDef('hangarLift');
+  const anc=anchorDef('cliff'), vent=anchorDef('vent'),
+        con=consoleDef('hangarGate');
   if(g&&g.alive&&g.stunned<=0)
     return {actor:'duke',stage:'mGuard',target:{x:g.x,y:g.y},
-      approach:{x:330,y:197},label:'勾點守衛',orderTypes:['attack'],
-      steps:'狙擊手到山谷開闊處（勾點正西方）狙殺高原邊緣的勾點守衛——守衛看守勾點，不先解決水鬼勾不了索'};
+      approach:{x:330,y:197},label:'探照燈守衛',orderTypes:['attack'],
+      steps:'狙擊手到山谷開闊處（勾點西南方）狙殺高原邊緣操作探照燈的守衛——探照燈往山谷掃描，守衛不倒下水鬼勾不了索；小心別走進光錐'};
   if(!m.ropes.cliff&&anc)
     return {actor:'fins',stage:'mRope',target:anc,approach:anc.approach,
       label:'峭壁勾點',orderTypes:['grappleAnchor'],
-      steps:'水鬼選「魚叉勾索」點峭壁勾點（或直接點勾點標記），走到峭壁腳下射出勾索建立攀爬繩'};
-  if(!m.ladderDown&&S.m.ladderWinch)
-    return {actor:'jack',stage:'mLadder',target:S.m.ladderWinch,
-      approach:{x:S.m.ladderWinch.x,y:S.m.ladderWinch.y},
-      label:'樓梯絞盤',orderTypes:['ladder','move'],
-      steps:'綠扁帽沿勾索繩爬上高原（點高原地面自動攀爬），再點樓梯絞盤放下樓梯，全員走樓梯上高原'};
+      steps:'探照燈已熄滅：水鬼選「魚叉勾索」點峭壁勾點（或直接點勾點標記），走到峭壁腳下射出勾索建立攀爬繩'};
+  const below=S.commandos.find(c=>c.alive&&!c.aboard&&c.x<476);
+  if(below)
+    return {actor:below.id,stage:'mCliff',target:{x:520,y:135},
+      approach:{x:520,y:135},label:'高原',orderTypes:['move'],
+      steps:'勾索繩全員都能爬：'+below.role+'點高原地面沿繩爬上高原，全員依序上來（沒有樓梯）'};
   if(!m.key&&kg)
     return {actor:'rene',stage:'mKey',target:{x:kg.x,y:kg.y},
       approach:{x:kg.x,y:kg.y+44},label:'鑰匙守衛',
@@ -2702,31 +2697,27 @@ function mechGuideInfo(){
   if(!m.consoles.hangarGate&&con)
     return {actor:'hancock',stage:'mConsole',target:con,
       approach:con.approach,label:'機關台',orderTypes:['console'],
-      steps:'工兵鑽過低矮岩縫進機庫（移動時自動蹲伏通過），選「操作機關」點機關台（或直接點機關台標記）從裡面開大門；大門開後隊員優先走大門'};
-  const fins=commandoById('fins'), drv=commandoById('brooklyn');
-  if(fk&&!onRoofDeck(fins)&&!fins.aboard)
-    return {actor:'brooklyn',stage:'mFork',target:fk,
-      approach:drv.onFork===fk.id?fk.stand:fk.operator,
-      label:'堆高機',orderTypes:['forkBoard','forkOp'],
-      steps:drv.onFork===fk.id
-        ?'司機已上堆高機：隊員（先水鬼）站上貨叉腳印站位（標籤「站這裡」）就緒後，司機按「堆高機升降」（V）送上屋頂，貨叉降回接下一人'
-        :'全員站著走大門進機庫；司機點堆高機走過去上車坐進駕駛座（上車後「堆高機升降」按鈕才啟用），隊員站上貨叉腳印站位，司機按升降逐一送上屋頂'};
-  if(S.m.ropePull&&!onRoofDeck(drv)&&!drv.aboard)
-    return {actor:'fins',stage:'mPull',target:S.m.ropePull,
-      approach:{x:S.m.ropePull.x,y:S.m.ropePull.y},label:'屋頂勾索點',
-      orderTypes:['grapplePull'],
-      steps:'司機走到機庫內屋頂牆下方的勾索點，水鬼在屋頂選「魚叉勾索」點司機，放索把他拉上屋頂'};
+      steps:'工兵鑽過低矮岩縫進機庫洞廳（移動時自動蹲伏通過），選「操作機關」點機關台（或直接點機關台標記）從裡面開大門；大門開後隊員優先走大門'};
+  if(!m.ropes.vent&&vent)
+    return {actor:'fins',stage:'mVent',target:vent,approach:vent.approach,
+      label:'屋頂透氣孔勾點',orderTypes:['grappleAnchor'],
+      steps:'全員進機庫洞廳後，水鬼選「魚叉勾索」點屋頂透氣孔勾點（或直接點透氣孔標記），勾住透氣孔建立勾索繩——沒有樓梯上屋頂'};
+  const notRoof=S.commandos.find(c=>c.alive&&!c.aboard&&!onRoofDeck(c));
+  if(notRoof)
+    return {actor:notRoof.id,stage:'mRoof',target:{x:880,y:140},
+      approach:{x:880,y:140},label:'屋頂平台',orderTypes:['move'],
+      steps:'透氣孔勾索繩全員都能爬：'+notRoof.role+'點屋頂平台地面，沿勾索爬上機庫洞廳屋頂平台'};
   const primary=S.commandos[S.primary];
   if(primary&&!primary.aboard&&S.vehicle)
     return {actor:primary.id,stage:'mBoard',target:S.vehicle,
       approach:{x:S.vehicle.x,y:S.vehicle.y+52},label:'直升機',
-      orderTypes:['board'],steps:'全員在屋頂點直升機上機，司機駕駛、鑰匙齊全後自動起飛'};
+      orderTypes:['board'],steps:'全員在屋頂平台點直升機上機，司機駕駛、鑰匙齊全後自動起飛'};
   return null;
 }
 function grantMechKey(how){
   if(!S||!S.mech||S.mech.key) return;
   S.mech.key=true;
-  addLog('取得直升機鑰匙（'+how+'）——全員上屋頂後可啟動直升機。','good');
+  addLog('取得直升機鑰匙（'+how+'）——全員爬勾索上屋頂平台後可啟動直升機。','good');
   const rene=commandoById('rene');
   if(rene) floater(rene.x,rene.y-30,'直升機鑰匙','#f0d27a');
   sfx.good(); setHint(mechStageHint());
@@ -5967,8 +5958,8 @@ function updateCommando(c,dt){
     if(!a||S.mech.ropes[a.id]){ finish(); return; }
     const g=a.guardTag?keyGuard(a.guardTag):null;
     if(g&&g.alive&&g.stunned<=0){
-      addLog('勾點有人看守——先由狙擊手（2）殺掉守衛，水鬼才能勾索。','warn');
-      floater(a.x,a.y-30,'守衛看守勾點','#e07a5a'); sfx.bad(); finish(); return; }
+      addLog('探照燈守衛看守勾點——先由狙擊手（2）狙殺守衛讓探照燈熄滅，水鬼才能勾索。','warn');
+      floater(a.x,a.y-30,'探照燈看守勾點','#e07a5a'); sfx.bad(); finish(); return; }
     const d=Math.hypot(c.x-a.x,c.y-a.y);
     if(d<=175&&!losBlocked(c.x,c.y,a.x,a.y)){
       c.angle=lerpAng(c.angle,Math.atan2(a.y-c.y,a.x-c.x),dt*12);
@@ -5977,7 +5968,8 @@ function updateCommando(c,dt){
         S.tracers.push({x1:c.x,y1:c.y,x2:a.x,y2:a.y,t:0,color:'#bfe3ea',w:2});
         burst(a.x,a.y,'#c9a86a',10); sfx.good();
         floater(a.x,a.y-32,'勾索攀爬繩已建立','#b7d18a');
-        addLog('水鬼魚叉勾住'+a.label+'，建立攀爬繩——綠扁帽可沿繩爬上。','good');
+        addLog('水鬼魚叉勾住'+a.label+'，建立攀爬繩——全員都能沿繩爬'+
+          (a.id==='vent'?'上屋頂平台':'上高原')+'。','good');
         setHint(mechStageHint());
         if(typeof queueSave==='function') queueSave();
         finish(); }
@@ -6043,7 +6035,7 @@ function updateCommando(c,dt){
       if(c.channel>=2.2){ c.channel=0; S.mech.consoles[con.id]=true;
         burst(con.x,con.y,'#f2c96e',14); sfx.good();
         floater(con.x,con.y-34,'大門已開啟','#b7d18a');
-        addLog('工兵操作機關台——機庫大門從裡面開啟，堆高機電源解鎖。隊員站著走入即可，不用再蹲伏鑽洞。','good');
+        addLog('工兵操作機關台——機庫大門從裡面開啟。隊員站著走入洞廳即可，不用再蹲伏鑽洞。','good');
         setHint(mechStageHint());
         if(typeof queueSave==='function') queueSave();
         finish(); }
@@ -6624,8 +6616,16 @@ function updateEnemy(e,dt){
       e.wait=1.1+Math.random()*1.4; } }
   else { e.wp=(e.wp+1)%e.path.length; e.wait=1.2; }
 }
+/* 探照燈是否運作：有 guardTag 的探照燈由守衛操作，守衛被
+   狙殺／擊暈後熄滅停掃（第 7 關高原探照燈哨） */
+function searchlightActive(s){
+  if(!s.guardTag) return true;
+  const g=keyGuard(s.guardTag);
+  return !!(g&&g.alive&&g.stunned<=0);
+}
 function updateSearchlights(dt){
   for(const s of S.searchlights){
+    if(!searchlightActive(s)){ s.detect=Math.max(0,s.detect-dt*0.3); continue; }
     s.angle=s.base+Math.sin(S.time*s.speed)*s.sweep;
     let seen=null, seenExposure=0;
     for(const c of S.commandos){
@@ -6712,13 +6712,11 @@ function checkObjectives(){
     const g=keyGuard('anchorGuard'), mm=S.mech||{};
     set('mGuard',!!(g&&(!g.alive||g.stunned>0)));
     set('mRope',!!(mm.ropes&&mm.ropes.cliff));
-    set('mLadder',!!mm.ladderDown);
+    set('mCliff',S.commandos.every(c=>!c.alive||c.aboard||c.x>=476));
     set('mKey',!!mm.key);
     set('mGate',!!(mm.consoles&&mm.consoles.hangarGate));
-    set('mRoof',S.commandos.some(c=>c.id!=='brooklyn'&&c.alive&&
-      (c.aboard||onRoofDeck(c))));
-    set('mPull',!!(commandoById('brooklyn').aboard||
-      onRoofDeck(commandoById('brooklyn'))));
+    set('mVent',!!(mm.ropes&&mm.ropes.vent));
+    set('mRoof',S.commandos.every(c=>!c.alive||c.aboard||onRoofDeck(c)));
     const total=S.commandos.filter(c=>c.alive).length;
     set('board',total>0&&S.commandos.every(c=>!c.alive||c.aboard)&&
       !!(S.vehicle&&S.vehicle.driver));
@@ -7296,6 +7294,57 @@ function cliffHookRope(g,o){
     {x:ex-26,y:ry,z:6},{x:ex-36,y:ry+2,z:0.5},
     {x:ex-46,y:ry+5,z:0}], [1,0], cliffPlate(o));
 }
+/* 屋頂透氣孔實體（第 7 關機庫洞廳屋頂平台南緣）：法蘭底座＋
+   圓筒通風管＋百葉環＋錐形雨帽，南側固定板鐵環是水鬼勾索
+   勾點；勾繩建立後麻繩從鐵環垂進洞廳，全員爬繩上屋頂。
+   a = vent anchor；繪圖高度讀高原地面，與判定同一位置。 */
+function drawVentStack(g,a){
+  const gz=tierZAt(a.x,a.y);
+  const cv=castVec(30), bp=proj(a.x,a.y,gz);
+  shadowEllipse(g,bp[0]+cv[0],bp[1]+cv[1],24,8,'rgba(10,18,34,.45)');
+  /* 法蘭底座 */
+  extrudeQuad(g,baseQuadRect({x:a.x-19,y:a.y-15,w:38,h:30},gz),5,'#4c5548',
+    {},{topHex:'#5d6a58'});
+  for(const bx of [-14,14]) for(const by of [-10,10]){
+    const q=proj(a.x+bx,a.y+by,gz+5);
+    g.fillStyle='#c8d2da'; g.beginPath(); g.arc(q[0],q[1],1.9,0,7);
+    g.fill(); cut(g,1);
+  }
+  /* 通風管身＋百葉環 */
+  facetCylinder(g,a.x,a.y,13,26,'#6a7264',
+    {z0:gz+5,seg:14,bands:[0.34,0.62],topHex:'#454d42'});
+  /* 錐形雨帽（支柱＋傘面） */
+  for(const ang of [0.6,2.4,4.2]){
+    const q0=proj(a.x+Math.cos(ang)*10,a.y+Math.sin(ang)*10,gz+31);
+    const q1=proj(a.x+Math.cos(ang)*15,a.y+Math.sin(ang)*15,gz+39);
+    g.strokeStyle=INK; g.lineWidth=3.4; g.lineCap='round';
+    g.beginPath(); g.moveTo(q0[0],q0[1]); g.lineTo(q1[0],q1[1]); g.stroke();
+    g.strokeStyle='#59616a'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(q0[0],q0[1]); g.lineTo(q1[0],q1[1]); g.stroke();
+  }
+  const capC=proj(a.x,a.y,gz+40), apex=proj(a.x,a.y,gz+50);
+  g.fillStyle='#525c4e'; g.beginPath();
+  g.ellipse(capC[0],capC[1],19,19*TILT,0,0,7); g.fill(); cut(g,1.8);
+  g.fillStyle='#626e5c'; g.beginPath();
+  g.moveTo(capC[0]-19,capC[1]);
+  g.quadraticCurveTo(capC[0],apex[1]-4,capC[0]+19,capC[1]);
+  g.quadraticCurveTo(capC[0],capC[1]+19*TILT*0.55,capC[0]-19,capC[1]);
+  g.closePath(); g.fill(); cut(g,1.6);
+  g.fillStyle='#39414a'; g.beginPath();
+  g.arc(apex[0],apex[1]+2,2.6,0,7); g.fill(); cut(g,1.1);
+  /* 南側固定板＋鐵環（勾點本體，勾前勾後同一實體） */
+  anchorPlate(g,{x:a.x,y:a.y+15,z:gz+16},[0,-1]);
+}
+/* 透氣孔勾繩：鐵勾穿過透氣孔南側鐵環，麻繩垂進洞廳落地 */
+function ventHookRope(g,o){
+  const a=anchorDef('vent'); if(!a) return;
+  const gz=tierZAt(a.x,a.y), cx=o.x+o.w/2;
+  hookRope(g,[
+    {x:a.x,y:a.y+16,z:gz+17},{x:cx,y:o.y+o.h-4,z:gz+11},
+    {x:cx,y:o.y+o.h+16,z:gz+4},{x:cx+5,y:o.y+o.h+30,z:gz+0.5},
+    {x:cx+12,y:o.y+o.h+38,z:gz}], [0,-1],
+    {x:a.x,y:a.y+15,z:gz+16});
+}
 /* ---------- 樓梯絞盤實體（結構照 Chen 的 3D 參考模型：長方形
    底座板＋四角螺栓腳座、兩側 A 字支架、中央捲筒＋兩片大法蘭
    盤、側邊曲柄搖臂＋木握把；銅色僅結構參考，配色維持二戰軍用
@@ -7598,8 +7647,9 @@ function buildTerrain(){
     g.strokeStyle='rgba(226,238,250,.28)'; g.lineWidth=2.4;
     g.beginPath(); g.moveTo(pl.x+2,0); g.lineTo(pl.x+2,H); g.stroke();
   }
-  /* 山洞機庫屋頂停機坪： raised printed deck north of the hangar,
-     helipad ring + broken rope-ladder scar on the south parapet */
+  /* 機庫洞廳屋頂平台：raised printed deck north of the hangar
+     hall, helipad ring + H marking (heli parks here; the only
+     way up is the vent grapple rope, no stairs) */
   if(m.roofDeck){
     const rd=m.roofDeck;
     g.fillStyle='#4e4a3e'; g.fillRect(rd.x,rd.y,rd.w,rd.h);
@@ -9100,10 +9150,20 @@ function drawObstacle(g,o){
     paperTag(g,lp[0],lp[1],'水管橋 · 綠扁帽攀爬',
       {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='climbgate'&&o.mechGate&&!mechOpen(o.mechGate)){
-    /* 未開啟的缺口是封閉峭壁面。北側勾點：頂緣固定板＋鐵環
-       等水鬼魚叉勾住；南側樓梯缺口：收起的樓梯斜靠高原邊、
-       鋼索吊住（與勾點分開，互不重疊）。放下中也走這裡。 */
+    /* 未開啟的缺口是封閉面。峭壁勾點：頂緣固定板＋鐵環等水鬼
+       魚叉勾住（探照燈守衛看守中標籤會寫明）；透氣孔缺口：
+       屋頂平台隔牆的封閉岩段，透氣孔實體在標記層繪製，
+       殼層覆蓋時不透視。 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    if(o.mechGate==='rope:vent'){
+      if(shellCovered(cx,cy)) return;
+      extrudeQuad(g,baseQuadRect(o,tierZAt(cx,cy)),34,th.rock||'#6a6258',
+        {front:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
+           g2.fillRect(x,y+h*0.4,w,h*0.18);
+           g2.fillStyle='rgba(240,248,255,.4)'; g2.fillRect(x,y,w,2.4); }},
+        {topHex:'#646c66'});
+      return;
+    }
     extrudeQuad(g,baseQuad(o),42,th.rock||'#6a6258',
       {front:(g2,x,y,w,h)=>{ g2.fillStyle='rgba(16,20,28,.3)';
          g2.fillRect(x,y+h*0.4,w,h*0.18);
@@ -9121,8 +9181,12 @@ function drawObstacle(g,o){
     }else{
       anchorPlate(g,cliffPlate(o),[1,0]);
       const lp=proj(cx-16,cy-26,46);
-      paperTag(g,lp[0],lp[1],'峭壁勾點 · 水鬼勾索',
-        {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:60,cat:'interact',wx:cx,wy:cy});
+      const gk=keyGuard('anchorGuard');
+      const guarded=gk&&gk.alive&&gk.stunned<=0;
+      paperTag(g,lp[0],lp[1],
+        guarded?'峭壁勾點 · 探照燈看守':'峭壁勾點 · 水鬼勾索',
+        {size:11.5,bg:guarded?'#e8c8b8':'#e6cf8e',
+         stripe:guarded?'#b03a28':'#8a6d2f',prio:60,cat:'interact',wx:cx,wy:cy});
     }
   }else if(o.type==='climbgate'&&o.mechGate==='ladder'&&S.mech&&S.mech.ladderDown){
     /* 樓梯放下後：木樓梯跨峭壁缺口，全員可走 */
@@ -9161,18 +9225,26 @@ function drawObstacle(g,o){
         {size:11.5,bg:'#cfe3b8',stripe:'#5c8a44',prio:50,cat:'interact',wx:cx,wy:cy});
     }
   }else if(o.type==='climbgate'){
-    /* 魚叉勾繩已建立：三爪鐵勾咬住高原頂緣、粗麻繩沿峭壁面垂下
-       （參考圖造型）；虛線範圍＝判定攀爬區 */
+    /* 魚叉勾繩已建立：三爪鐵勾咬住固定板鐵環、粗麻繩垂下
+       （峭壁沿壁面垂到谷底／透氣孔垂進洞廳）；虛線範圍＝
+       判定攀爬區，全員都能爬 */
     const cx=o.x+o.w/2, cy=o.y+o.h/2;
+    if(o.mechGate==='rope:vent'&&shellCovered(cx,cy)) return;
     const quad=[[o.x,o.y+o.h],[o.x+o.w,o.y+o.h],[o.x+o.w,o.y],[o.x,o.y]]
       .map(q=>proj(q[0],q[1],tierZAt(q[0],q[1])));
     quadPath(g,quad);
     g.fillStyle='rgba(240,210,122,.14)'; g.fill();
     g.strokeStyle='rgba(240,210,122,.75)'; g.lineWidth=1.2;
     g.setLineDash([5,4]); g.stroke(); g.setLineDash([]);
-    cliffHookRope(g,o);   /* 勾索在北側缺口，與南側樓梯分開 */
-    const lp=proj(cx-16,cy-26,46);
-    paperTag(g,lp[0],lp[1],o.mechGate?'勾索繩 · 綠扁帽爬上':(o.label||'攀爬點').split(' · ')[0],{size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:56,cat:'interact',wx:cx,wy:cy});
+    if(o.mechGate==='rope:vent') ventHookRope(g,o);
+    else cliffHookRope(g,o);
+    const lp=o.mechGate==='rope:vent'
+      ?proj(cx,cy,tierZAt(cx,cy)+58):proj(cx-16,cy-26,46);
+    paperTag(g,lp[0],lp[1],
+      o.mechGate==='rope:vent'?'透氣孔勾索繩 · 全員上屋頂'
+      :o.mechGate?'勾索繩 · 全員爬上高原'
+      :(o.label||'攀爬點').split(' · ')[0],
+      {size:11.5,bg:'#cfe3b8',stripe:'#5c8a44',prio:56,cat:'interact',wx:cx,wy:cy});
   }else if(o.type==='lowgate'){
     /* low crawl tunnel: dashed judged extent, low rock arch at the
        mouth and ceiling beams over the tunnel — standing height
@@ -12024,6 +12096,23 @@ function drawCone(g,x,y,angle,fov,range,fill,edge,holder,elevated){
     g.beginPath(); g.moveTo(x,y); g.lineTo(foldPts[i][0],foldPts[i][1]); g.stroke();
   }
 }
+/* cone fan with per-point ground height (mission 7 plateau:
+   the searchlight / guard on the plateau edge sweeps the valley
+   below — a single groundShift would float the whole fan at
+   plateau height and hide it behind the cliff face) */
+function drawConeGz(g,x,y,angle,fov,range,fill,edge,elevated){
+  const vis=visibilityPolygon(x,y,angle,fov,range,elevated);
+  const o=gzPt(x,y);
+  g.beginPath(); g.moveTo(o[0],o[1]);
+  for(const pt of vis.tall){ const q=gzPt(pt[0],pt[1]); g.lineTo(q[0],q[1]); }
+  g.closePath(); g.fillStyle=fill; g.fill();
+  g.strokeStyle=edge; g.lineWidth=1.1; g.stroke();
+  g.strokeStyle='rgba(255,240,200,.22)'; g.lineWidth=0.9;
+  for(let i=3;i<vis.tall.length-2;i+=5){
+    const q=gzPt(vis.tall[i][0],vis.tall[i][1]);
+    g.beginPath(); g.moveTo(o[0],o[1]); g.lineTo(q[0],q[1]); g.stroke();
+  }
+}
 function hpStrip(g,x,y,w,frac,color){
   g.fillStyle=CREAM; g.fillRect(x-w/2,y,w,6.4);
   g.strokeStyle=INK; g.lineWidth=1.2; g.strokeRect(x-w/2,y,w,6.4);
@@ -12269,22 +12358,37 @@ function render(now){
       const range=e.vision*DIFF[S.diff].vision, d=e.detect;
       if(!vis(e.x,e.y,range+50)) continue;
       const alert=e.state==='alert';
-      groundShift(g,unitZ(e));
-      drawCone(g,e.x,e.y,e.angle,e.fov,range,
-        alert?'rgba(224,84,50,.44)':d>0.32?'rgba(240,158,62,.42)':'rgba(246,205,110,.38)',
-        alert?'rgba(230,90,55,.9)':d>0.32?'rgba(230,150,60,.85)':'rgba(230,190,90,.8)',
-        e,false);
-      g.restore();
+      if(S.m.plateau){
+        drawConeGz(g,e.x,e.y,e.angle,e.fov,range,
+          alert?'rgba(224,84,50,.44)':d>0.32?'rgba(240,158,62,.42)':'rgba(246,205,110,.38)',
+          alert?'rgba(230,90,55,.9)':d>0.32?'rgba(230,150,60,.85)':'rgba(230,190,90,.8)',
+          false);
+      }else{
+        groundShift(g,unitZ(e));
+        drawCone(g,e.x,e.y,e.angle,e.fov,range,
+          alert?'rgba(224,84,50,.44)':d>0.32?'rgba(240,158,62,.42)':'rgba(246,205,110,.38)',
+          alert?'rgba(230,90,55,.9)':d>0.32?'rgba(230,150,60,.85)':'rgba(230,190,90,.8)',
+          e,false);
+        g.restore();
+      }
     }
   }
   /* searchlight tissue (lamp card drawn upright later) */
   for(const s of S.searchlights){
+    if(!searchlightActive(s)) continue;   /* 守衛倒下：探照燈熄滅 */
     if(!vis(s.x,s.y,310)||!floorVisibleAt(s.x,s.y)) continue;
-    groundShift(g,tierZAt(s.x,s.y));
-    drawCone(g,s.x,s.y,s.angle,0.6,255,
-      s.detect>0.3?'rgba(246,196,120,.48)':'rgba(252,242,200,.45)',
-      'rgba(230,190,90,.85)',s,true);
-    g.restore();
+    if(S.m.plateau){
+      /* plateau searchlight sweeping the valley below */
+      drawConeGz(g,s.x,s.y,s.angle,0.6,255,
+        s.detect>0.3?'rgba(246,196,120,.55)':'rgba(252,242,200,.52)',
+        'rgba(230,190,90,.9)',true);
+    }else{
+      groundShift(g,tierZAt(s.x,s.y));
+      drawCone(g,s.x,s.y,s.angle,0.6,255,
+        s.detect>0.3?'rgba(246,196,120,.48)':'rgba(252,242,200,.45)',
+        'rgba(230,190,90,.85)',s,true);
+      g.restore();
+    }
   }
   /* footstep noise + enemy hearing, on the ground plane so the circles
      project as correct ellipses at any azimuth/pitch. Radii drawn are
@@ -13137,18 +13241,40 @@ function render(now){
     d.fn();
     alphaCap=1; g.restore();
   }
-  /* searchlight lamp on its mount post (deck / tower top) */
+  /* searchlight lamp on its mount post (deck / tower top);
+     guard-operated lamp (mission 7 plateau) goes dark when the
+     operator is sniped — drawn as a cold lamp + tag either way */
   for(const s of S.searchlights){
-    if(!vis(s.x,s.y,80)||!floorVisibleAt(s.x,s.y))continue;
+    if(!vis(s.x,s.y,110)||!floorVisibleAt(s.x,s.y))continue;
+    const on=searchlightActive(s);
     const zb=tierZAt(s.x,s.y), p=proj(s.x,s.y,zb+(s.z||48));
     const pb=proj(s.x,s.y,zb);
-    g.strokeStyle=INK; g.lineWidth=5; g.lineCap='round';
-    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(p[0],p[1]); g.stroke();
-    g.strokeStyle='#4a5058'; g.lineWidth=3;
-    g.beginPath(); g.moveTo(pb[0],pb[1]); g.lineTo(p[0],p[1]); g.stroke();
-    g.fillStyle='#f7efd2'; g.beginPath(); g.arc(p[0],p[1],8,0,7); g.fill(); cut(g,1.7);
-    g.fillStyle='#f2c96e'; g.beginPath(); g.arc(p[0],p[1],4.6,0,7); g.fill();
-    lipLine(g,p[0]-5,p[1]-5.6,p[0]+1,p[1]-7.4);
+    /* tripod mount */
+    g.strokeStyle=INK; g.lineWidth=4.4; g.lineCap='round';
+    for(const dx of [-9,0,9]){
+      g.beginPath(); g.moveTo(pb[0]+dx,pb[1]+2); g.lineTo(p[0],p[1]+3); g.stroke();
+    }
+    g.strokeStyle='#4a5058'; g.lineWidth=2.6;
+    for(const dx of [-9,0,9]){
+      g.beginPath(); g.moveTo(pb[0]+dx,pb[1]+2); g.lineTo(p[0],p[1]+3); g.stroke();
+    }
+    /* lamp drum aimed along the sweep direction */
+    const la=screenAng(s.angle);
+    g.save(); g.translate(p[0],p[1]); g.rotate(la);
+    g.fillStyle='#39414a'; g.beginPath();
+    g.roundRect(-9,-8,17,16,3); g.fill(); cut(g,1.7);
+    g.fillStyle=on?'#f7efd2':'#5a6068'; g.beginPath();
+    g.ellipse(8,0,3.6,7,0,0,7); g.fill(); cut(g,1.4);
+    if(on){ g.fillStyle='#f2c96e'; g.beginPath();
+      g.ellipse(8.6,0,2,4.4,0,0,7); g.fill();
+      g.fillStyle='rgba(252,242,200,.35)'; g.beginPath();
+      g.ellipse(11,0,5.5,9.5,0,0,7); g.fill(); }
+    g.restore();
+    if(s.guardTag)
+      paperTag(g,p[0],p[1]-24,on?'探照燈 · 守衛操作中':'探照燈 · 已熄滅',
+        {size:11.5,bg:on?'#e8c8b8':'#cfe3b8',
+         stripe:on?'#b03a28':'#5c8a44',prio:60,cat:'interact',
+         wx:s.x,wy:s.y});
   }
   /* extraction pennant flags + tag, upright at any azimuth;
      撤離區在屋頂殼層下（機庫屋頂）且無人室內時一併隱藏 */
@@ -13315,7 +13441,7 @@ function render(now){
     g.restore();
     paperTag(g,p[0],p[1]+24,it.label,{size:11.5,stripe:'#5c8a44',prio:64,cat:'interact',wx:it.x,wy:it.y});
   }
-  /* 通用機關標記：勾點／絞盤／機關台／堆高機／勾索點／斷索梯／鑰匙守衛 */
+  /* 通用機關標記：勾點（峭壁／透氣孔）／機關台／鑰匙守衛（絞盤／堆高機／勾索點為通用機制，本關未佈置） */
   if(S.mech&&(S.m.anchors||S.m.consoles||S.m.forklifts)){
     const pulse=(x,y,z,color)=>{
       const p=proj(x,y,(z||0)+tierZAt(x,y));
@@ -13323,8 +13449,21 @@ function render(now){
       return p;
     };
     for(const a of (S.m.anchors||[])){
-      if(S.mech.ropes[a.id]||!vis(a.x,a.y,90)) continue;
+      if(!vis(a.x,a.y,120)) continue;
       if(shellCovered(a.x,a.y)) continue;
+      if(a.vent){
+        /* 屋頂透氣孔實體常駐（勾繩建立後繩子在缺口繪製） */
+        drawVentStack(g,a);
+        if(!S.mech.ropes[a.id]){
+          pulse(a.x,a.y+16,16,'rgba(240,192,64,.95)');
+          const vp=proj(a.x,a.y,tierZAt(a.x,a.y)+62);
+          paperTag(g,vp[0],vp[1],'屋頂透氣孔 · 水鬼勾索',
+            {size:11.5,bg:'#e6cf8e',stripe:'#8a6d2f',prio:62,
+             cat:'interact',wx:a.x,wy:a.y});
+        }
+        continue;
+      }
+      if(S.mech.ropes[a.id]) continue;
       const gk=a.guardTag?keyGuard(a.guardTag):null;
       const guarded=gk&&gk.alive&&gk.stunned<=0;
       pulse(a.x,a.y,2,guarded?'rgba(224,90,58,.95)':'rgba(240,192,64,.95)');
@@ -13808,7 +13947,7 @@ function render(now){
     if(S.m.roofDeck&&vis(S.m.roofDeck.x+80,S.m.roofDeck.y+24,160)&&
        !shellCovered(S.m.roofDeck.x+80,S.m.roofDeck.y+24)){
       const rd=S.m.roofDeck, p=proj(rd.x+86,rd.y+22,tierZAt(rd.x+86,rd.y+22));
-      paperTag(g,p[0],p[1],'山洞機庫屋頂',
+      paperTag(g,p[0],p[1],'機庫洞廳屋頂平台',
         {size:12,stripe:'#5d7a94',prio:40,wx:rd.x+86,wy:rd.y+22});
     }
   }
@@ -14483,9 +14622,9 @@ function selectCommando(i,add){
     S.floorManual=null; S.floorManualBase=null;
   }
   const tips={
-    jack:'<b>綠扁帽：</b>匕首無聲刺殺、拳擊擊暈、投石誘敵；可攀爬低牆與勾索繩，爬上高原放下樓梯；搬屍先選屍體再選放置點。',
+    jack:'<b>綠扁帽：</b>匕首無聲刺殺、拳擊擊暈、投石誘敵；可攀爬低牆，爬勾索繩最快；搬屍先選屍體再選放置點。',
     duke:'<b>狙擊手：</b>點敵人進行遠程狙擊（彈藥有限）；「觀測敵情」揭露巡邏路線。',
-    fins:'<b>水鬼：</b>入水自動俯臥游泳，水中按 C 蹲伏＝潛水（更快、無聲）。魚叉無聲射殺；「魚叉勾索」點勾點建攀爬繩、點物品勾回、屋頂點下方隊友放索拉人。',
+    fins:'<b>水鬼：</b>入水自動俯臥游泳，水中按 C 蹲伏＝潛水（更快、無聲）。魚叉無聲射殺；「魚叉勾索」點勾點建攀爬繩（建好後全員都能爬）、點物品勾回。',
     hancock:'<b>工兵：</b>安裝炸藥、拆地雷、投手榴彈；「操作機關」點機關台／電腦開門解鎖。移動慢，注意掩護。',
     brooklyn:'<b>司機：</b>機槍聲響巨大；點吉普上車駕駛；堆高機比照載具先點車上車，「堆高機升降」上車後才啟用，隊員站上貨叉腳印站位後按升降送上高處。',
     rene:'<b>間諜：</b>先易容再混入據點；套話引開守衛、騙取鑰匙；搬屍先選屍體、再選放置地點。'
@@ -15240,7 +15379,7 @@ function activateAbility(c,ab){
     }
     if(ab.id==='grapple'){
       aimWorld={x:c.x+Math.cos(c.angle)*95,y:c.y+Math.sin(c.angle)*95};
-      setHint('<b>魚叉勾索：</b>點<b>勾點標記</b>建立攀爬繩；點<b>物品</b>勾回入手；水鬼在屋頂時點<b>下方隊友</b>放索拉人上來。虛線圈是勾索射程 175，綠＝可勾、紅＝太遠、橘線打叉＝視線被擋（水鬼會自動走到射程內）。（Esc／右鍵取消）');
+      setHint('<b>魚叉勾索：</b>點<b>勾點標記</b>（峭壁勾點／屋頂透氣孔）建立攀爬繩，建好後全員都能爬；點<b>物品</b>勾回入手。虛線圈是勾索射程 175，綠＝可勾、紅＝太遠、橘線打叉＝視線被擋（水鬼會自動走到射程內）。（Esc／右鍵取消）');
       refreshSelPanel(true); return;
     }
     if(ab.id==='console'){
@@ -15381,26 +15520,23 @@ function resolvePending(wx,wy,shift,sx,sy){
     if(anc){
       const g=anc.guardTag?keyGuard(anc.guardTag):null;
       if(g&&g.alive&&g.stunned<=0){
-        setHint('<b>'+anc.label+'有人看守</b>——先由狙擊手（2）殺掉勾點守衛，水鬼才能勾索建繩。');
+        setHint('<b>'+anc.label+'有探照燈看守</b>——先由狙擊手（2）狙殺操作探照燈的守衛讓燈熄滅，水鬼才能勾索建繩。');
         addLog('勾點守衛未解決，水鬼無法勾索。','warn'); sfx.bad(); return; }
-      if(S.mech.ropes[anc.id]){ setHint('勾索攀爬繩已建立，綠扁帽可沿繩爬上。'); return; }
+      if(S.mech.ropes[anc.id]){ setHint('勾索攀爬繩已建立，全員都能沿繩爬。'); return; }
       giveOrder(c,{type:'grappleAnchor',anchorId:anc.id},shift);
-      setHint('<b>魚叉勾索：</b>水鬼前往峭壁腳下勾住勾點建立攀爬繩。');
+      setHint('<b>魚叉勾索：</b>水鬼前往勾住'+anc.label+'建立攀爬繩，全員都能爬。');
       sfx.order(); return;
     }
     const mate=(gBest&&gBest[0]==='mate')?mateH.o:null;
     if(mate&&mate.idx!==c.idx){
-      if(!onRoofDeck(c)){
-        setHint('<b>勾索拉人：</b>水鬼要先在高處（屋頂勾索點）才能放索拉隊友上來。先用堆高機送水鬼上屋頂。');
-        sfx.bad(); return; }
-      giveOrder(c,{type:'grapplePull',targetIdx:mate.idx},shift);
-      setHint('<b>勾索拉人：</b>水鬼到屋頂勾索點放索，把'+mate.role+'拉上來（'+mate.role+'先走到牆下方勾索點）。');
-      sfx.order(); return;
+      setHint('<b>勾索繩全員都能爬</b>——不用拉人：選'+mate.role+
+        '點高處地面，他會自己沿勾索繩爬上來。'+mechStageHint());
+      sfx.bad(); return;
     }
     const it=(gBest&&gBest[0]==='item')?itH.o:null;
     if(it){ giveOrder(c,{type:'grappleItem',itemId:it.id},shift);
       setHint('<b>魚叉勾索：</b>水鬼勾取'+it.label+'拉回入手。'); sfx.order(); return; }
-    setHint('<b>魚叉勾索：</b>未點中目標——點勾點標記／物品／下方隊友。'); sfx.bad(); return;
+    setHint('<b>魚叉勾索：</b>未點中目標——點勾點標記（峭壁／透氣孔）／物品。'); sfx.bad(); return;
   }
   if(kind==='console'){
     S.pendingAbility=null; refreshSelPanel(true);
@@ -15630,14 +15766,14 @@ function handleTap(wx,wy,shift,rightBtn,sx,sy){
       const g=ancHit.guardTag?keyGuard(ancHit.guardTag):null;
       if(g&&g.alive&&g.stunned<=0){
         selectCommando(commandoById('duke').idx,false);
-        setHint('<b>'+ancHit.label+'有人看守</b>——已選狙擊手（2），點守衛狙殺後水鬼才能勾索。'+mechStageHint());
+        setHint('<b>'+ancHit.label+'有探照燈看守</b>——已選狙擊手（2），點探照燈守衛狙殺讓燈熄滅後，水鬼才能勾索。'+mechStageHint());
         sfx.bad(); return;
       }
       if(S.mech.ropes[ancHit.id]){
-        setHint('勾索攀爬繩已建立——綠扁帽（1）點高原地面沿繩爬上，再放下樓梯。'); return; }
+        setHint('勾索攀爬繩已建立——全員都能爬，點高處地面沿繩上去。'+mechStageHint()); return; }
       selectCommando(fins.idx,false);
       giveOrder(fins,{type:'grappleAnchor',anchorId:ancHit.id},shift);
-      setHint('<b>魚叉勾索：</b>水鬼前往勾住'+ancHit.label+'建立攀爬繩。');
+      setHint('<b>魚叉勾索：</b>水鬼前往勾住'+ancHit.label+'建立攀爬繩，全員都能爬。');
       sfx.order(); return;
     }
     if(S.m.ladderWinch&&!S.mech.ladderDown&&mechHits[1]){
@@ -16075,7 +16211,7 @@ function updateInteriorTransition(rawDt){
         if(kind==='cave'){
           addLog('進入山洞——岩頂淡出，洞內一覽無遺。','good');
           setHint(S.mi===6
-            ?'<b>山洞機庫：</b>岩頂已淡出、鏡頭拉近。直升機停在機庫屋頂停機坪：司機上堆高機、隊員站貨叉站位送上屋頂，全員上機後自動起飛。低矮岩縫必須蹲伏，進洞廳才能起身；岩壁完全擋視線。'
+            ?'<b>機庫洞廳：</b>岩頂已淡出、鏡頭拉近。直升機停在洞廳屋頂平台、沒有樓梯上屋頂：水鬼勾住屋頂透氣孔建繩，全員爬勾索上屋頂上機。低矮岩縫必須蹲伏，進洞廳才能起身；岩壁完全擋視線。'
             :'<b>洞內：</b>岩頂與上層岩壁已淡出、鏡頭拉近。岩柱與岩隔完全擋視線，彈藥箱後方是死角；洞口與岩縫是真開口，視線可穿、岩壁照常擋。全員離開山洞後岩頂恢復、鏡頭拉遠；手動縮放/平移隨時可覆寫鏡頭。');
         }else if(kind==='fort'){
           addLog('進入堡壘——屋頂淡出，內院與房間一覽無遺。','good');
@@ -17154,6 +17290,21 @@ function applySave(d){
     S.mech.ropes=Object.assign({},d.mech.ropes||{});
     S.mech.ladderDown=!!d.mech.ladderDown;
     S.mech.ladderT=S.mech.ladderDown?1:0;
+    if(S.mi===6){
+      /* 精簡前存檔同步：樓梯絞盤／堆高機／屋頂拉人已移除——
+         清掉相關狀態與排隊指令，勾索繩只保留峭壁／透氣孔，
+         目標改以新流程狀態重新判定（checkObjectives） */
+      S.mech.ladderDown=false; S.mech.ladderT=0;
+      S.mech.ropes={cliff:!!S.mech.ropes.cliff,
+                    vent:!!S.mech.ropes.vent};
+      const deadOrder=o=>['ladder','forkBoard','forkOp','forkRide',
+        'grapplePull'].indexOf(o.type)>=0;
+      for(const sc of (d.commandos||[])){
+        sc.queue=(sc.queue||[]).filter(o=>!deadOrder(o));
+        sc.planQueue=(sc.planQueue||[]).filter(o=>!deadOrder(o));
+        sc.onFork=null; sc.forkReady=null;
+      }
+    }
     S.mech.consoles=Object.assign({},d.mech.consoles||{});
     S.mech.key=!!d.mech.key;
     S.mech.forkDriver=(typeof d.mech.forkDriver==='number'

@@ -1343,7 +1343,7 @@
    此常數，發現較新版本就跳「立即更新」橫幅——玩家不必再靠
    一直重新整理猜有沒有更新到。格式固定 YYYY-MM-DD HH:MM，
    字串比較即時間先後。 */
-const BUILD_VERSION = '2026-12-26 09:12';
+const BUILD_VERSION = '2026-12-26 09:29';
 const W = 1100, H = 700;
 const $ = id => document.getElementById(id);
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
@@ -6980,8 +6980,26 @@ function updateFx(dt){
 const canvas=$('game'), ctx=canvas.getContext('2d');
 let terrain=null, lamps=[];
 const INK='#1c2430', CREAM='#e2d7ba', LIP='rgba(198,222,246,.85)';
-function rgbOf(hex){ const n=parseInt(hex.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
-function shade(hex,f){ const c=rgbOf(hex).map(v=>clamp(Math.round(f>0?v+(255-v)*f:v*(1+f)),0,255));
+/* 顏色解析同時吃 #rrggbb 與 shade() 回傳的 rgb()/rgba()：
+   shade(shade(face,-0.06),f) 這類巢狀呼叫（岩坡面/殼層基座/
+   樹冠都這樣傳）以前 parseInt('gb(...)')=NaN，fillStyle 變成
+   rgb(NaN,NaN,NaN) 被 canvas 忽略、沿用上一筆深色——岩頂
+   大片純黑破圖的根源。解析失敗回退中灰，永遠不產生 NaN。 */
+function rgbOf(col){
+  if(typeof col==='string'){
+    if(col[0]==='#'){
+      const n=parseInt(col.slice(1),16);
+      if(Number.isFinite(n)) return [n>>16&255,n>>8&255,n&255];
+    }
+    const m=col.match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
+    if(m) return [clamp(Math.round(+m[1]),0,255),
+                  clamp(Math.round(+m[2]),0,255),
+                  clamp(Math.round(+m[3]),0,255)];
+  }
+  return [106,98,88];
+}
+function shade(hex,f){ f=clamp(f,-0.85,0.85);
+  const c=rgbOf(hex).map(v=>clamp(Math.round(f>0?v+(255-v)*f:v*(1+f)),0,255));
   return 'rgb('+c[0]+','+c[1]+','+c[2]+')'; }
 function alpha(hex,a){ const c=rgbOf(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
 function hash2(x,y){ let h=Math.sin(x*127.1+y*311.7)*43758.5453; return h-Math.floor(h); }
@@ -9541,18 +9559,49 @@ function rockFacet(g,pts,faceHex,zBase){
   if(nz<0){ nx=-nx; ny=-ny; nz=-nz; }
   const sd=a[0]*0.31+a[1]*0.73;
   quadPath(g,P);
-  g.fillStyle=shade(faceHex,faceShadeN(nx,ny)*0.95+nz*0.04+
-    (hash2(sd,3)-0.5)*0.14); g.fill();
+  /* 夜色岩層灰褐：西北月光依面法向明暗分明（西/北面亮、
+     東/南面暗但不至純黑），朝天面再提亮，面與面讀得出
+     稜線與坡向；每面帶一點礦物色差，不是一片死色 */
+  const lit=clamp(-0.10-0.36*nx+0.12*ny+0.14*nz+
+    (hash2(sd,3)-0.5)*0.14,-0.46,0.32);
+  g.fillStyle=shade(faceHex,lit); g.fill();
   cut(g,1.6);
-  /* 等高岩層線：沿坡面橫切，讀得出斜面不是平板 */
+  /* 等高岩層線＋岩層帶：沿坡面橫切，讀得出斜面不是平板 */
   g.save(); quadPath(g,P); g.clip();
-  g.strokeStyle='rgba(14,20,32,.20)'; g.lineWidth=1.4;
-  for(const t of [0.22,0.45,0.68]){
+  for(const t of [0.16,0.38,0.60,0.82]){
     const q1=[P[0][0]+(P[1][0]-P[0][0])*t,P[0][1]+(P[1][1]-P[0][1])*t];
     const q2=[P[0][0]+(P[2][0]-P[0][0])*t,P[0][1]+(P[2][1]-P[0][1])*t];
+    g.strokeStyle='rgba(226,238,250,.13)'; g.lineWidth=3.2;
+    g.beginPath(); g.moveTo(q1[0],q1[1]-1.6); g.lineTo(q2[0],q2[1]-1.6);
+    g.stroke();
+    g.strokeStyle='rgba(14,20,32,.30)'; g.lineWidth=1.5;
     g.beginPath(); g.moveTo(q1[0],q1[1]); g.lineTo(q2[0],q2[1]); g.stroke();
   }
+  /* 礦物斑點＋碎石屑：大三角面不讀成一張帳篷布 */
+  const bx=Math.min(P[0][0],P[1][0],P[2][0]),
+        by=Math.min(P[0][1],P[1][1],P[2][1]),
+        bw=Math.max(P[0][0],P[1][0],P[2][0])-bx,
+        bh=Math.max(P[0][1],P[1][1],P[2][1])-by;
+  for(let i=0;i<Math.min(90,bw*bh/900);i++){
+    g.fillStyle=hash2(sd,i+31)<0.5?'rgba(14,20,32,.20)'
+                                  :'rgba(226,238,250,.13)';
+    const sx=bx+hash2(sd,i+41)*bw, sy=by+hash2(sd,i+53)*bh;
+    g.beginPath();
+    g.ellipse(sx,sy,2+hash2(sd,i+67)*5,1.2+hash2(sd,i+71)*2.4,
+      hash2(sd,i+83)*1.2-0.6,0,7);
+    g.fill();
+  }
   g.restore();
+  /* 稜線月光邊：最高頂點連出的兩邊提亮，山脊輪廓跳出來 */
+  const hiI=pts.reduce((m,q,i)=>q[2]>pts[m][2]?i:m,0);
+  if(pts[hiI][2]>=54){
+    g.strokeStyle='rgba(198,222,246,.32)'; g.lineWidth=1.5;
+    g.lineCap='round'; g.beginPath();
+    for(const i of [0,1,2]) if(i!==hiI){
+      g.moveTo(P[hiI][0],P[hiI][1]); g.lineTo(P[i][0],P[i][1]);
+    }
+    g.stroke();
+  }
   const cen=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
   g.strokeStyle='rgba(14,20,32,.4)'; g.lineWidth=1.3; g.lineCap='round';
   for(let i=0;i<3;i++){
@@ -9565,13 +9614,13 @@ function rockFacet(g,pts,faceHex,zBase){
   }
   /* 積雪只落在高處（稜線附近） */
   const hi=pts.reduce((m,q,i)=>q[2]>pts[m][2]?i:m,0);
-  if(pts[hi][2]>=80){
+  if(pts[hi][2]>=72){
     const hp=P[hi];
-    g.fillStyle='rgba(238,248,255,.55)';
+    g.fillStyle='rgba(238,248,255,.42)';
     g.beginPath();
     g.moveTo(hp[0],hp[1]);
     for(const i of [0,1,2]) if(i!==hi)
-      g.lineTo(hp[0]+(P[i][0]-hp[0])*0.2,hp[1]+(P[i][1]-hp[1])*0.2);
+      g.lineTo(hp[0]+(P[i][0]-hp[0])*0.16,hp[1]+(P[i][1]-hp[1])*0.16);
     g.closePath(); g.fill();
   }
 }
@@ -9579,7 +9628,9 @@ function rockFacet(g,pts,faceHex,zBase){
    北側山體基座（massPoly 北半）＋坪緣到山體邊的岩坡＋混凝土
    坪板（圓圈+H 標記+邊燈），坪面高出洞廳地面 ROOF_Z；直升機
    停在坪上、透氣孔立在坪南緣，室外永遠可見、不隨岩頂淡出。 */
-function drawRoofPad(g){
+/* 北側山體基座：與殼層同屬山體，依一般深度排序（南面被
+   岩坡擋、北面擋岩坡都正確），不跟坪面綁同一層 */
+function drawRoofPadBase(g){
   const rd=S.m.roofDeck, inn=S.m.interior;
   if(!rd||!inn||!inn.massPoly) return;
   const gz=tierZAt(rd.x+rd.w/2,rd.y+rd.h/2);
@@ -9589,6 +9640,12 @@ function drawRoofPad(g){
   polyPrism(g,northPoly,gz,40,face,{
     sidePrint:rockStrataPrint(inn.x+11),
     topHex:shade(face,-0.04)});
+}
+function drawRoofPad(g){
+  const rd=S.m.roofDeck, inn=S.m.interior;
+  if(!rd||!inn||!inn.massPoly) return;
+  const gz=tierZAt(rd.x+rd.w/2,rd.y+rd.h/2);
+  const face=S.m.theme.rock||'#6a6258';
   /* 坪緣岩坡：坪面（z54）斜降到山體邊（z40），北/東/西三面 */
   const PP=rd.padPoly;
   const rim=[
@@ -9602,7 +9659,7 @@ function drawRoofPad(g){
   const order=rim.slice().sort((f1,f2)=>
     depthKey((f1[0][0]+f1[1][0]+f1[2][0])/3,(f1[0][1]+f1[1][1]+f1[2][1])/3)-
     depthKey((f2[0][0]+f2[1][0]+f2[2][0])/3,(f2[0][1]+f2[1][1]+f2[2][1])/3));
-  for(const f of order) rockFacet(g,f,shade(face,-0.06),gz);
+  for(const f of order) rockFacet(g,f,face,gz);
   /* 混凝土坪板 */
   polyPrism(g,PP,gz+40,14,'#4e4a3e',{
     sidePrint:(g2,x,y,w,h)=>{
@@ -9757,7 +9814,7 @@ function drawShell(g){
       facets.sort((f1,f2)=>
         depthKey((f1[0][0]+f1[1][0]+f1[2][0])/3,(f1[0][1]+f1[1][1]+f1[2][1])/3)-
         depthKey((f2[0][0]+f2[1][0]+f2[2][0])/3,(f2[0][1]+f2[1][1]+f2[2][1])/3));
-      for(const fc of facets) rockFacet(g,fc,shade(face,-0.06),0);
+      for(const fc of facets) rockFacet(g,fc,face,0);
       g.globalAlpha=(1-k*0.88)*alphaCap;
       const lp=proj(inn.x+inn.w*0.5,inn.y+inn.h*0.94,58);
       paperTag(g,lp[0],lp[1],inn.label,{size:13,stripe:'#5d7a94',prio:34,wx:inn.x+inn.w/2,wy:inn.y+inn.h/2});
@@ -12455,7 +12512,7 @@ function markXrayOccluders(list){
     vehicle:42,patrol:46,gate:44,roofshell:73,floorslab:28,door:44};
   for(const d of list){
     if(d.kind!=='object'||!d.shapes||d.src==='shell'||d.src==='pad'||
-       d.src==='vehicle'||d.src==='patrol') continue;
+       d.src==='padBase'||d.src==='vehicle'||d.src==='patrol') continue;
     let slice=null, contains=false;
     let bx0=1e18,bx1=-1e18,by0=1e18,by1=-1e18;
     for(const sh of d.shapes){
@@ -12507,10 +12564,39 @@ function sortDrawables(list){
         if(sd!==null&&(slice===null||sd>slice)) slice=sd;
       }
       if(slice===null) continue;
-      if(f.z>0&&contains&&(o.src==='crate'||o.src==='low'||o.src==='climbwall'||o.src==='bank'||o.src==='pad'))
+      if(f.z>0&&contains&&(o.src==='crate'||o.src==='low'||o.src==='climbwall'||o.src==='bank'||o.src==='pad'||o.src==='padBase'))
         addEdge(j,i);            /* jack standing on top of it */
+      /* 站在岩頂停機坪上的人是室外：殼層岩坡與山體岩牆
+         永遠不蓋他（坪在洞廳北側、南側稜線更高，純深度
+         排序會把屋頂守衛/上坪隊員切掉半身；斜長隔牆的
+         slice 深度還會與坪面成環，拓撲排序被迫按鍵打破
+         後坪板反蓋透氣孔與守衛——315° 方位實測） */
+      else if((o.src==='shell'||o.src==='rockwall')&&S.m.roofDeck&&
+              pointInPoly(f.x,f.y,S.m.roofDeck.padPoly))
+        addEdge(j,i);
       else if(v>slice-1) addEdge(j,i);   /* figure in front */
       else addEdge(i,j);                 /* figure behind */
+    }
+  }
+  /* 岩頂停機坪分層（第 7 關）：坪面是切進岩頂的平台、
+     直升機與透氣孔站在坪上——三者明確排在殼層岩坡與
+     洞廳北隔牆之後，任意方位/俯仰都不被高稜線切掉；
+     基座排在坪面/直升機/透氣孔之前（北面看基座頂面
+     不蓋坪板與機身）。其餘物件維持深度鍵排序。 */
+  if(S.m.roofDeck){
+    const idx=src=>list.findIndex(d=>d.src===src);
+    const iShell=idx('shell'), iBase=idx('padBase'), iPad=idx('pad'),
+          iVeh=idx('vehicle'), iVent=idx('vent');
+    for(const a of [iShell,iBase]) for(const b of [iPad,iVeh,iVent])
+      if(a>=0&&b>=0) addEdge(a,b);
+    if(iPad>=0&&iVeh>=0) addEdge(iPad,iVeh);
+    if(iPad>=0&&iVent>=0) addEdge(iPad,iVent);
+    for(let j=0;j<n;j++){
+      /* 山體外環岩牆頂低於坪面、北隔牆齊坪面：都不蓋
+         坪板/直升機/透氣孔（斜長段的深度鍵在某些方位
+         比坪大，會切掉坪緣與機身） */
+      if(list[j].src!=='rockwall') continue;
+      for(const b of [iPad,iVeh,iVent]) if(b>=0) addEdge(j,b);
     }
   }
   const done=new Array(n).fill(false), out=[];
@@ -13326,7 +13412,8 @@ function render(now){
        o.type!=='lowgate'&&o.type!=='climbgate'&&o.type!=='cliff') continue;
     push(rectKey(o),o.x+o.w/2,o.y+o.h/2,Math.hypot(o.w,o.h)/2+120,
       ()=>drawObstacle(g,o),
-      {kind:'object',src:o.type,shapes:[obstacleOccluder(o)]});
+      {kind:'object',src:o.type,part:!!o.part,
+       shapes:[obstacleOccluder(o)]});
   }
   if(S.m.tiers){
     if(vf===1) for(const r of S.m.tiers.platforms)
@@ -13372,13 +13459,28 @@ function render(now){
       {kind:'object',src:'shell',
        shapes:[rectOcc(cov.x,cov.y,cov.w,cov.h,'tall','shell')]});
     /* 岩頂 H 停機坪：殼層之外的實體，室外永遠可見（直升機/
-       透氣孔/屋頂守衛站在坪上，人物排序站在坪面之上） */
+       透氣孔/屋頂守衛站在坪上，人物排序站在坪面之上）。
+       基座（北側山體）與坪面（岩坡緣＋混凝土坪板）分兩層：
+       基座依一般深度排序，坪面由 sortDrawables 明確排在
+       殼層岩坡之後——坪是切進岩頂的平台，任意方位/俯仰
+       都不被南側高稜線切掉一半 */
     if(S.m.roofDeck){
       const rd=S.m.roofDeck;
+      push(rectKey(rd),rd.x+rd.w/2,rd.y+rd.h/2,
+        Math.hypot(rd.w,rd.h)/2+150,()=>drawRoofPadBase(g),
+        {kind:'object',src:'padBase',
+         shapes:[rectOcc(rd.x,rd.y,rd.w,rd.h,'tall','pad')]});
       push(rectKey(rd),rd.x+rd.w/2,rd.y+rd.h/2,
         Math.hypot(rd.w,rd.h)/2+150,()=>drawRoofPad(g),
         {kind:'object',src:'pad',
          shapes:[rectOcc(rd.x,rd.y,rd.w,rd.h,'tall','pad')]});
+      /* 透氣孔實體進深度排序（以前在排序後無條件蓋上，
+         南面看浮在岩坡前、人物站坪南緣被它蓋住） */
+      const va=(S.m.anchors||[]).find(a=>a.vent);
+      if(va) push(depthKey(va.x,va.y)+13,va.x,va.y,120,
+        ()=>drawVentStack(g,va),
+        {kind:'object',src:'vent',
+         shapes:[circleOcc(va.x,va.y,19,'tall','vent')]});
     }
     /* cave passages have no door leaves (timber-propped rock openings) */
     if(inn.kind!=='cave') for(const d of doorOpenings(S.m))
@@ -13738,8 +13840,8 @@ function render(now){
       if(!vis(a.x,a.y,120)) continue;
       if(shellCovered(a.x,a.y)) continue;
       if(a.vent){
-        /* 屋頂透氣孔實體常駐（勾繩建立後繩子在缺口繪製） */
-        drawVentStack(g,a);
+        /* 屋頂透氣孔實體在深度排序層常駐繪製（見 drawables
+           的 vent）；這裡只留脈衝圈與標籤 */
         if(!S.mech.ropes[a.id]){
           pulse(a.x,a.y+16,ROOF_Z+16,'rgba(240,192,64,.95)');
           const vp=proj(a.x,a.y,groundZAt(a.x,a.y)+62);
